@@ -1833,7 +1833,7 @@ html::-webkit-scrollbar{display:none}
 /* abas e cabeçalhos da coluna direita terminam na mesma borda dos cartões */
 .col-right .main-tabs,.col-right .rit-top{box-sizing:border-box;width:calc(100% - 4px) !important;max-width:calc(100% - 4px) !important}
 /* ===== CSS consolidado: bloco original 4 ===== */
-.rule-warn{display:none !important}
+#dlg .rule-warn{display:block;color:var(--text);padding-left:6px}
 /* ===== CSS consolidado: bloco original 5 ===== */
 /* busca de ritual com a mesma altura (topo e base) do DT de rituais */
 .rit-top .rit-controls{align-self:stretch !important;justify-content:stretch !important}
@@ -2143,6 +2143,9 @@ html body #app .col-right :is(.hab2,.item-card.anot-card)[data-org]:has(>.org-x)
 #dlg .slot-grid>*{min-width:0;box-sizing:border-box;max-width:100%}
 /* menus suspensos: tamanho sob medida para cada lista */
 #cselMenu{padding:3px;gap:1px}
+#cselMenu.show.nex-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(296px,95vw)!important;animation:none;overflow-anchor:none}
+#cselMenu.nex-grid.csel-compact .csel-opt{min-height:34px;padding:5px!important;justify-content:center}
+.id-fields .check-sheet{font-size:12px;color:var(--accent-hi);background:transparent;border:0;padding:2px;cursor:pointer}
 #cselMenu .csel-opt{min-height:32px;padding:6px 12px !important;white-space:nowrap}
 #cselMenu.csel-medium .csel-opt{min-height:30px;padding:5px 11px !important}
 #cselMenu.csel-compact{padding:2px;gap:0}
@@ -3872,6 +3875,7 @@ function toggleCsel(id, btnEl) {
     </button>
   `).join('');
 
+  menu.classList.toggle('nex-grid', cfg.key === 'nex' && cfg.normOpts.length > 5);
   menu.classList.add('show');
   const hostDlg = document.querySelector('#dlg[open], #cpDlg[open]');
   if (hostDlg) { if (menu.parentElement !== hostDlg) hostDlg.appendChild(menu); }
@@ -3907,10 +3911,9 @@ function toggleCsel(id, btnEl) {
     menu.style.top = (rect.bottom + 4) + 'px';
   }
 
-  requestAnimationFrame(() => {
-    const selEl = menu.querySelector('.sel');
-    if (selEl) selEl.scrollIntoView({ block: 'nearest' });
-  });
+  // Position the list before the first click without scrolling the sheet.
+  const selected = menu.querySelector('.sel');
+  menu.scrollTop = selected ? Math.max(0, selected.offsetTop - menu.clientHeight / 2) : 0;
 }
 
 /* ================= APPEARANCE & PERSISTENCE ================= */
@@ -4305,10 +4308,11 @@ function formatMovement(meters, squares) {
   return parts.join('/') || '—';
 }
 
+const classTraining = n => S.classe === 'Ocultista' && ['Ocultismo', 'Vontade'].includes(n) ? 1 : 0;
 const sk = n => {
   const o = S.sk[n] || {};
   return {
-    t: o.t || 0,
+    t: Math.max(classTraining(n), o.t || 0),
     x: o.x || 0,
     a: o.a || SK.find(s => s[0] === n)[1]
   };
@@ -4468,6 +4472,7 @@ function left() {
           ${makeCsel({ key: 'classe', val: S.classe, options: Object.keys(CL), variant: 'csel-id', placeholder: 'Classe' })}
           ${hideTrilha ? '' : makeCsel({ key: 'trilha', val: currentTrilha, options: trilhaOpts, variant: 'csel-id', placeholder: 'Trilha' })}
         </div>
+        <button type="button" class="check-sheet" data-a="builder">${auditLabel()}</button>
       </div>
     </div>
 
@@ -5967,7 +5972,7 @@ function setByKey(k, rawVal) {
 
     if (newOriInfo) {
       newOriInfo.sk.forEach(s => {
-        if (sk(s).t < 1) S.sk[s] = { ...sk(s), t: 1 };
+        if (!S.sk[s]?.t) S.sk[s] = { ...sk(s), t: 1 };
       });
       const newPwrName = `${newOriInfo.pow} (Origem: ${val})`;
       if (!S.hab.some(h => h.n === newPwrName)) {
@@ -5977,7 +5982,7 @@ function setByKey(k, rawVal) {
   }
 
   if (parts[0] === 'sk') {
-    S.sk[parts[1]] = { ...sk(parts[1]), [parts[2]]: val };
+    S.sk[parts[1]] = { ...S.sk[parts[1]], [parts[2]]: val };
   } else if (parts[0] === 'rit' && parts[2]) {
     S.rit[+parts[1]][parts[2]] = parts[2] === 'el' ? normElement(val) : val;
   } else if (parts[1]) {
@@ -6016,7 +6021,7 @@ function setByKey(k, rawVal) {
   }
 }
 
-function buildAuditHtml() {
+function attributeBudget() {
   const attrs = Object.values(S.attr).map(v => Number(v) || 0);
   const sumAttrs = attrs.reduce((a, b) => a + b, 0);
   const zeroCount = attrs.filter(v => v === 0).length;
@@ -6028,6 +6033,21 @@ function buildAuditHtml() {
   const maxAttr = Math.min(5, 3 + nexIncreases);
   const overAttr = Object.entries(S.attr).filter(([, v]) => (Number(v) || 0) > maxAttr || (Number(v) || 0) < 0);
 
+  return {sumAttrs, expectedSum, diffAttr, zeroCount, basePts, nexIncreases, maxAttr, overAttr};
+}
+function needsTrack() {
+  return ['Ocultista','Combatente','Especialista'].includes(S.classe) && S.nex >= 10 &&
+    (!TRILHAS[S.classe]?.includes(S.trilha) || !S.trilha || /Sem Trilha|Nenhuma/.test(S.trilha));
+}
+function auditLabel() {
+  const {diffAttr, zeroCount, overAttr} = attributeBudget();
+  const warnings = [];
+  if (diffAttr || zeroCount > 1 || overAttr.length) warnings.push('atributos');
+  if (needsTrack()) warnings.push('trilha');
+  return warnings.length ? '⚠ Revisar ' + warnings.join(' e ') : 'Conferir ficha';
+}
+function buildAuditHtml() {
+  const {sumAttrs, expectedSum, diffAttr, zeroCount, basePts, nexIncreases, maxAttr, overAttr} = attributeBudget();
   let attrMsg = `<span class="rule-ok">✔ Distribuição exata (${sumAttrs}/${expectedSum} pts totais)</span>`;
   if (zeroCount > 1) {
     attrMsg = `<span class="rule-warn">⚠ Apenas 1 atributo pode ser reduzido a 0 na criação (você tem ${zeroCount}).</span>`;
@@ -6043,12 +6063,14 @@ function buildAuditHtml() {
   const c = CL[S.classe] || CL.Ocultista;
   const intVal = Math.max(0, Number(S.attr.INT) || 0);
   const trainedCount = SK.filter(([n]) => sk(n).t > 0).length;
-  const expectedTrained = c[8] + intVal + (S.origem ? 2 : 0);
+  const classSkills = S.classe === "Combatente" ? 4 : c[8];
+  const expectedTrained = classSkills + intVal + (S.origem ? 2 : 0);
 
   const det = calcMaxDetails();
 
   return `
     <div class="rule-box">
+      ${needsTrack() ? '<p class="rule-warn">A partir de NEX 10%, escolha uma trilha no campo Sem Trilha.</p>' : ''}
       <h4>1. Atributos (NEX ${S.nex}% • Nível ${lvl()})</h4>
       <div>Base: todos em <b>1</b>, distribua <b>${basePts} pts</b> (máx. 3 inicial; pode zerar um atributo para +1 pt) + <b>${nexIncreases}</b> aumento(s) de NEX (20%, 50%, 80%, 95%).</div>
       <div style="margin-top:4px">${attrMsg}</div>
@@ -6056,7 +6078,7 @@ function buildAuditHtml() {
 
     <div class="rule-box">
       <h4>2. Perícias Treinadas</h4>
-      <div>Classe <b>${esc(S.classe)}</b> (${c[8]}) + Intelecto (${intVal}) + Origem (${S.origem ? 2 : 0}) = <b>${expectedTrained} perícias</b> esperadas.</div>
+      <div>Classe <b>${esc(S.classe)}</b> (${classSkills}) + Intelecto (${intVal}) + Origem (${S.origem ? 2 : 0}) = <b>${expectedTrained} perícias</b> esperadas.</div>
       <div style="margin-top:4px">
         ${trainedCount === expectedTrained
           ? `<span class="rule-ok">✔ Perfeito: ${trainedCount}/${expectedTrained} perícias treinadas.</span>`
