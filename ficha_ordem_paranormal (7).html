@@ -2867,6 +2867,8 @@ html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent 
 #archive :focus-visible{outline:2px solid var(--accent-hi);outline-offset:3px}
 @media(max-width:610px){.archive-tools input{flex-basis:100%}.archive-tools button{flex:1;padding-inline:6px!important}.archive-seal .arq-sym{width:48px;height:48px}}
 </style>
+<script src="./backup-config.js"></script>
+<script src="./backup-schema.js"></script>
 </head>
 <body>
 <section id="archive" aria-labelledby="archiveTitle" hidden>
@@ -2876,7 +2878,8 @@ html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent 
     <div class="archive-tools">
       <input id="agentSearch" type="search" aria-label="Buscar agente" placeholder="Buscar por agente, jogador ou classe">
       <button type="button" data-a="slotnew" data-i="blank">+ Novo agente</button>
-      <button type="button" data-a="slotimp">Importar ficha</button>
+      <button type="button" data-a="arqimportar">Importar por código</button>
+      <button type="button" data-a="slotimp">Importar JSON</button>
     </div>
     <div class="archive-index"><span>Fichas salvas</span><span id="archiveCount" aria-live="polite"></span></div>
     <div id="archiveGrid"></div>
@@ -3791,6 +3794,7 @@ const Store = {
     else this.slots.push(sheet);
     this.activeId = sheet.id;
     this.persist();
+    scheduleBackup(sheet);
   },
   switchTo(id) {
     const target = this.slots.find(s => s.id === id);
@@ -3804,6 +3808,7 @@ const Store = {
     this.slots.unshift(next);
     this.activeId = next.id;
     this.persist();
+    scheduleBackup(next);
     return next;
   },
   importSlot(rawObj) {
@@ -3825,6 +3830,7 @@ const Store = {
     const idx = this.slots.findIndex(s => s.id === id);
     this.slots.splice(idx + 1, 0, copy);
     this.persist();
+    scheduleBackup(copy);
     return copy;
   },
   deleteSlot(id) {
@@ -4543,6 +4549,11 @@ const inp = (k, v, extra = '') => `<input data-k="${k}" value="${esc(v)}" ${extr
 const bgImg = u => String(u).startsWith('data:image/') ? `style="background-image:url('${esc(u)}')"` : '';
 
 async function downloadJsonFile(obj, filename) {
+  if (Store.slots.includes(obj)) {scheduleBackup(obj,0); obj=backupSnapshot(obj);}
+  else if (obj.slots === Store.slots) {
+    Store.slots.forEach((slot,i)=>scheduleBackup(slot, i*500));
+    obj={...obj,slots:Store.slots.map(backupSnapshot)};
+  }
   // na página publicada, o download passa pela capacidade do claude.ai
   const dl = window.claude?.use ? await window.claude.use('downloads') : null;
   if (dl) {
@@ -4620,7 +4631,8 @@ function left() {
     ? [5, 10, 15, 20, 25].map((n, idx) => ({ val: n, label: `Estágio ${idx + 1}` }))
     : [0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,99].map(n => ({ val: n, label: n + '%' }));
 
-  const trilhaOpts = TRILHAS[S.classe] || ['Sem Trilha'];
+  const trilhaOpts = [...(TRILHAS[S.classe] || ['Sem Trilha'])];
+  if (S.backupTrail?.classe === S.classe && !trilhaOpts.includes(S.backupTrail.n)) trilhaOpts.push(S.backupTrail.n);
   const currentTrilha = trilhaOpts.includes(S.trilha) ? S.trilha : trilhaOpts[0];
   const hideTrilha = S.classe === 'Mundano' || Number(S.nex) < 10;
 
@@ -4921,7 +4933,9 @@ function trackProgressionHtml() {
   if (!liberadas.length) return '';
   const pe = availablePE(), san = S.cur.san ?? max().san;
   return liberadas.map(({ nex, i }) => {
-    const base = (EXP_TRILHAS[S.trilha] || [])[i];
+    const attached = S.backupTrail;
+    const base = attached && attached.classe === S.classe && attached.n === S.trilha && !HB_BUILTIN.has(S.trilha)
+      ? attached.hab[i] : (EXP_TRILHAS[S.trilha] || [])[i];
     const saved = S.trackAbilities[trackKey(nex)] || {};
     const data = saved.name || saved.desc ? saved : base ? { name: `${base[0]} — NEX ${nex}%`, desc: base[1] } : {};
     let costs = (TRAIL_COST[S.trilha] || [])[i]
@@ -6689,28 +6703,45 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target && e.target.id === 'libQ' && libQ) { e.preventDefault(); e.stopPropagation(); $('#libClear')?.click(); } }, true);
 
 /* ================= BACKUP POR CÓDIGO (servidor do próprio site) ================= */
-const NUVEM_KEY = 'ficha_op_nuvem_v1';
+const apiBase = String(window.OP_API_BASE || '').replace(/\/$/, '');
+const onlineBackup = !!window.validarFicha && (apiBase ? /^https:\/\/[^/?#]+$/.test(apiBase) :
+  location.protocol !== 'file:' && !location.hostname.endsWith('.github.io'));
+const NUVEM_KEY = 'ficha_op_nuvem_v2:' + (apiBase || location.origin);
 let nuvMsg = '', nuvErro = false, nuvPendPub = null, nuvPull = false, nuvChaveVisivel = false, impMsg = '', impErro = false;
 const nuvemLer = () => { try { const o = JSON.parse(localStorage.getItem(NUVEM_KEY)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
-const nuvemLink = id => nuvemLer()[id] || null;
-function nuvemSalvarLink(id, link) {
-  const o = nuvemLer();
-  if (link) o[id] = link; else delete o[id];
-  try { localStorage.setItem(NUVEM_KEY, JSON.stringify(o)); } catch (e) {}
+const links = new Map(Object.entries(nuvemLer()));
+const pending = new Map(), queues = new Map(), notices = new Map(), lastSaved = new Map();
+function nuvemLink(id) { const item=links.get(id); return item?.codigo ? item : null; }
+function nuvemSalvarLink(id,link) {
+  links.set(id,link);
+  const all=nuvemLer();
+  if (all[id]?.codigo === link.codigo && all[id]?.versao > link.versao) return;
+  all[id]=link;
+  try {localStorage.setItem(NUVEM_KEY, JSON.stringify(all));}
+  catch {throw new Error('Não há espaço para guardar a chave. Copie a chave e o código antes de sair.');}
+}
+function ownerKey() {
+  return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
+    .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 }
 async function nuvemApi(metodo, caminho, corpo, chave) {
-  const base = (window.OP_API_BASE || '').replace(/\/$/, '');
+  if(!onlineBackup) throw new Error('O servidor de códigos ainda não está configurado. O salvamento local e a exportação JSON continuam disponíveis.');
+  const base = apiBase;
   const cab = { 'Content-Type': 'application/json' };
   if (chave) cab['X-Chave-Proprietario'] = chave;
   let r;
   try {
-    r = await fetch(base + '/api/fichas' + caminho, { method: metodo, headers: cab, body: corpo ? JSON.stringify(corpo) : undefined });
+    r = await fetch(base + '/api/fichas' + caminho, { method: metodo, cache:'no-store', credentials:'omit', redirect:'error', signal:AbortSignal.timeout(30000), headers: cab, body: corpo ? JSON.stringify(corpo) : undefined });
   } catch (e) {
     throw Object.assign(new Error('Servidor de códigos indisponível. Abra a ficha pelo endereço do site (servidor ligado).'), { rede: true });
   }
   let dados = {};
   try { dados = await r.json(); } catch (e) {}
   if (!r.ok) throw Object.assign(new Error(dados.erro || 'Falha na requisição (' + r.status + ').'), { status: r.status, dados });
+  if (metodo === 'GET' && !caminho.endsWith('/versoes') && !window.validarFicha(dados.ficha))
+    throw new Error('O backup é inválido. Nenhuma ficha foi substituída.');
+  if (!caminho.includes('/versoes') && (!/^[A-Z0-9]{10}$/.test(dados.codigo) || !Number.isSafeInteger(dados.versao)))
+    throw new Error('Resposta inválida do servidor de fichas.');
   return dados;
 }
 async function copiarTexto(txt) {
@@ -6718,11 +6749,95 @@ async function copiarTexto(txt) {
   try {
     const t = document.createElement('textarea');
     t.value = txt; t.style.cssText = 'position:fixed;opacity:0;top:0';
-    document.body.appendChild(t); t.select();
+    (document.querySelector('dialog[open]') || document.body).appendChild(t); t.select();
     const ok = document.execCommand('copy'); t.remove(); return ok;
   } catch (e) { return false; }
 }
-const fichaParaNuvem = () => JSON.parse(JSON.stringify(S));
+// Serializa por slot. Nunca usa a ficha ativa como destino de uma resposta atrasada.
+function scheduleBackup(sheet, delay=1200) {
+  if (!onlineBackup || !Store.checked) return;
+  clearTimeout(pending.get(sheet.id));
+  pending.set(sheet.id,setTimeout(()=>syncSheet(sheet).catch(()=>{}),delay));
+}
+function backupSnapshot(sheet) {
+  // Inclui só a trilha do agente, sem levar a biblioteca pessoal de outros slots.
+  if (sheet.backupTrail?.n === sheet.trilha && sheet.backupTrail?.classe === sheet.classe) return sheet;
+  const {backupTrail,...copy}=sheet;
+  if (HB_APPLIED.includes(sheet.trilha)) {
+    copy.backupTrail={classe:sheet.classe,n:sheet.trilha,hab:EXP_TRILHAS[sheet.trilha]};
+  }
+  return copy;
+}
+function payload(sheet) {
+  const {ts,...content}=sheet;
+  return JSON.stringify(content);
+}
+function syncSheet(sheet, explicit=false, privacy=null) {
+  const id=sheet.id;
+  clearTimeout(pending.get(id)); pending.delete(id);
+  const run=async()=>{
+    if (!Store.slots.includes(sheet)) return;
+    if (!onlineBackup) throw new Error('Servidor de códigos não configurado. Seus dados continuam no dispositivo.');
+    const snapshot=backupSnapshot(sheet);
+    if (!window.validarFicha(snapshot)) throw new Error('Ficha inválida para backup. Confira os campos ou exporte o JSON.');
+    const content=payload(snapshot);
+    if (!explicit && lastSaved.get(id)===content && !notices.has(id)) return;
+    let link=links.get(id);
+    if (!link) {
+      const existing=nuvemLer()[id];
+      if (existing) throw new Error('Este agente foi vinculado em outra aba. Reabra a ficha para consultar o código.');
+      link={chave:ownerKey()};
+      nuvemSalvarLink(id,link);
+    }
+    const body={ficha:snapshot};
+    if(link.codigo) body.versaoBase=link.versao;
+    if(link.chave && privacy!==null) body.publica=privacy;
+    let remote;
+    try {
+      remote=await nuvemApi(link.codigo?'PUT':'POST',link.codigo?'/'+link.codigo:'',body,link.chave);
+    } catch(e) {
+      if(!link.codigo && e.status===409 && e.dados?.codigo) {
+        nuvemSalvarLink(id,{...link,codigo:e.dados.codigo,versao:e.dados.versao,publica:e.dados.publica});
+      }
+      throw e;
+    }
+    nuvemSalvarLink(id,{codigo:remote.codigo,versao:remote.versao,publica:remote.publica,chave:link.chave});
+    lastSaved.set(id,content);
+    notices.delete(id);
+    if (!explicit && S.id===id && $('#dlg').open && $('#cloudPanel') && nuvPendPub===null) nuvemTela();
+    return remote;
+  };
+  const task=(queues.get(id)||Promise.resolve()).catch(()=>{}).then(run).catch(e=>{
+    const msg=e.status===409 ? 'Outra pessoa atualizou a ficha. Sua edição ficou local. Duplique o agente para preservar as duas versões antes de baixar a da nuvem.' : e.message;
+    notices.set(id,msg);
+    if (S.id===id && !explicit && $('#archive').hidden) {
+      if ($('#dlg').open && $('#cloudPanel')) nuvemAviso(msg,true);
+      else {
+        const toast=document.createElement('button');
+        toast.type='button'; toast.className='op-toast'; toast.dataset.a='arqcodigo';
+        toast.textContent='Backup pendente. Ver detalhes'; toast.style.pointerEvents='auto';
+        if (!document.querySelector('.op-toast')) {document.body.append(toast);setTimeout(()=>toast.remove(),6000);}
+      }
+    }
+    throw new Error(msg);
+  }).finally(()=>{if(queues.get(id)===task) queues.delete(id);});
+  queues.set(id,task);
+  return task;
+}
+async function saveOnline() {
+  const sheet=S, current=nuvemLink(sheet.id);
+  if (nuvMsg==='Salvando...') return;
+  nuvemAviso('Salvando...');
+  try {
+    const r=await syncSheet(sheet,true,nuvPendPub);
+    if(!r || S!==sheet || !$('#dlg').open || !$('#cloudPanel'))return;
+    nuvPendPub=null;
+    nuvChaveVisivel=!current;
+    nuvemAviso('Backup salvo. Versão '+r.versao+'. Guarde a chave do proprietário em local seguro.');
+  } catch(e){if(S===sheet && $('#dlg').open && $('#cloudPanel')) nuvemAviso(e.message,true);}
+}
+window.addEventListener('online',()=>Store.slots.filter(s=>notices.has(s.id)).forEach(s=>scheduleBackup(s,0)));
+
 function nuvemTela() {
   const link = nuvemLink(S.id);
   const pub = nuvPendPub !== null ? nuvPendPub : (link ? link.publica : false);
@@ -6752,11 +6867,14 @@ function nuvemTela() {
        <button type="button" class="slot-action-card" data-a="nuvpuxar">${nuvPull ? 'Confirmar: substituir ficha local' : 'Baixar versão da nuvem'}</button>`
     : `<button type="button" class="slot-action-card accent" data-a="nuvgerar">Gerar código</button>`;
   modal('Código de compartilhamento', `
+    <div id="cloudPanel"></div>
     ${codigoBox}
+    ${onlineBackup ? '<p class="dlg-hint">Alterações são salvas automaticamente. Fichas públicas permitem leitura e edição por quem tiver o código. Só o proprietário pode mudar a privacidade ou consultar o histórico.</p>' : '<p class="dlg-hint">Servidor de códigos não configurado. Use o backup JSON local.</p>'}
     ${msg}
     <div class="dlg-section-title">Privacidade</div>
     <div style="margin-bottom:var(--sp-3,12px)">${privCtl}</div>
     <div class="slots-actions-row">${acoes}</div>
+    ${ehDono ? '<button type="button" class="slot-action-card" data-a="nuvhistorico">Histórico de versões</button>' : ''}
     ${chaveBox}
   `, null, { closeLabel: 'Fechar' });
 }
@@ -6764,7 +6882,7 @@ function nuvemAviso(msg, erro) { nuvMsg = msg; nuvErro = !!erro; nuvemTela(); }
 
 const ACTIONS = {
   close: () => { closeCsel(); $('#dlg').close(); },
-  ok: () => { closeCsel(); const result = onModalOk ? onModalOk() : undefined; if (result === false && $('#dlg').dataset.loadForm === '1') return; $('#dlg').close(); save(); render(); },
+  ok: () => { closeCsel(); const result = onModalOk ? onModalOk() : undefined; if (result === false) return; $('#dlg').close(); save(); render(); },
   psec: sec => {
     const po = ['left', 'mid', 'right'], pd = po.indexOf(sec) >= po.indexOf(pSec) ? 1 : -1;
     pSec = sec; render(); enterAnim(document.querySelector('main > section.p-active'), pd);
@@ -6773,31 +6891,27 @@ const ACTIONS = {
     if (app.getBoundingClientRect().top < $('#pnav').getBoundingClientRect().bottom) app.scrollIntoView();
   },
   slots: () => { slotQuery = ''; openSlotsModal(); },
-  arqcodigo: () => { nuvMsg = ''; nuvErro = false; nuvPendPub = null; nuvPull = false; nuvChaveVisivel = false; nuvemTela(); },
-  nuvgerar: async () => {
-    nuvemAviso('Gerando código...');
+  arqcodigo: () => { nuvMsg = notices.get(S.id) || ''; nuvErro = !!nuvMsg; nuvPendPub = null; nuvPull = false; nuvChaveVisivel = false; nuvemTela(); },
+  nuvgerar: saveOnline,
+  nuvatualizar: saveOnline,
+  nuvhistorico: async () => {
+    const sheet=S,link=nuvemLink(S.id);
+    if (!link?.chave) return;
     try {
-      const r = await nuvemApi('POST', '', { ficha: fichaParaNuvem(), publica: nuvPendPub === true });
-      nuvemSalvarLink(S.id, { codigo: r.codigo, versao: r.versao, publica: r.publica, chave: r.chaveProprietario });
-      nuvPendPub = null; nuvChaveVisivel = true;
-      nuvemAviso('Código gerado. Copie e guarde também a chave do proprietário.');
-    } catch (e) { nuvemAviso(e.message, true); }
+      const result=await nuvemApi('GET','/'+link.codigo+'/versoes',null,link.chave);
+      if(S!==sheet || !$('#dlg').open || !$('#cloudPanel')) return;
+      modal('Histórico de versões',`<p class="dlg-hint">Abra uma das últimas 50 versões como cópia local. A ficha atual será mantida.</p>
+      <div class="criar-menu">${result.versoes.map(v=>`<button type="button" data-a="nuvversao" data-i="${Number(v.versao)}"><span><b>Versão ${Number(v.versao)}</b><small>${esc(new Date(v.data).toLocaleString('pt-BR'))}</small></span></button>`).join('')}</div>`);
+    } catch(e){if(S===sheet)nuvemAviso(e.message,true);}
   },
-  nuvatualizar: async () => {
-    const link = nuvemLink(S.id);
-    if (!link) return;
-    nuvemAviso('Atualizando backup...');
+  nuvversao: async version => {
+    const sheet=S,link=nuvemLink(S.id);
+    if (!link?.chave) return;
     try {
-      const corpo = { ficha: fichaParaNuvem(), versaoBase: link.versao };
-      if (link.chave && nuvPendPub !== null) corpo.publica = nuvPendPub;
-      const r = await nuvemApi('PUT', '/' + link.codigo, corpo, link.chave);
-      nuvemSalvarLink(S.id, { ...link, versao: r.versao, publica: r.publica });
-      nuvPendPub = null;
-      nuvemAviso('Backup atualizado (versão ' + r.versao + '). O código continua o mesmo.');
-    } catch (e) {
-      if (e.status === 409) nuvemAviso('Existe uma versão mais nova na nuvem (v' + (e.dados.versaoAtual || '?') + '). Use "Baixar versão da nuvem" para não perder o trabalho de quem editou antes.', true);
-      else nuvemAviso(e.message, true);
-    }
+      const old=await nuvemApi('GET','/'+link.codigo+'/versoes/'+version,null,link.chave);
+      if(S!==sheet || !$('#dlg').open || !$('#dlg [data-a=nuvversao]')) return;
+      S=Store.importSlot(old.ficha); openRits={}; $('#dlg').close();openAgent();
+    } catch(e){if(S===sheet)nuvemAviso(e.message,true);}
   },
   nuvcopiar: async () => {
     const link = nuvemLink(S.id);
@@ -6815,12 +6929,17 @@ const ACTIONS = {
     if (!link) return;
     if (!nuvPull) { nuvPull = true; return nuvemAviso('Isto substitui a ficha local pela versão da nuvem. Toque de novo para confirmar.', false); }
     nuvPull = false;
+    const sheet=S;
+    clearTimeout(pending.get(S.id));
     nuvemAviso('Baixando...');
     try {
+      await queues.get(sheet.id)?.catch(()=>{});
       const r = await nuvemApi('GET', '/' + link.codigo, null, link.chave);
+      if(S!==sheet || !$('#dlg').open || !$('#cloudPanel'))return;
       const next = sanitizeSheet(r.ficha);
       next.id = S.id;
       S = next;
+      lastSaved.set(S.id,payload(S)); notices.delete(S.id);
       Store.saveCurrent(S);
       nuvemSalvarLink(S.id, { ...link, versao: r.versao, publica: r.publica });
       render();
@@ -6834,29 +6953,31 @@ const ACTIONS = {
       <input id="impCodigo" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="OP7K2M9X4B" style="text-transform:uppercase;letter-spacing:.18em;font-weight:700">
     </label>
     <label style="margin-top:8px">Chave do proprietário (só para ficha privada)
-      <input id="impChave" autocomplete="off" spellcheck="false" placeholder="Opcional">
+      <input type="password" id="impChave" autocomplete="off" spellcheck="false" placeholder="Opcional">
     </label>
     ${impMsg ? `<p class="dlg-hint" role="status" style="margin-top:8px;${impErro ? 'color:var(--accent-hi)' : ''}">${esc(impMsg)}</p>` : ''}
     <div class="slots-actions-row" style="margin-top:10px"><button type="button" class="slot-action-card accent" data-a="nuvimportar">Importar</button></div>
   `, null, { closeLabel: 'Fechar' }),
   nuvimportar: async () => {
     const codigo = ($('#impCodigo')?.value || '').trim().toUpperCase();
-    const chave = ($('#impChave')?.value || '').trim();
+    const chave = ($('#impChave')?.value || '').trim() || [...links.values()].find(l=>l.codigo===codigo && l.chave)?.chave || '';
     if (!/^[A-Z0-9]{10}$/.test(codigo)) { impMsg = 'O código tem 10 letras e números.'; impErro = true; ACTIONS.impTela(); $('#impCodigo').value = codigo; return; }
     try {
       const r = await nuvemApi('GET', '/' + codigo, null, chave);
-      if (!r.ficha || typeof r.ficha !== 'object') throw new Error('Ficha inválida no servidor.');
+      if(!$('#dlg').open || !$('#impCodigo') || $('#impCodigo').value.trim().toUpperCase()!==codigo)return;
       S = Store.importSlot(r.ficha);
+      lastSaved.set(S.id,payload(S));
       nuvemSalvarLink(S.id, { codigo: r.codigo, versao: r.versao, publica: r.publica, chave: r.proprietario ? chave : '' });
       openRits = {};
       menuOpen = false;
       if ($('#dlg')?.open) $('#dlg').close();
-      render();
+      openAgent();
     } catch (e) {
+      if(!$('#dlg').open || !$('#impCodigo')) return;
       impMsg = e.status === 404 ? 'Código não encontrado, ou a ficha é privada (informe a chave do proprietário).' : e.message;
       impErro = true;
       ACTIONS.impTela();
-      $('#impCodigo').value = codigo; $('#impChave').value = chave;
+      $('#impCodigo').value = codigo;
     }
   },
   inicio: showArchive,
@@ -6903,7 +7024,7 @@ const ACTIONS = {
   },
   slotimp: () => {
     pickJsonFile(parsed => {
-      if (!parsed || typeof parsed !== 'object') throw 0;
+      if (!window.validarFicha?.(parsed)) return alert('Arquivo de ficha inválido.');
       S = Store.importSlot(parsed);
       openRits = {};
       menuOpen = false;
@@ -7703,11 +7824,14 @@ const ACTIONS = {
   `, () => {
     try {
       const parsed = JSON.parse($('#bk').value);
+      if (!window.validarFicha?.(parsed)) { alert('Ficha inválida. Nenhum dado foi alterado.'); return false; }
       const keepId = S.id;
       const next = sanitizeSheet(parsed);
       next.id = keepId;
       S = next;
     } catch (e) {
+      alert('JSON inválido. A ficha foi mantida.');
+      return false;
     }
   }),
   bakdl: () => {
@@ -8171,7 +8295,7 @@ document.addEventListener('keydown', e => {
     closeCsel();
   } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
     e.preventDefault();
-    save();
+    if ($('#archive').hidden) { save(); scheduleBackup(S,0); }
   }
 });
 
@@ -8237,12 +8361,13 @@ document.addEventListener('input', e => {
 /* ---- Garantia de salvamento ---- */
 (() => {
   const flush = () => {
-    if (!Store.checked || !$('#archive').hidden) return;
+    if (!Store.checked || !$('#archive').hidden || $('#dlg').open) return;
     const el = document.activeElement;
     try {
       if (el && el.dataset && el.dataset.k && 'value' in el) setByKey(el.dataset.k, el.value);
     } catch (e) {}
     Store.saveCurrent(S);
+    scheduleBackup(S,0);
   };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   window.addEventListener('pagehide', flush);
