@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: arquivos-de-agentes
+    runtime: node
+    branch: "(Root)"
+    plan: starter
+    numInstances: 1
+    buildCommand: node --check server/app.mjs && node --check backup-schema.js
+    startCommand: node server/app.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: DB_FILE
+        value: /var/data/fichas.sqlite
+      - key: ALLOWED_ORIGINS
+        value: https://arquivosdeagente.github.io
+    disk:
+      name: fichas
+      mountPath: /var/data
+      sizeGB: 1
