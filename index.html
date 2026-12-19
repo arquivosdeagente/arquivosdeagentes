@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="loading-archive">
 <head>
 <meta charset="utf-8">
 <title>Ficha Universal – Ordem Paranormal RPG</title>
@@ -2143,9 +2143,6 @@ html body #app .col-right :is(.hab2,.item-card.anot-card)[data-org]:has(>.org-x)
 #dlg .slot-grid>*{min-width:0;box-sizing:border-box;max-width:100%}
 /* menus suspensos: tamanho sob medida para cada lista */
 #cselMenu{padding:3px;gap:1px}
-#cselMenu.show.nex-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(296px,95vw)!important;animation:none;overflow-anchor:none}
-#cselMenu.nex-grid.csel-compact .csel-opt{min-height:34px;padding:5px!important;justify-content:center}
-.id-fields .check-sheet{font-size:12px;color:var(--accent-hi);background:transparent;border:0;padding:2px;cursor:pointer}
 #cselMenu .csel-opt{min-height:32px;padding:6px 12px !important;white-space:nowrap}
 #cselMenu.csel-medium .csel-opt{min-height:30px;padding:5px 11px !important}
 #cselMenu.csel-compact{padding:2px;gap:0}
@@ -2837,11 +2834,58 @@ html body #app .rit-card .rit-main{align-items:center}
 
 
 
+<style>
+html.loading-archive,html.loading-archive body{background:#101013!important}
+html.loading-archive body,.stage[inert]{visibility:hidden!important;pointer-events:none}
+html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent *{transition:none!important}
+#archive{position:fixed;inset:0;z-index:500;overflow:auto;overscroll-behavior:contain;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 62%,transparent));color:var(--text);font-family:var(--f-body)}
+#archive[hidden]{display:none}
+.archive-shell{max-width:980px;margin:auto;padding:clamp(32px,9vh,110px) clamp(18px,4vw,46px) 64px}
+.archive-seal,.archive-index,.archive-tools{display:flex;align-items:center;gap:12px}
+.archive-seal{justify-content:center;gap:20px}
+.archive-seal .arq-sym{width:62px;height:62px}
+.archive-seal::before,.archive-seal::after,.archive-index::after{content:"";height:1px;background:var(--line);flex:1}
+.archive-seal::before,.archive-seal::after{max-width:165px;background:var(--accent-hi)}
+#archiveTitle{font:400 clamp(29px,5vw,55px)/1.2 "Special Elite",serif;text-align:center;margin:20px auto 36px;letter-spacing:.025em}
+.archive-tools{flex-wrap:wrap;gap:8px}
+.archive-tools input{flex:1 1 240px;min-width:0;border:1px solid var(--line);padding:0 14px;height:44px;background:var(--panel);color:var(--text);border-radius:var(--r-ctrl);font:14px var(--f-body)}
+.archive-index{margin:32px 0 14px;text-transform:uppercase;font:700 12px var(--f-title);letter-spacing:.12em}
+#archiveCount{color:var(--accent-hi)}
+#archiveGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:14px}
+#archive button,#dlg .criar-menu button,#dlg .dlg-foot button,#dlg .slot-action-card,#app :is(.mini-btn,.sec-add,.use-btn):not(.org-x){border-radius:var(--r-ctrl);font-family:var(--f-body);font-weight:var(--fw-strong);cursor:pointer;transition:background-color .15s,border-color .15s}
+#archive button,#dlg .dlg-foot button,#dlg .slot-action-card{min-height:44px;padding:10px 16px}
+#archive button{display:flex;align-items:center;justify-content:center;background:var(--panel);color:var(--text);border:1px solid var(--line);font-size:14px}
+#archive button[data-a=slotnew]{background:var(--tab-active-bg);color:var(--tab-active-fg)}
+#archive .agent-record{padding:18px;gap:14px;min-width:0;text-align:left;justify-content:flex-start;border-radius:var(--r-panel);border-left:3px solid var(--accent-hi)}
+#archive .portrait{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--avatar-bg) center/cover;color:white;font:24px "Special Elite",serif}
+.agent-details{display:grid;gap:5px;min-width:0;flex:1}
+.agent-details>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.agent-details b{font:400 19px/1.3 "Special Elite",serif}
+.agent-details small{color:var(--muted);font:12px/1.4 var(--f-body)}
+.agent-details em{font:700 11px/1.4 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-hi)}
+#archive button:hover,#dlg :is(.dlg-foot,.criar-menu) button:hover,#app :is(.mini-btn,.sec-add,.use-btn):enabled:hover{border-color:var(--accent-hi);filter:brightness(1.12)}
+:is(#archive,#dlg,#app) button:disabled{cursor:not-allowed;opacity:.55}
+#archive :focus-visible{outline:2px solid var(--accent-hi);outline-offset:3px}
+@media(max-width:610px){.archive-tools input{flex-basis:100%}.archive-tools button{flex:1;padding-inline:6px!important}.archive-seal .arq-sym{width:48px;height:48px}}
+</style>
 </head>
 <body>
+<section id="archive" aria-labelledby="archiveTitle" hidden>
+  <div class="archive-shell">
+    <div class="archive-seal" aria-hidden="true"><span class="arq-sym"></span></div>
+    <h1 id="archiveTitle">Arquivos de Agentes</h1>
+    <div class="archive-tools">
+      <input id="agentSearch" type="search" aria-label="Buscar agente" placeholder="Buscar por agente, jogador ou classe">
+      <button type="button" data-a="slotnew" data-i="blank">+ Novo agente</button>
+      <button type="button" data-a="slotimp">Importar ficha</button>
+    </div>
+    <div class="archive-index"><span>Fichas salvas</span><span id="archiveCount" aria-live="polite"></span></div>
+    <div id="archiveGrid"></div>
+  </div>
+</section>
 
 
-<div class="stage">
+<div class="stage" inert>
   <header>
     <div class="hdr-tools">
       <button class="ico-btn arq-btn" id="arqBtn" data-a="arquivos" title="Arquivos de Agente" aria-label="Arquivos de Agente"><span class="arq-sym" aria-hidden="true"></span></button>
@@ -3614,6 +3658,7 @@ function idbOpen() {
   return new Promise((res, rej) => {
     try {
       const r = indexedDB.open('ficha_op_db', 1);
+      r.onblocked = () => rej(new Error("Banco local ocupado"));
       r.onupgradeneeded = () => r.result.createObjectStore('kv');
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
@@ -3894,7 +3939,6 @@ function toggleCsel(id, btnEl) {
     </button>
   `).join('');
 
-  menu.classList.toggle('nex-grid', cfg.key === 'nex' && cfg.normOpts.length > 5);
   menu.classList.add('show');
   const hostDlg = document.querySelector('#dlg[open], #cpDlg[open]');
   if (hostDlg) { if (menu.parentElement !== hostDlg) hostDlg.appendChild(menu); }
@@ -4491,7 +4535,6 @@ function left() {
           ${makeCsel({ key: 'classe', val: S.classe, options: Object.keys(CL), variant: 'csel-id', placeholder: 'Classe' })}
           ${hideTrilha ? '' : makeCsel({ key: 'trilha', val: currentTrilha, options: trilhaOpts, variant: 'csel-id', placeholder: 'Trilha' })}
         </div>
-        <button type="button" class="check-sheet" data-a="builder">${auditLabel()}</button>
       </div>
     </div>
 
@@ -5598,6 +5641,41 @@ function formatSlotTimestamp(ts) {
   }
 }
 
+function archiveCards() {
+  const normalize = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const query = normalize($('#agentSearch').value.trim());
+  const slots = Store.slots.filter(a => normalize([a.personagem,a.jogador,a.classe,a.trilha,a.origem].join(' ')).includes(query));
+  $('#archiveCount').textContent = query ? slots.length + ' / ' + Store.slots.length : slots.length;
+  $('#archiveGrid').innerHTML = slots.map(a => {
+    const name = String(a.personagem || '').trim() || 'Agente sem nome';
+    const progress = a.classe === 'Sobrevivente' ? 'Estágio ' + lvl(a) : 'NEX ' + a.nex + '%';
+    return `<button type="button" class="agent-record" data-a="slotload" data-i="${esc(a.id)}">
+      <span class="portrait" aria-hidden="true" ${bgImg(a.avatar)}>${bgImg(a.avatar) ? '' : esc(name.slice(0,1).toUpperCase())}</span>
+      <span class="agent-details"><em>${esc(a.classe)} · ${esc(progress)}</em><b>${esc(name)}</b><small>${esc(a.jogador || 'Jogador não definido')}</small></span>
+      <span aria-hidden="true">›</span></button>`;
+  }).join('') || '<p>Nenhum agente encontrado.</p>';
+}
+$('#agentSearch').addEventListener('input',archiveCards);
+function showArchive() {
+  if ($('#dlg').open) $('#dlg').close();
+  $('.stage').inert = true;
+  $('#agentSearch').value = '';
+  archiveCards();
+  $('#archive').hidden = false;
+  $('#archive').scrollTop = 0;
+  document.documentElement.classList.remove('loading-archive');
+}
+function openAgent() {
+  const root = document.documentElement;
+  root.classList.add('switch-agent');
+  if (!$('#archive').hidden) { pSec = 'left'; tab = 'rit'; }
+  render();
+  $('#archive').hidden = true;
+  $('.stage').inert = false;
+  // Commit the selected palette before restoring interactive transitions.
+  void document.body.offsetWidth;
+  root.classList.remove('switch-agent');
+}
 function renderSlotCardsHtml() {
   const term = slotQuery.trim().toLowerCase();
   const filtered = Store.slots.filter(ag => {
@@ -6056,87 +6134,6 @@ function setByKey(k, rawVal) {
   }
 }
 
-function attributeBudget() {
-  const attrs = Object.values(S.attr).map(v => Number(v) || 0);
-  const sumAttrs = attrs.reduce((a, b) => a + b, 0);
-  const zeroCount = attrs.filter(v => v === 0).length;
-  const isBaseZero = S.classe === 'Mundano' || S.classe === 'Sobrevivente';
-  const basePts = isBaseZero ? 3 : 4;
-  const nexIncreases = isBaseZero ? 0 : [20, 50, 80, 95].filter(x => S.nex >= x).length;
-  const expectedSum = 5 + basePts + nexIncreases;
-  const diffAttr = expectedSum - sumAttrs;
-  const maxAttr = Math.min(5, 3 + nexIncreases);
-  const overAttr = Object.entries(S.attr).filter(([, v]) => (Number(v) || 0) > maxAttr || (Number(v) || 0) < 0);
-
-  return {sumAttrs, expectedSum, diffAttr, zeroCount, basePts, nexIncreases, maxAttr, overAttr};
-}
-function needsTrack() {
-  return ['Ocultista','Combatente','Especialista'].includes(S.classe) && S.nex >= 10 &&
-    (!TRILHAS[S.classe]?.includes(S.trilha) || !S.trilha || /Sem Trilha|Nenhuma/.test(S.trilha));
-}
-function auditLabel() {
-  const {diffAttr, zeroCount, overAttr} = attributeBudget();
-  const warnings = [];
-  if (diffAttr || zeroCount > 1 || overAttr.length) warnings.push('atributos');
-  if (needsTrack()) warnings.push('trilha');
-  return warnings.length ? '⚠ Revisar ' + warnings.join(' e ') : 'Conferir ficha';
-}
-function buildAuditHtml() {
-  const {sumAttrs, expectedSum, diffAttr, zeroCount, basePts, nexIncreases, maxAttr, overAttr} = attributeBudget();
-  let attrMsg = `<span class="rule-ok">✔ Distribuição exata (${sumAttrs}/${expectedSum} pts totais)</span>`;
-  if (zeroCount > 1) {
-    attrMsg = `<span class="rule-warn">⚠ Apenas 1 atributo pode ser reduzido a 0 na criação (você tem ${zeroCount}).</span>`;
-  } else if (diffAttr > 0) {
-    attrMsg = `<span class="rule-warn">⚠ Faltam distribuir ${diffAttr} ponto(s) de atributo (Total: ${sumAttrs}/${expectedSum}).</span>`;
-  } else if (diffAttr < 0) {
-    attrMsg = `<span class="rule-err">✖ Excede em ${Math.abs(diffAttr)} ponto(s) o padrão do NEX ${S.nex}% (Total: ${sumAttrs}/${expectedSum}).</span>`;
-  }
-  if (overAttr.length) {
-    attrMsg += `<div class="rule-err">✖ Atributo(s) fora do limite atual (${maxAttr}): ${overAttr.map(([k]) => k).join(', ')}.</div>`;
-  }
-
-  const c = CL[S.classe] || CL.Ocultista;
-  const intVal = Math.max(0, Number(S.attr.INT) || 0);
-  const trainedCount = SK.filter(([n]) => sk(n).t > 0).length;
-  const classSkills = S.classe === "Combatente" ? 4 : c[8];
-  const expectedTrained = classSkills + intVal + (S.origem ? 2 : 0);
-
-  const det = calcMaxDetails();
-
-  return `
-    <div class="rule-box">
-      ${!S.origem ? '<p class="rule-warn">Escolha uma origem para definir as perícias e o poder de origem.</p>' : ''}
-      ${S.classe === 'Combatente' && !['Luta','Pontaria'].some(n => sk(n).t) ? '<p class="rule-warn">Treine Luta ou Pontaria.</p>' : ''}
-      ${S.classe === 'Combatente' && !['Fortitude','Reflexos'].some(n => sk(n).t) ? '<p class="rule-warn">Treine Fortitude ou Reflexos.</p>' : ''}
-      ${S.classe === 'Ocultista' && +S.nex === 5 && new Set(S.rit.filter(r => +r.c === 1).map(r => r.n)).size < 3 ? '<p class="rule-warn">Escolha três rituais de 1º círculo no Grimório.</p>' : ''}
-      ${needsTrack() ? '<p class="rule-warn">A partir de NEX 10%, escolha uma trilha no campo Sem Trilha.</p>' : ''}
-      <h4>1. Atributos (NEX ${S.nex}% • Nível ${lvl()})</h4>
-      <div>Base: todos em <b>1</b>, distribua <b>${basePts} pts</b> (máx. 3 inicial; pode zerar um atributo para +1 pt) + <b>${nexIncreases}</b> aumento(s) de NEX (20%, 50%, 80%, 95%).</div>
-      <div style="margin-top:4px">${attrMsg}</div>
-    </div>
-
-    <div class="rule-box">
-      <h4>2. Perícias Treinadas</h4>
-      <div>Classe <b>${esc(S.classe)}</b> (${classSkills}) + Intelecto (${intVal}) + Origem (${S.origem ? 2 : 0}) = <b>${expectedTrained} perícias</b> esperadas.</div>
-      <div style="margin-top:4px">
-        ${trainedCount === expectedTrained
-          ? `<span class="rule-ok">✔ Perfeito: ${trainedCount}/${expectedTrained} perícias treinadas.</span>`
-          : `<span class="rule-warn">Atual: ${trainedCount} treinada(s) de ${expectedTrained} esperadas.</span>`}
-      </div>
-    </div>
-
-    <div class="rule-box">
-      <h4>3. Cálculo de PV, PE e ${S.noSan ? 'PD (Determinação)' : 'Sanidade'}</h4>
-      <div>• <b>PV Máx (${det.pv}):</b> ${c[0]} + VIG (${S.attr.VIG}) + ${Math.max(0, lvl()-1)} × (${c[1]} + VIG)</div>
-      <div>• <b>PE Máx (${det.pe}):</b> ${c[2]} + PRE (${S.attr.PRE}) + ${Math.max(0, lvl()-1)} × (${c[3]} + PRE)</div>
-      <div>• <b>${S.noSan ? `PD Máx (${det.pd})` : `SAN Máx (${det.sanRaw})`}:</b> ${S.noSan ? `${c[6]} + PRE (${S.attr.PRE}) + ${Math.max(0, lvl()-1)} × (${c[7]} + PRE)` : `${c[4]} + ${Math.max(0, lvl()-1)} × ${c[5]}`}</div>
-      ${det.notes.length ? `<div style="margin-top:4px;color:var(--accent-hi)"><b>Modificadores Ativos:</b> ${esc(det.notes.join(' • '))}</div>` : ''}
-    </div>
-  `;
-}
-
-
-/* ================= COLOR PICKER ================= */
 function hexToHsv(hex){
   const c = hexToRgb(hex);
   const r=c[0]/255, g=c[1]/255, b=c[2]/255;
@@ -6388,7 +6385,7 @@ function itemUsesHtml(it,i) {
   const label = ammo ? 'Munição' : 'Usos';
   return `<div class="wp-ammo inv-counter">
     <div class="wp-am-line" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${left}">
-      <i style="width:${100*left/max}%"></i><b>${label} ${left}/${max}</b>
+      <i style="width:${100*left/max}%"></i><b>${left}/${max}</b>
     </div>
     <button type="button" class="use-btn sm" data-a="${ammo ? 'qmadj' : 'consumeItem'}" data-i="${i}" data-l="-1" ${left ? '' : 'disabled'}><b>${left ? 'Usar' : 'Esgotado'}</b></button></div>`;
 }
@@ -6702,9 +6699,11 @@ const ACTIONS = {
       $('#impCodigo').value = codigo; $('#impChave').value = chave;
     }
   },
+  inicio: showArchive,
   arquivos: () => modal('Arquivos de Agente', `
     <div class="arq-banner"><span class="arq-sym" aria-hidden="true"></span></div>
     <div class="criar-menu">
+      <button type="button" data-a="inicio"><span><b>Tela inicial</b><small>Voltar aos Arquivos de Agentes</small></span></button>
       <button type="button" data-a="arqgo" data-i="agentes"><span><b>Agentes</b><small>Fichas salvas, novo agente e importação</small></span></button>
       <button type="button" data-a="arqcodigo"><span><b>Compartilhar por código</b><small>Gerar, copiar e atualizar o código desta ficha</small></span></button>
       <button type="button" data-a="arqimportar"><span><b>Importar por código</b><small>Abrir uma ficha a partir de um código</small></span></button>
@@ -6722,14 +6721,14 @@ const ACTIONS = {
     openRits = {};
     menuOpen = false;
     if ($('#dlg')?.open) $('#dlg').close();
-    render();
+    openAgent();
   },
   slotnew: mode => {
     S = Store.createSlot(mode === 'starter');
     openRits = {};
     menuOpen = false;
     if ($('#dlg')?.open) $('#dlg').close();
-    render();
+    openAgent();
   },
   slotdup: id => {
     const copy = Store.duplicateSlot(id);
@@ -6749,7 +6748,7 @@ const ACTIONS = {
       openRits = {};
       menuOpen = false;
       if ($('#dlg')?.open) $('#dlg').close();
-      render();
+      openAgent();
     });
   },
   slotdel: id => {
@@ -6773,7 +6772,6 @@ const ACTIONS = {
       <button type="button" data-a="new" data-l="inv"><span><b>Equipamento / Item</b><small>Categoria, espaços e usos restantes</small></span></button>
       <button type="button" data-a="new" data-l="hab"><span><b>Habilidade / Poder</b><small>Poder, habilidade de classe ou trilha</small></span></button>
       <button type="button" data-a="new" data-l="anot"><span><b>Anotação</b><small>Texto e imagens da investigação</small></span></button>
-      <button type="button" data-a="builder"><span><b>Conferir agente</b><small>Origem, atributos, perícias e progressão</small></span></button>
       <h3>Biblioteca e agentes</h3>
       <button type="button" data-a="hbnew" data-l="municoes"><span><b>Munição</b><small>Criar pacote na biblioteca</small></span></button>
       <button type="button" data-a="hbnew" data-l="trilhas"><span><b>Trilha</b><small>Criar habilidades por NEX na biblioteca</small></span></button>
@@ -6817,7 +6815,6 @@ const ACTIONS = {
     const box = $('#diceInlineRes');
     if (box) box.innerHTML = res ? `<strong>${res.sum}</strong> <small>(${esc(f)}: ${res.parts.join(' ')})</small>` : 'Fórmula inválida';
   },
-  builder: () => modal('Criação de Agente & Regras do Sistema', buildAuditHtml()),
   trackability: nex => {
     const key = trackKey(+nex);
     const current = S.trackAbilities?.[key] || {};
@@ -8060,6 +8057,7 @@ document.addEventListener('input', e => {
 /* ---- Garantia de salvamento ---- */
 (() => {
   const flush = () => {
+    if (!Store.checked || !$('#archive').hidden) return;
     const el = document.activeElement;
     try {
       if (el && el.dataset && el.dataset.k && 'value' in el) setByKey(el.dataset.k, el.value);
@@ -8090,12 +8088,14 @@ document.addEventListener('input', e => {
       Store.slots = d.slots.map(sanitizeSheet);
       Store.activeId = Store.slots.some(x => x.id === d.activeId) ? d.activeId : Store.slots[0].id;
       S = Store.getActive();
-      render();
     } catch (e) {}
-  }).finally(() => { Store.checked = true; Store.persist(); });
+  }).finally(() => {
+    Store.checked = true;
+    Store.persist();
+    applyAppearance();
+    showArchive();
+  });
 })();
-
-render();
 
 /* ================= CENTRAL DE CRIAÇÃO: biblioteca própria (itens, armas, rituais, habilidades, trilhas) ================= */
 const HB_KEY = 'ficha_op_biblioteca_v1';
@@ -8174,7 +8174,7 @@ const hbFind = (t, id) => (HB[t] || []).find(x => x.id === id);
 
 function hbMeta(t, o) {
   if (t === 'municoes') return `${o.mun} • ${useCount(o.qm)} un. • Cat. ${o.cat} • ${o.esp} esp.`;
-  if (t === 'itens') return `Cat. ${o.cat} • ${o.esp} esp.` + (useCount(o.usesMax) ? ` • Usos ${o.usesLeft ?? o.usesMax}/${o.usesMax}` : '');
+  if (t === 'itens') return `Cat. ${o.cat} • ${o.esp} esp.` + (useCount(o.usesMax) ? ` • ${o.usesLeft ?? o.usesMax}/${o.usesMax}` : '');
   if (t === 'armas') return `${o.dano} • Crít ${o.crit} • ${o.sk} • Cat. ${o.cat}`;
   if (t === 'rituais') return `${o.el} • ${o.c}º círculo`;
   if (t === 'habs') return `${o.tipo || 'Poder'}${+o.pe ? ` • ${o.pe} PE` : ''}`;
@@ -8346,7 +8346,6 @@ document.addEventListener('input', e => {
 
 hbLoad();
 applyHbTrilhas();
-try { render(); } catch (e) {}
 })();
 </script>
 <script id="xp-script">
