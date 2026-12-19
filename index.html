@@ -2700,16 +2700,15 @@ html body .stage .col-right > .main-tabs{
 .criar-menu button:hover{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent-hi) 60%,transparent);box-shadow:var(--hair),0 4px 16px rgba(0,0,0,.35)}
 .criar-menu button:active{transform:translateY(1px)}
 :is(#app,#dlg,header) :is(button,input,textarea,[tabindex="0"]):focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
-#app .inv-counter{gap:var(--sp-2);flex-wrap:wrap}
-#app .inv-counter .wp-am-line{flex:1 1 112px;min-width:0;height:6px;margin:8px 0}
-#app .inv-counter .wp-am-line b{font-family:var(--f-body);font-variant-numeric:tabular-nums;letter-spacing:0}
-#app .inv-counter button:disabled{cursor:not-allowed;opacity:.65}
+#app .wp-ammo .wp-am-line{min-width:64px}
+#app .wp-ammo .wp-am-line b{font-variant-numeric:tabular-nums}
+#app .wp-ammo{flex-wrap:wrap}
 #dlg :is(.hb-card,.rule-box,.slot-action-card,.creation-options button){border-radius:var(--r-panel);padding:var(--sp-3)}
 #dlg :is(.hb-btns,.hb-actions,.dlg-foot,.hb-io){gap:var(--sp-2);flex-wrap:wrap}
 #dlg :is(.hb-desc,.rule-box,.dlg-hint){line-height:1.5;overflow-wrap:anywhere}
 #dlg :is(.hb-card,.rule-box) h4{font-family:var(--f-title);margin:0 0 var(--sp-2)}
 #dlg .creation-options button :is(b,small){font-family:var(--f-body)}
-@media(pointer:coarse){#dlg :is(.mini-btn,.dlg-foot button,.csel-btn),#app .inv-counter button{min-height:44px}}
+@media(pointer:coarse){#dlg :is(.mini-btn,.dlg-foot button,.csel-btn),#app .wp-ammo button{min-height:44px}}
 #dlg .creation-options,#dlg .hb-subs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #dlg .creation-options h3{grid-column:1/-1;margin:6px 0 0;font:700 12px/1.5 var(--f-body);letter-spacing:.08em;color:var(--accent-hi);text-transform:uppercase}
 #dlg .creation-options button,#dlg .hb-subs button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere}
@@ -6377,17 +6376,24 @@ function updateCatalogEntries(sheet) {
 function useCount(value) {
   return Math.max(0, Math.min(9999, Math.trunc(Number(value) || 0)));
 }
-function itemUsesHtml(it,i) {
+function countMeter(left, max, label) {
+  const percent = (100 * left / max).toFixed(1);
+  return `<div class="wp-am-line" role="meter" aria-label="${label}" title="${label}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${left}">
+    <i style="width:${percent}%"></i><b>${left}/${max}</b>
+  </div>`;
+}
+function inventoryCount(it) {
   const ammo = it.qm != null && it.qm !== '';
   const max = ammo ? qmDen(it) : useCount(it.usesMax);
-  if (!max) return '';
   const left = Math.min(max, ammo ? Math.max(0, Number(it.qm) || 0) : useCount(it.usesLeft));
-  const label = ammo ? 'Munição' : 'Usos';
-  return `<div class="wp-ammo inv-counter">
-    <div class="wp-am-line" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${left}">
-      <i style="width:${100*left/max}%"></i><b>${left}/${max}</b>
-    </div>
-    <button type="button" class="use-btn sm" data-a="${ammo ? 'qmadj' : 'consumeItem'}" data-i="${i}" data-l="-1" ${left ? '' : 'disabled'}><b>${left ? 'Usar' : 'Esgotado'}</b></button></div>`;
+  return { ammo, max, left };
+}
+function itemUsesHtml(it,i) {
+  const { ammo, max, left } = inventoryCount(it);
+  if (!max) return '';
+  return `<div class="wp-ammo">
+    ${countMeter(left, max, ammo ? 'Munição' : 'Usos')}
+    <button type="button" class="use-btn sm" data-a="consumeItem" data-i="${i}" ${left ? '' : 'disabled'}><b>${left ? 'Usar' : 'Esgotado'}</b></button></div>`;
 }
 function ammoState(w){
   const cap = Math.max(0, +w.cap || 0), m = w.mun && w.mun !== 'Nenhuma' ? w.mun : '';
@@ -6402,7 +6408,7 @@ function ammoHtml(w, i){
   const tot = ammoBoxes(a.m).reduce((n, b) => n + (+b.qm), 0);
   const info = `${esc(a.m)}: ${a.c}/${a.cap}, reserva ${tot}`;
   return `<div class="wp-ammo">
-    <div class="wp-am-line" role="img" aria-label="${info}" title="${info}"><i style="width:${(a.c / a.cap * 100).toFixed(1)}%"></i><b>${a.c}/${a.cap}</b></div>
+    ${countMeter(a.c, a.cap, info)}
     ${/^Balas/.test(a.m) && a.cap >= 20 ? `<button type="button" class="use-btn sm" data-a="rajada" data-i="${i}" title="Rajada: gasta 10 balas e causa +2 dados de dano (regra opcional de munição)"${a.c >= 10 ? '' : ' disabled'}>Rajada</button>` : ''}
     <button type="button" class="use-btn sm" data-a="${a.c ? 'usar' : 'reload'}" data-i="${i}"${a.c || tot ? '' : ' disabled'}><b>${a.c ? 'Usar' : tot ? 'Recarregar' : 'Sem reserva'}</b></button>
   </div>`;
@@ -7240,12 +7246,20 @@ const ACTIONS = {
   catmun: i => { const nm = CAT_ARM[+i][8], k = CAT_ITEMS.mun.findIndex(x => x[0] === nm), keep = catG; if (k < 0) return; if (ACTIONS.catadd(k, 'mun') === false) return; catFlash = 'arm' + i + 'm'; openCatalog(keep); },
   consumeItem: i => {
     const it = S.inv[+i];
-    if (!it || !useCount(it.usesMax) || !useCount(it.usesLeft)) return;
-    it.usesLeft = Math.min(useCount(it.usesLeft), useCount(it.usesMax)) - 1;
+    if (!it) return;
+    const { ammo, max, left } = inventoryCount(it);
+    if (!left) return;
+    if (left <= 1) {
+      S.inv.splice(+i, 1);
+    } else if (ammo) {
+      it.qmax = max;
+      it.qm = left - 1;
+    } else {
+      it.usesLeft = left - 1;
+    }
     save();
     render();
   },
-  qmadj: (i, d) => { const it = S.inv[+i]; if (!it) return; it.qmax = qmDen(it); it.qm = Math.max(0, (+it.qm || 0) + (+d)); if (it.qm <= 0) S.inv.splice(+i, 1); save(); render(); },
   usar: i => { const w = S.arm[+i], a = ammoState(w); if (!a || a.c <= 0) return; w.carga = a.c - 1; save(); render(); },
   rajada: i => { const w = S.arm[+i], a = ammoState(w); if (!a || a.c < 10) return; w.carga = a.c - 10; save(); render(); },
   reload: i => {
