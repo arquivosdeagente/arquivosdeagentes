@@ -2713,8 +2713,6 @@ html body .stage .status-progress .csel-btn:is(:hover,:focus-visible,[aria-expan
 #cselMenu,.csel-opt{border-radius:var(--r-ctrl)}
 #app .com-inv .sec-hd{flex-wrap:wrap}
 #app .com-inv .sec-hd>span{flex:1 0 auto;max-width:100%;overflow-wrap:anywhere}
-#app .com-inv .catalog-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-inline-start:auto}
-#app .com-inv .catalog-actions .sec-add{margin:0}
 #app .com-inv .inv-chips{gap:var(--sp-1) var(--sp-2)}
 #app .com-inv .inv-chip{border-radius:var(--r-ctrl);white-space:normal}
 #app .com-inv :is(.wp-card footer,.inv-card-act,.wp-ammo){flex-wrap:wrap;gap:var(--sp-2)}
@@ -5392,15 +5390,6 @@ const ordBlocks = (key, blocks) => {
 };
 
 const isMixed = () => Array.isArray(S.cbMix) && S.cbMix.includes('arm') && S.cbMix.includes('itens');
-function setCombatMixed(mixed) {
-  S.cbMix = mixed ? ['arm', 'itens'] : [];
-  if (!mixed && Array.isArray(S.cbOrder)) {
-    S.cbOrder = S.cbOrder.filter(x => x !== 'itens' && x !== 'invh');
-    const ai = S.cbOrder.indexOf('arm');
-    if (ai >= 0) S.cbOrder.splice(ai + 1, 0, 'invh', 'itens');
-  }
-  save();
-}
 
 function right() {
   if (tab === 'inv') tab = 'com';
@@ -5637,16 +5626,12 @@ function right() {
           <small>Esquiva</small><strong>${esq}</strong><em>Defesa + Reflexos</em>
         </div></div>`;
 
-    const catalogActions = (group, mixed) => `<div class="catalog-actions">
-      <button type="button" class="sec-add" data-a="cat" data-l="${group}">Catálogo</button>
-      <button type="button" class="sec-add" data-a="combatmix" aria-pressed="${mixed}">${mixed ? 'Separar' : 'Mesclar'}</button>
-    </div>`;
+    const catalogButton = group => `<button type="button" class="sec-add" data-a="cat" data-l="${group}">Catálogo</button>`;
     const combatPart = (key, mixed = false) => {
       const isArm = key === 'arm';
       const title = isArm ? 'Armas' : 'Inventário';
       const count = isArm ? S.arm.length : S.inv.length;
-      const actions = mixed ? '' : isArm ? catalogActions('arm', false)
-        : '<button type="button" class="sec-add" data-a="cat" data-l="all">Catálogo</button>';
+      const actions = mixed ? '' : catalogButton(isArm ? 'arm' : 'all');
       const wrap = mixed ? `class="mg-grp combat-part" data-mg="${key}"` : `class="cb-blk combat-part" data-blk="${key}"`;
       const head = secHead(title, count, actions).replace('class="sec-hd"', 'class="sec-hd combat-grip"');
       return `<div ${wrap}>${head}<div class="org-grid">${isArm ? armas : itens}</div></div>`;
@@ -5672,7 +5657,7 @@ function right() {
     const cbMixed = isMixed();
     if (cbMixed) {
       blocks.arm = `<div class="cb-blk combat-group" data-blk="arm">
-        ${secHead('Armas e Inventário', S.arm.length + S.inv.length, catalogActions('all', true))}
+        ${secHead('Armas e Inventário', S.arm.length + S.inv.length, catalogButton('all'))}
         ${combatPart('arm', true)}${combatPart('itens', true)}
       </div>`;
     }
@@ -7638,11 +7623,6 @@ const ACTIONS = {
     const mult = +(/x(\d)/i.exec(w.crit)?.[1] || 2);
     dmg(`${w.n} (Crítico x${mult})`, w.dano, mult);
   },
-  combatmix: () => {
-    setCombatMixed(!isMixed());
-    render();
-    document.querySelector('#app [data-a="combatmix"]')?.focus({preventScroll:true});
-  },
   cat: (_, g) => { catQ = ''; catSub = ''; catFlash = ''; openCatalog(g || 'all'); },
   cattab: (_, g) => { catFlash = ''; openCatalog(g); $('#dlg [data-a=cattab][aria-pressed=true]')?.focus({preventScroll:true}); },
   catsub: (_, k) => { catSub = k || ''; catFlash = ''; openCatalog('arm'); },
@@ -8069,15 +8049,26 @@ function dragScroll(el, y, dt) {
   let pend = null, drag = null, blockClickUntil = 0;
   const scrollParent = el => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p; } return null; };
   const cancelPend = () => { if (pend) { clearTimeout(pend.t); pend = null; } };
-  const combatKeys = new Set(['arm','itens']);
+  // Habilidades e Combate usam a mesma seleção de alvos e os mesmos gestos.
+  const layouts = {
+    habOrder: {field:'habMix', keys:HAB_KEYS},
+    cbOrder: {field:'cbMix', keys:['arm','itens']}
+  };
+  const keysOf = el => [el.dataset.blk, ...Array.from(el.querySelectorAll(':scope>.mg-grp'), child => child.dataset.mg)];
+  const rememberGroup = (layout, keys) => {
+    const present = layout.keys.filter(k => keys.includes(k));
+    S[layout.field] = present.length > 1 ? present : [];
+    save();
+  };
   const over = (el, x, y) => {
     const r = el.getBoundingClientRect();
     return y >= r.top && y <= r.bottom && x >= r.left && x <= r.right;
   };
-  const combatTarget = (blk, x, y) => {
-    const par = blk.parentElement;
-    if (par?.dataset.ord !== 'cbOrder' || !combatKeys.has(blk.dataset.blk) || isMixed()) return null;
-    return [...par.children].find(c => c !== blk && combatKeys.has(c.dataset.blk) && over(c, x, y)) || null;
+  const mergeTarget = (blk, hit, y) => {
+    const layout = layouts[blk.parentElement?.dataset.ord];
+    if (!layout || !hit || !layout.keys.includes(blk.dataset.blk) || !layout.keys.includes(hit.dataset.blk)) return null;
+    const r = hit.getBoundingClientRect(), band = Math.min(14, r.height * 0.2);
+    return y > r.top + band && y < r.bottom - band ? hit : null;
   };
   const outsideGroup = (par, x, y) => {
     const r = par.getBoundingClientRect();
@@ -8119,11 +8110,8 @@ function dragScroll(el, y, dt) {
     const sibs = [...par.children].filter(c => c !== blk && c.classList.contains('cb-blk'));
     const pw = par.getBoundingClientRect().width;
     const hit = sibs.find(c => over(c, x, y));
-    let before = null, change = false, merging = combatTarget(blk, x, y);
-    if (hit && par.dataset.ord === 'habOrder' && HAB_KEYS.includes(hit.dataset.blk) && HAB_KEYS.includes(blk.dataset.blk)) {
-      const hr = hit.getBoundingClientRect(), band = Math.min(14, hr.height * 0.2);
-      if (y > hr.top + band && y < hr.bottom - band) merging = hit; // qualquer bloco com qualquer bloco
-    }
+    let before = null, change = false;
+    const merging = mergeTarget(blk, hit, y);
     if (drag.mg !== merging) { if (drag.mg) drag.mg.classList.remove('blk-merge'); if (merging) merging.classList.add('blk-merge'); drag.mg = merging; }
     // depois de trocar, só troca de novo quando o dedo sair dali
     const L = drag.lock;
@@ -8189,36 +8177,35 @@ function dragScroll(el, y, dt) {
   const end = e => {
     if (pend && e.pointerId === pend.id) cancelPend();
     if (!drag || e.pointerId !== drag.id) return;
-    const { blk, mg, un } = drag; cancelAnimationFrame(drag.raf); drag = null;
+    const { blk, mg } = drag; cancelAnimationFrame(drag.raf); drag = null;
     if (e.type === 'pointercancel') { render(); return; }
     blockClickUntil = Date.now() + 600;
     const con = blk.parentElement;
-    const hitMerge = con.dataset.ord === 'cbOrder' ? combatTarget(blk, e.clientX, e.clientY) : mg;
+    const grouped = blk.classList.contains('mg-grp');
+    const orderKey = (grouped ? con.parentElement : con)?.dataset.ord;
+    const layout = layouts[orderKey];
     mg?.classList.remove('blk-merge');
-    const order = [...con.children].map(c => c.dataset && c.dataset.blk).filter(Boolean);
-    if (blk.classList.contains('mg-grp')) {
+    if (grouped) {
       blk.classList.remove('blk-unmerge');
-      if (con.parentElement?.dataset.ord === 'cbOrder') {
-        if (outsideGroup(con, e.clientX, e.clientY)) setCombatMixed(false);
-      } else if (un) {
-        const k = blk.dataset.mg, host = con.dataset.blk;
-        const grpOf = el => [el.dataset.blk, ...[...el.querySelectorAll(':scope>.mg-grp')].map(g => g.dataset.mg)];
-        const rest = HAB_KEYS.filter(m => grpOf(con).includes(m) && m !== k);
-        S.habMix = rest.length > 1 ? rest : [];
-        if (Array.isArray(S.habOrder)) {
-          S.habOrder = S.habOrder.filter(x => x !== k);
-          const hi = S.habOrder.indexOf(host);
-          if (hi >= 0) S.habOrder.splice(hi, 0, k);
+      if (layout && outsideGroup(con, e.clientX, e.clientY)) {
+        const key = blk.dataset.mg, host = con.dataset.blk;
+        if (key !== host && Array.isArray(S[orderKey])) {
+          S[orderKey] = S[orderKey].filter(k => k !== key);
+          const at = S[orderKey].indexOf(host);
+          if (at >= 0) S[orderKey].splice(at, 0, key);
         }
-        save();
+        rememberGroup(layout, keysOf(con).filter(k => k !== key));
       }
-    } else if (hitMerge && con.dataset.ord === 'cbOrder') {
-      setCombatMixed(true);
-    } else if (mg) {
-      const grpOf = el => [el.dataset.blk, ...[...el.querySelectorAll(':scope>.mg-grp')].map(g => g.dataset.mg)];
-      const uni = new Set([...grpOf(blk), ...grpOf(mg)]);
-      S.habMix = HAB_KEYS.filter(m => uni.has(m)); save();
-    } else if (con.dataset.ord && order.length === +con.dataset.cnt) { S[con.dataset.ord] = order; save(); }
+    } else {
+      const siblings = [...con.children].filter(c => c !== blk && c.classList.contains('cb-blk'));
+      const hit = siblings.find(c => over(c, e.clientX, e.clientY));
+      if (layout && mergeTarget(blk, hit, e.clientY)) {
+        rememberGroup(layout, [...new Set([...keysOf(blk), ...keysOf(hit)])]);
+      } else {
+        const order = [...con.children].map(c => c.dataset.blk).filter(Boolean);
+        if (orderKey && order.length === +con.dataset.cnt) { S[orderKey] = order; save(); }
+      }
+    }
     // assenta suavemente no lugar final
     blk.classList.remove('blk-drag');
     blk.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';

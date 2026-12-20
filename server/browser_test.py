@@ -105,6 +105,40 @@ def exercise(browser):
             'buttons => buttons.every(el => el.getBoundingClientRect().height >= 44)')
     home.close()
 
+    def drag(window, source, end, expected, touch=False):
+        def center(query):
+            node = window.locator(query)
+            title = node.locator(':scope > .sec-hd > span')
+            if title.count():
+                node = title
+            box = node.bounding_box()
+            assert box
+            return (round(box['x'] + box['width']/2),
+                    round(box['y'] + min(24, box['height']/2)))
+
+        window.locator(source).scroll_into_view_if_needed()
+        sx, sy = center(source)
+        tx, ty = center(end) if isinstance(end, str) else (end, sy)
+        devtools = window.context.new_cdp_session(window) if touch else None
+        if touch:
+            devtools.send('Input.dispatchTouchEvent', {
+                'type':'touchStart','touchPoints':[{'x':sx,'y':sy}]})
+        else:
+            window.mouse.move(sx,sy)
+            window.mouse.down()
+        window.locator(source+'.blk-drag').wait_for()
+        if touch:
+            devtools.send('Input.dispatchTouchEvent', {
+                'type':'touchMove','touchPoints':[{'x':tx,'y':ty}]})
+        else:
+            window.mouse.move(tx,ty)
+        window.locator(expected).wait_for()
+        if touch:
+            devtools.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
+            devtools.detach()
+        else:
+            window.mouse.up()
+
     review = page(390)
     # Uma ficha antiga travada continua utilizável sem resetar outros dados.
     review.evaluate("""() => {
@@ -163,11 +197,15 @@ def exercise(browser):
     assert not review.locator('#dlg #f_desc').count()
     hit(review, 'close')
 
-    review.get_by_role('button', name='Mesclar', exact=True).click()
+    assert not review.get_by_role('button', name='Mesclar', exact=True).count()
+    drag(review, '[data-blk=itens]', '[data-blk=arm]', '[data-blk=arm].blk-merge')
+    review.locator('.combat-group').wait_for()
+    assert not review.get_by_role('button', name='Separar', exact=True).count()
     assert not review.locator('[data-blk=itens]').count()
     assert review.locator('[data-blk=arm]').get_by_text('Mochila militar').is_visible()
     assert review.evaluate("""() => JSON.parse(localStorage.getItem('ficha_op_slots_v3'))
         .slots[0].cbMix.join(',') === 'arm,itens'""")
+    review.wait_for_timeout(450)  # o gesto bloqueia o clique residual por 600 ms
     review.locator('[data-blk=arm] [data-a=cat]').click()
     review.get_by_role('heading', name='Catálogo de Armas e Inventário').wait_for()
     assert review.locator('#catList [data-l=arm]').count() and review.locator('#catList [data-l=ope]').count()
@@ -181,7 +219,8 @@ def exercise(browser):
     review.get_by_role('button', name='Abrir ficha de Ficha de revisão').click()
     review.locator('#pnav [data-i=right]').click()
     review.locator('.main-tabs [data-i=com]').click()
-    review.get_by_role('button', name='Separar', exact=True).click()
+    drag(review, '[data-mg=itens]', 6, '[data-mg=itens].blk-unmerge')
+    review.locator('.combat-group').wait_for(state='detached')
     assert review.locator('[data-blk=itens]').is_visible()
     assert review.locator('[data-blk=itens]').get_by_text('Mochila militar').is_visible()
     assert review.evaluate("() => JSON.parse(localStorage.getItem('ficha_op_slots_v3')).slots[0].cbMix.length===0")
@@ -194,43 +233,14 @@ def exercise(browser):
         if window.locator('#pnav [data-i=right]').is_visible():
             window.locator('#pnav [data-i=right]').click()
         window.locator('.main-tabs [data-i=com]').click()
-        devtools = window.context.new_cdp_session(window) if touch else None
-
-        def center(query):
-            box = window.locator(query + ' .combat-grip > span').bounding_box()
-            assert box
-            return (round(box['x'] + box['width']/2), round(box['y'] + box['height']/2))
-
-        def drag(source, end, expected):
-            window.locator(source).scroll_into_view_if_needed()
-            sx, sy = center(source)
-            tx, ty = center(end) if isinstance(end, str) else (end, sy)
-            if touch:
-                devtools.send('Input.dispatchTouchEvent', {
-                    'type':'touchStart','touchPoints':[{'x':sx,'y':sy}]})
-            else:
-                window.mouse.move(sx,sy)
-                window.mouse.down()
-            window.locator(source+'.blk-drag').wait_for()
-            if touch:
-                devtools.send('Input.dispatchTouchEvent', {
-                    'type':'touchMove','touchPoints':[{'x':tx,'y':ty}]})
-            else:
-                window.mouse.move(tx,ty)
-            window.locator(expected).wait_for()
-            if touch:
-                devtools.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
-            else:
-                window.mouse.up()
-
         for first, second in (('arm','itens'), ('itens','arm')):
             source, target = f'[data-blk={first}]', f'[data-blk={second}]'
-            drag(source, target, target+'.blk-merge')
+            drag(window, source, target, target+'.blk-merge', touch)
             merged = window.locator('.combat-group')
             merged.wait_for()
             assert merged.locator('.mg-grp').count() == 2
             outside = 6 if touch else window.viewport_size['width'] - 6
-            drag(f'[data-mg={first}]', outside, f'[data-mg={first}].blk-unmerge')
+            drag(window, f'[data-mg={first}]', outside, f'[data-mg={first}].blk-unmerge', touch)
             merged.wait_for(state='detached')
             window.locator('[data-blk=itens]').wait_for()
             assert window.locator('[data-blk=arm]').is_visible()
@@ -238,6 +248,15 @@ def exercise(browser):
 
     gestures(page(1300), False)
     gestures(page(390, touch=True), True)
+
+    habits = page(1300)
+    hit(habits, 'slotload')
+    habits.locator('.main-tabs [data-i=hab]').click()
+    drag(habits, '[data-blk=hcls]', '[data-blk=hpow]', '[data-blk=hpow].blk-merge')
+    habits.locator('[data-mg=hcls]').wait_for()
+    drag(habits, '[data-mg=hcls]', 1294, '[data-mg=hcls].blk-unmerge')
+    habits.locator('[data-blk=hcls]').wait_for()
+    habits.close()
 
     owner = page(1300)
     assert owner.locator('#archive [data-a=bakall]').is_visible()
