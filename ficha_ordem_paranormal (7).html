@@ -2812,8 +2812,8 @@ html body #app .rit-card .rit-main{align-items:center}
 #app .com-inv .org-grid:empty{display:none}
 #app .com-inv .combat-grip{margin-top:0;min-height:36px;cursor:grab;touch-action:none}
 #app .com-inv .combat-part:has(>.org-grid:empty)>.combat-grip{margin-bottom:0}
-#app .com-inv .combat-group>.mg-grp{gap:0;padding:var(--sp-2);border:var(--bd-soft);border-radius:var(--r-panel);background:var(--bg-card)}
-#app .com-inv .combat-group>.mg-grp + .mg-grp{margin-top:var(--sp-2)}
+#app .com-inv .combat-group>.mg-grp{gap:0}
+#app .com-inv .combat-group [data-org] .inv-card-title h4{cursor:grab;touch-action:none}
 #app .com-inv .combat-part.blk-merge{outline:2px solid var(--accent-hi);outline-offset:2px}
 #app .com-inv .combat-part.blk-unmerge{outline:2px dashed var(--accent-hi);outline-offset:2px}
 #app .com-inv .mg-grp.blk-drag{z-index:20;touch-action:none;cursor:grabbing}
@@ -5631,10 +5631,10 @@ function right() {
       const isArm = key === 'arm';
       const title = isArm ? 'Armas' : 'Inventário';
       const count = isArm ? S.arm.length : S.inv.length;
-      const actions = mixed ? '' : catalogButton(isArm ? 'arm' : 'all');
-      const wrap = mixed ? `class="mg-grp combat-part" data-mg="${key}"` : `class="cb-blk combat-part" data-blk="${key}"`;
-      const head = secHead(title, count, actions).replace('class="sec-hd"', 'class="sec-hd combat-grip"');
-      return `<div ${wrap}>${head}<div class="org-grid">${isArm ? armas : itens}</div></div>`;
+      const grid = `<div class="org-grid">${isArm ? armas : itens}</div>`;
+      if (mixed) return `<div class="mg-grp combat-part" data-mg="${key}">${grid}</div>`;
+      const head = secHead(title, count, catalogButton(isArm ? 'arm' : 'all')).replace('class="sec-hd"', 'class="sec-hd combat-grip"');
+      return `<div class="cb-blk combat-part" data-blk="${key}">${head}${grid}</div>`;
     };
     blocks.arm = combatPart('arm');
     blocks.itens = combatPart('itens');
@@ -5657,7 +5657,7 @@ function right() {
     const cbMixed = isMixed();
     if (cbMixed) {
       blocks.arm = `<div class="cb-blk combat-group" data-blk="arm">
-        ${secHead('Armas e Inventário', S.arm.length + S.inv.length, catalogButton('all'))}
+        ${secHead('Armas e Inventário', S.arm.length + S.inv.length, catalogButton('all')).replace('class="sec-hd"', 'class="sec-hd combat-grip"')}
         ${combatPart('arm', true)}${combatPart('itens', true)}
       </div>`;
     }
@@ -8042,7 +8042,15 @@ function dragScroll(el, y, dt) {
   document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.cb-blk .search-box, .cb-blk .dt-box')) e.preventDefault(); });
 })();
 
-/* ===== Mover blocos do Combate: segurar pressionado e arrastar (o bloco segue o dedo) ===== */
+// No Combate mesclado os grupos são apenas listas, sem cabeçalhos ou caixas internas.
+const groupedCombatTitle = target => target.closest('.combat-group [data-mg] .inv-card-title h4');
+function combatGroupFromTitle(target) {
+  const group = target.closest('.combat-group');
+  if (!group || !target.closest('.combat-grip > span, .combat-grip > i')) return null;
+  return group.querySelector(':scope > .mg-grp:has([data-org])') || group.querySelector(':scope > .mg-grp');
+}
+
+/* ===== Mover blocos: segurar pressionado e arrastar (o bloco segue o dedo) ===== */
 (() => {
   const HOLD = 260, SLOP = 14;
   const movable = blk => { const c = blk && blk.parentElement; if (!c || !c.dataset || !c.dataset.ord) return false; return c.dataset.mov ? c.dataset.mov.split(',').includes(blk.dataset.blk) : true; };
@@ -8141,12 +8149,13 @@ function dragScroll(el, y, dt) {
   };
   document.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const grp = e.target.closest && e.target.closest('.mg-grp');
+    const fromTitle = combatGroupFromTitle(e.target);
+    const grp = fromTitle || e.target.closest('.mg-grp');
     const blk = grp || (e.target.closest && e.target.closest('.cb-blk'));
     if (!blk || (!grp && !movable(blk))) return;
     if (e.target.closest('button,input:not([type="search"]):not([data-k="dt"]),select,textarea,.csel,.csel-menu,.org-x,[contenteditable]')) return;
     const card = e.target.closest('[data-org]');
-    if (card && S[card.dataset.org] && S[card.dataset.org].length > 1) return; // o próprio cartão é arrastado
+    if (card && !groupedCombatTitle(e.target) && S[card.dataset.org]?.length > 1) return; // o próprio cartão é arrastado
     cancelPend();
     pend = { blk, id: e.pointerId, x: e.clientX, y: e.clientY, t: setTimeout(() => {
       if (!pend) return;
@@ -8333,7 +8342,7 @@ function orgMove(l, i, d) {
   document.addEventListener('pointerdown', e => {
     if (st || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const card = e.target.closest && e.target.closest(CARD);
-    if (!card || e.target.closest(SKIP)) return;
+    if (!card || e.target.closest(SKIP) || groupedCombatTitle(e.target)) return;
     const list = card.dataset.org;
     if (!S[list] || S[list].length < 2) return;
     st = { card, list, from: +card.dataset.oi, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', drag: false };

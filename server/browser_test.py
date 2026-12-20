@@ -105,7 +105,7 @@ def exercise(browser):
             'buttons => buttons.every(el => el.getBoundingClientRect().height >= 44)')
     home.close()
 
-    def drag(window, source, end, expected, touch=False):
+    def drag(window, source, end, expected, touch=False, handle=None):
         def center(query):
             node = window.locator(query)
             title = node.locator(':scope > .sec-hd > span')
@@ -116,8 +116,8 @@ def exercise(browser):
             return (round(box['x'] + box['width']/2),
                     round(box['y'] + min(24, box['height']/2)))
 
-        window.locator(source).scroll_into_view_if_needed()
-        sx, sy = center(source)
+        window.locator(handle or source).scroll_into_view_if_needed()
+        sx, sy = center(handle or source)
         tx, ty = center(end) if isinstance(end, str) else (end, sy)
         devtools = window.context.new_cdp_session(window) if touch else None
         if touch:
@@ -126,13 +126,13 @@ def exercise(browser):
         else:
             window.mouse.move(sx,sy)
             window.mouse.down()
-        window.locator(source+'.blk-drag').wait_for()
+        window.locator(source+'.blk-drag').wait_for(state='attached')
         if touch:
             devtools.send('Input.dispatchTouchEvent', {
                 'type':'touchMove','touchPoints':[{'x':tx,'y':ty}]})
         else:
             window.mouse.move(tx,ty)
-        window.locator(expected).wait_for()
+        window.locator(expected).wait_for(state='attached')
         if touch:
             devtools.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
             devtools.detach()
@@ -199,7 +199,14 @@ def exercise(browser):
 
     assert not review.get_by_role('button', name='Mesclar', exact=True).count()
     drag(review, '[data-blk=itens]', '[data-blk=arm]', '[data-blk=arm].blk-merge')
-    review.locator('.combat-group').wait_for()
+    merged = review.locator('.combat-group')
+    merged.wait_for()
+    assert merged.locator('.sec-hd').count() == 1
+    assert merged.locator(':scope > .mg-grp').evaluate_all("""groups => groups.every(el => {
+      const style = getComputedStyle(el);
+      return style.borderTopWidth === '0px' && style.paddingTop === '0px' &&
+          style.backgroundColor === 'rgba(0, 0, 0, 0)';
+    })""")
     assert not review.get_by_role('button', name='Separar', exact=True).count()
     assert not review.locator('[data-blk=itens]').count()
     assert review.locator('[data-blk=arm]').get_by_text('Mochila militar').is_visible()
@@ -219,7 +226,8 @@ def exercise(browser):
     review.get_by_role('button', name='Abrir ficha de Ficha de revisão').click()
     review.locator('#pnav [data-i=right]').click()
     review.locator('.main-tabs [data-i=com]').click()
-    drag(review, '[data-mg=itens]', 6, '[data-mg=itens].blk-unmerge')
+    drag(review, '[data-mg=itens]', 6, '[data-mg=itens].blk-unmerge',
+         handle='.combat-group [data-mg=itens] h4:text-is("Mochila militar")')
     review.locator('.combat-group').wait_for(state='detached')
     assert review.locator('[data-blk=itens]').is_visible()
     assert review.locator('[data-blk=itens]').get_by_text('Mochila militar').is_visible()
@@ -240,7 +248,11 @@ def exercise(browser):
             merged.wait_for()
             assert merged.locator('.mg-grp').count() == 2
             outside = 6 if touch else window.viewport_size['width'] - 6
-            drag(window, f'[data-mg={first}]', outside, f'[data-mg={first}].blk-unmerge', touch)
+            group = merged.locator(':scope > .mg-grp').filter(
+                has=window.locator('[data-org]')).first
+            key = group.get_attribute('data-mg') if group.count() else 'arm'
+            drag(window, f'[data-mg={key}]', outside, f'[data-mg={key}].blk-unmerge', touch,
+                 handle='.combat-group > .combat-grip > span')
             merged.wait_for(state='detached')
             window.locator('[data-blk=itens]').wait_for()
             assert window.locator('[data-blk=arm]').is_visible()
