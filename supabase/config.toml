@@ -1,0 +1,5 @@
+project_id = "arquivos-de-agentes"
+
+[functions.fichas]
+# O código e a chave de proprietário são verificados pelo banco, não por JWT de usuário.
+verify_jwt = false

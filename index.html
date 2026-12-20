@@ -6704,7 +6704,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target &
 
 /* ================= BACKUP POR CÓDIGO (servidor do próprio site) ================= */
 const apiBase = String(window.OP_API_BASE || '').replace(/\/$/, '');
-const onlineBackup = !!window.validarFicha && (apiBase ? /^https:\/\/[^/?#]+$/.test(apiBase) :
+const onlineBackup = !!window.validarFicha && (apiBase ? /^https:\/\/[^/?#]+(?:\/functions\/v1\/fichas)?$/.test(apiBase) :
   location.protocol !== 'file:' && !location.hostname.endsWith('.github.io'));
 const NUVEM_KEY = 'ficha_op_nuvem_v2:' + (apiBase || location.origin);
 let nuvMsg = '', nuvErro = false, nuvPendPub = null, nuvPull = false, nuvChaveVisivel = false, impMsg = '', impErro = false;
