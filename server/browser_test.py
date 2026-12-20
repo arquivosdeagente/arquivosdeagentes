@@ -54,23 +54,28 @@ def exercise(browser):
     home.fill('[data-k=personagem]', long_name)
     home.fill('[data-k=jogador]', 'Vitória')
     hit(home, 'inicio')
-    actions.get_by_role('button', name='Novo com rituais', exact=True).click()
+    with home.expect_file_chooser() as file_pick:
+        actions.get_by_role('button', name='Importar JSON', exact=True).click()
+    file_pick.value.set_files(dict(name='invalido.json', mimeType='application/json', buffer=b'invalido'))
+    home.get_by_text('Não consegui ler esse arquivo JSON', exact=False).wait_for()
+    assert library.locator('#archiveCount').inner_text() == '2'
+    actions.get_by_role('button', name='Trocar agente', exact=True).click()
+    picker = home.get_by_role('dialog')
+    picker.get_by_role('heading', name='Trocar agente').wait_for()
+    assert picker.locator('.switch-agent-btn').count() == 2
+    picker.get_by_role('button', name='Agente sem nome', exact=False).click()
     assert home.locator('#archive').is_hidden()
     assert home.locator('.stage').evaluate("el => !el.inert && getComputedStyle(el).opacity === '1'")
-    assert home.evaluate("""() => {
-      const saved = JSON.parse(localStorage.getItem('ficha_op_slots_v3'));
-      return saved.slots.some(sheet => sheet.rit.length === 3);
-    }""")
     hit(home, 'inicio')
     search = library.get_by_role('searchbox', name='Buscar agente')
     search.fill('vitoria')
-    assert library.locator('#archiveCount').inner_text() == '1 / 3'
+    assert library.locator('#archiveCount').inner_text() == '1 / 2'
     assert library.get_by_role('button', name=f'Abrir ficha de {long_name}', exact=True).is_visible()
     search.fill('inexistente')
     library.get_by_text('Nenhum agente encontrado.', exact=True).wait_for()
-    assert library.locator('#archiveCount').inner_text() == '0 / 3'
+    assert library.locator('#archiveCount').inner_text() == '0 / 2'
     search.fill('')
-    assert library.locator('#archiveCount').inner_text() == '3'
+    assert library.locator('#archiveCount').inner_text() == '2'
     for width in (320, 390, 768, 1300):
         home.set_viewport_size(dict(width=width, height=850))
         assert home.locator('#archive').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
@@ -89,9 +94,91 @@ def exercise(browser):
             'buttons => buttons.every(el => el.getBoundingClientRect().height >= 44)')
     home.close()
 
+    review = page(390)
+    # Uma ficha antiga travada continua utilizável sem resetar outros dados.
+    review.evaluate("""() => {
+      const key = 'ficha_op_slots_v3';
+      const data = JSON.parse(localStorage.getItem(key));
+      const sheet = data.slots[0];
+      sheet.play = true;
+      sheet.personagem = 'Ficha de revisão';
+      sheet.inv = [{n:'Pacote de teste',cat:'0',esp:1,desc:'Descrição legada oculta',mun:'Pacote',qm:3,qmax:3}];
+      data.savedAt = Date.now()+2000;
+      localStorage.setItem(key,JSON.stringify(data));
+    }""")
+    review.reload()
+    review.get_by_role('button', name='Abrir ficha de Ficha de revisão').click()
+    assert not review.locator('[data-k=personagem]').evaluate('el => el.readOnly')
+    assert review.locator('#createBtn svg path').count() == 1
+    hit(review, 'cfg')
+    assert not review.get_by_text('Modo de jogo', exact=True).count()
+    hit(review, 'close')
+    nex = review.get_by_role('button', name='NEX atual: 5%')
+    nex.click()
+    assert nex.get_attribute('aria-expanded') == 'true'
+    assert nex.evaluate("""el => {
+      const style = getComputedStyle(el);
+      return new Set(['TopLeft','TopRight','BottomLeft','BottomRight'].map(
+          side=>style['border'+side+'Radius'])).size === 1 && style.outlineStyle === 'none';
+    }""")
+    review.locator('#cselMenu .csel-opt[data-l="40"]').click()
+    review.get_by_role('button', name='NEX atual: 40%').wait_for()
+    review.locator('#pnav [data-i=right]').click()
+    review.locator('.main-tabs [data-i=com]').click()
+    items = review.locator('[data-blk=invh] [data-a=cat]')
+    items.click()
+    review.get_by_role('heading', name='Catálogo de Itens').wait_for()
+    assert review.locator('#dlg .cat-tabs button').first.inner_text().strip() == 'TODOS'
+    assert review.locator('#dlg [data-a=cattab][data-l=all]').get_attribute('aria-pressed') == 'true'
+    review.locator('#dlg [data-a=cattab][data-l=mun]').click()
+    assert not review.locator('#catList [data-l=ope]').count()
+    review.locator('#dlg [data-a=cattab][data-l=all]').click()
+    assert review.locator('#catList [data-l=ope]').count() and review.locator('#catList [data-l=mun]').count()
+    assert not review.locator('#catList [data-l=mun][title]').count()
+    review.locator('#catQ').fill('mochila militar')
+    review.locator('#catList [data-a=catadd]').click()
+    assert review.input_value('#catQ') == 'mochila militar'
+    assert review.locator('#dlg [data-l=all]').get_attribute('aria-pressed') == 'true'
+    hit(review, 'close')
+
+    bag = review.locator('[data-org=inv]').filter(has_text='Mochila militar')
+    assert '0 espaços' in bag.inner_text().lower() and '+2 de capacidade' in bag.inner_text().lower()
+    assert not bag.locator('.inv-chip-ico').count()
+    ammo = review.locator('[data-org=inv]').filter(has_text='Pacote de teste')
+    assert not ammo.locator('.inv-desc').count()
+    ammo.locator('.xp-chev').click()
+    assert ammo.get_by_role('meter', name='Munição').get_attribute('aria-valuenow') == '3'
+    ammo.get_by_role('button', name='Editar', exact=True).click()
+    assert not review.locator('#dlg #f_desc').count()
+    hit(review, 'close')
+
+    review.get_by_role('button', name='Mesclar', exact=True).click()
+    assert not review.locator('[data-blk=invh]').count()
+    assert review.locator('[data-blk=arm]').get_by_text('Mochila militar').is_visible()
+    assert review.evaluate("""() => JSON.parse(localStorage.getItem('ficha_op_slots_v3'))
+        .slots[0].cbMix.join(',') === 'arm,itens'""")
+    review.locator('[data-blk=arm] [data-a=cat]').click()
+    review.get_by_role('heading', name='Catálogo de Armas e Inventário').wait_for()
+    assert review.locator('#catList [data-l=arm]').count() and review.locator('#catList [data-l=ope]').count()
+    for width in (320,390,768,1300):
+        review.set_viewport_size(dict(width=width,height=850))
+        assert review.locator('#dlg .cat-tabs').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+        assert review.locator('#dlg .dlg-body').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+    hit(review, 'close')
+    review.set_viewport_size(dict(width=390,height=850))
+    review.reload()
+    review.get_by_role('button', name='Abrir ficha de Ficha de revisão').click()
+    review.locator('#pnav [data-i=right]').click()
+    review.locator('.main-tabs [data-i=com]').click()
+    review.get_by_role('button', name='Separar', exact=True).click()
+    assert review.locator('[data-blk=invh]').is_visible()
+    assert review.locator('[data-blk=itens]').get_by_text('Mochila militar').is_visible()
+    assert review.evaluate("() => JSON.parse(localStorage.getItem('ficha_op_slots_v3')).slots[0].cbMix.length===0")
+    review.close()
+
     owner = page(1300)
     assert owner.locator('#archive [data-a=bakall]').is_visible()
-    assert owner.locator('#archive [data-a=slotnew][data-i=starter]').is_visible()
+    assert owner.locator('#archive [data-a=slotswitch]').is_visible()
     hit(owner, 'agentoptions')
     owner.get_by_role('heading', name='Opções do agente').wait_for()
     owner.get_by_role('region', name='Backup e compartilhamento').get_by_role(
