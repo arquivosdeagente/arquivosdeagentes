@@ -104,6 +104,25 @@ def exercise(browser):
         assert actions.get_by_role('button').evaluate_all(
             'buttons => buttons.every(el => el.getBoundingClientRect().height >= 44)')
     home.close()
+    # A biblioteca também deve abrir antes da primeira visita à ficha.
+    library_page = page(320)
+    hit(library_page, 'criar')
+    hit(library_page, 'hbsub')
+    hit(library_page, 'hbnew')
+    library_page.fill('#f_n', 'Óculos de visão')
+    hit(library_page, 'ok')
+    library_page.fill('#hbSearch', 'oculos')
+    library_page.locator('.hb-card').get_by_text('Óculos de visão', exact=True).wait_for()
+    hit(library_page, 'hbadd')
+    hit(library_page, 'close')
+    library_page.reload()
+    hit(library_page, 'slotload')
+    assert library_page.evaluate("""JSON.parse(localStorage.getItem('ficha_op_slots_v3'))
+        .slots[0].inv.some(item => item.n === 'Óculos de visão')""")
+    library_page.fill('[data-k=personagem]', long_name)
+    assert library_page.locator('#agentTitle').text_content() == long_name
+    assert library_page.locator('.stage > header').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+    library_page.close()
 
     def drag(window, source, end, expected, touch=False, handle=None):
         def center(query):
@@ -207,7 +226,9 @@ def exercise(browser):
     assert ammo.get_by_role('meter', name='Munição').get_attribute('aria-valuenow') == '3'
     ammo.get_by_role('button', name='Editar', exact=True).click()
     assert not review.locator('#dlg #f_desc').count()
-    hit(review, 'close')
+    review.fill('#f_n', 'Pacote revisado')
+    hit(review, 'ok')
+    review.locator('[data-org=inv]').filter(has_text='Pacote revisado').wait_for()
 
     assert not review.get_by_role('button', name='Mesclar', exact=True).count()
     drag(review, '[data-blk=itens]', '[data-blk=arm]', '[data-blk=arm].blk-merge')
