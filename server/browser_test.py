@@ -36,6 +36,9 @@ def exercise(browser):
         window = browser.new_page(viewport=dict(width=width, height=850))
         window.on("pageerror", lambda error: errors.append(error))
         window.set_default_timeout(5000)
+        # O Pages pode apontar para Supabase. Este teste só usa o SQLite temporário.
+        window.route("**/backup-config.js", lambda route: route.fulfill(
+            status=200, content_type="application/javascript", body="window.OP_API_BASE = '';"))
         window.goto(URL)
         return window
 
@@ -47,15 +50,31 @@ def exercise(browser):
     version(owner, 1)
     info = link(owner)
     assert not info['publica'] and len(info['chave']) == 43
+    owner.locator('.cloud-code-value').wait_for()
+    assert owner.locator('.cloud-code-value').inner_text() == info['codigo']
+    assert not owner.locator('#cloudOptions').evaluate('(d) => d.open')
+    assert not owner.locator('.cloud-key-value').count()
+    owner.locator('#cloudOptions summary').press('Enter')
+    hit(owner, 'nuvchavever')
+    assert owner.locator('.cloud-key-value').inner_text() == info['chave']
+    owner.locator('#cloudOptions summary').click()
+    owner.locator('.cloud-key-value').wait_for(state='detached')
     hit(owner, 'close')
     owner.fill('[data-k=personagem]', 'Ana')
     version(owner, 2)
 
     private = page(390)
     hit(private, 'arqimportar')
-    private.fill('#impCodigo', info['codigo'])
+    assert not private.locator('#impPrivado').evaluate('(d) => d.open')
+    private.fill('#impCodigo', 'XYZ')
+    private.press('#impCodigo', 'Enter')
+    private.get_by_text('O código tem 10 letras e números.').wait_for()
+    assert private.input_value('#impCodigo') == 'XYZ'
+    private.fill('#impCodigo', info['codigo'].lower())
     hit(private, 'nuvimportar')
     private.get_by_text('Código não encontrado', exact=False).wait_for()
+    assert private.input_value('#impCodigo') == info['codigo']
+    assert private.locator('#impPrivado').evaluate('(d) => d.open')
     private.fill('#impChave', info['chave'])
     hit(private, 'nuvimportar')
     private.locator('[data-k=personagem]').wait_for()
@@ -75,8 +94,11 @@ def exercise(browser):
     hit(owner, 'close')
     hit(owner, 'arquivos')
     hit(owner, 'arqcodigo')
+    owner.locator('#cloudOptions summary').click()
     owner.locator('#dlg .csel-btn').first.click()
     owner.locator('.csel-opt[data-l=pub]').click()
+    owner.get_by_text('Qualquer pessoa com o código pode ver e editar.').wait_for()
+    assert not link(owner)['publica']
     hit(owner, 'nuvatualizar')
     version(owner, 3)
     assert link(owner)['publica']
@@ -88,10 +110,19 @@ def exercise(browser):
     guest.locator('[data-k=personagem]').wait_for()
     assert guest.input_value('[data-k=personagem]') == 'Ana'
     assert not link(guest)['chave']
+    hit(guest, 'arquivos')
+    hit(guest, 'arqcodigo')
+    guest.locator('#cloudOptions summary').click()
+    assert not guest.locator('[data-a=nuvchavever],[data-a=nuvhistorico]').count()
+    assert guest.locator('#cloudPanel').evaluate('(el) => el.scrollWidth <= el.clientWidth + 1')
+    hit(guest, 'close')
     guest.fill('[data-k=personagem]', 'Bia')
     version(guest, 4)
     hit(owner, 'nuvatualizar')
     owner.get_by_text('Outra pessoa atualizou', exact=False).wait_for()
+    hit(owner, 'nuvpuxar')
+    hit(owner, 'nuvcancelarpuxar')
+    assert owner.input_value('[data-k=personagem]') == 'Ana'
     hit(owner, 'nuvpuxar')
     hit(owner, 'nuvpuxar')
     version(owner, 4)
@@ -120,7 +151,7 @@ if __name__ == '__main__':
             else:
                 raise RuntimeError('Tempo esgotado')
             with sync_playwright() as pw:
-                exercise(pw.chromium.launch(executable_path=shutil.which('chromium')))
+                exercise(pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium')))
             print('OK: backup, importação privada, edição pública, conflito e histórico')
         finally:
             server.terminate()
