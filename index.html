@@ -17971,6 +17971,7 @@ async function idbLoad() {
 
 const Store = {
   checked: false,
+  accountScope: null,
   loadedAt: -1,
   slots: [],
   activeId: '',
@@ -18033,6 +18034,7 @@ const Store = {
   // Incorpora o que outra aba salvou: fichas novas e versões mais recentes de fichas que
   // esta aba não está editando. Assim, salvar aqui não apaga o trabalho feito lá.
   mergeStored() {
+    if (this.accountScope) return false;
     let stored;
     try {
       stored = JSON.parse(localStorage.getItem(STORAGE_KEY_V3));
@@ -18082,6 +18084,10 @@ const Store = {
       });
     } catch (e) {
       idbFail();
+      return;
+    }
+    if (this.accountScope) {
+      window.OP_ACCOUNT_DRAFT?.(this.accountScope, json);
       return;
     }
     let ok = true;
@@ -24251,6 +24257,7 @@ async function copiarTexto(txt) {
 }
 // Serializa por slot. Nunca usa a ficha ativa como destino de uma resposta atrasada.
 function scheduleBackup(sheet, delay = 1200) {
+  if (Store.accountScope) return; // As contas têm um backup próprio; compartilhar por código continua manual.
   if (!onlineBackup || !Store.checked) return;
   clearTimeout(pending.get(sheet.id));
   pending.set(
@@ -27254,8 +27261,46 @@ document.addEventListener('input', (e) => {
 hbLoad();
 applyHbTrilhas();
 bindCards();
-loadAgentArchive();
+const guestReady = loadAgentArchive();
+window.OP_ACCOUNT_ARCHIVE = {
+  ready: guestReady,
+  flush: flushChanges,
+  fresh() {
+    const sheet = createBaseSheet(false);
+    return { activeId: sheet.id, slots: [sheet] };
+  },
+  switchTo(scope, snapshot) {
+    flushChanges();
+    cancelPendingEdit();
+    Store.accountScope = scope;
+    Store.deleted = new Set();
+    Store.loadedAt = -1;
+    if (!Store.restore(snapshot)) throw new Error('Arquivo de fichas inválido');
+    S = Store.getActive();
+    applyAppearance();
+    showArchive();
+  },
+  snapshot() {
+    commitEdit();
+    return structuredClone({ activeId: Store.activeId, slots: Store.slots, deleted: [...Store.deleted] });
+  },
+  copyFrom(snapshot) {
+    const copies = snapshot.slots.map(raw => ({ ...sanitizeSheet(raw), id: uid(), ts: Date.now() }));
+    if (!copies.length) return 0;
+    Store.slots = copies.concat(Store.slots);
+    Store.activeId = copies[0].id;
+    S = Store.getActive();
+    Store.persist();
+    showArchive();
+    return copies.length;
+  },
+  blockSheetDialog() {
+    closeCsel();
+    if ($('#dlg').open) $('#dlg').close();
+  },
+};
 })();
 </script>
+<script type="module" src="./accounts.js"></script>
 </body>
 </html>
