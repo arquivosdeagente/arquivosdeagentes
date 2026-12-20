@@ -255,6 +255,8 @@ body {
   width: min(100%, 1720px);
   height: 100vh;
   height: 100dvh;
+  /* Some in-app browsers report toolbar/keyboard space only in VisualViewport. */
+  max-height: var(--sheet-visible-height, none);
   padding: max(10px, env(safe-area-inset-top)) max(var(--inset), env(safe-area-inset-right))
     max(10px, env(safe-area-inset-bottom)) max(var(--inset), env(safe-area-inset-left));
   gap: var(--space);
@@ -18502,7 +18504,26 @@ function applySheetLayout(mode) {
   syncSections();
   restoreScroll();
 }
+// Keep the sheet's internal scroll areas inside the actually visible screen.
+const sheetViewport = window.visualViewport;
+let sheetViewportFrame;
+function syncSheetViewport() {
+  const stage = $('.stage');
+  if (!stage || !sheetViewport || Math.abs(sheetViewport.scale - 1) > 0.01) return;
+  const height = Math.floor(sheetViewport.height);
+  if (height > 0) stage.style.setProperty('--sheet-visible-height', height + 'px');
+}
+function queueSheetViewport() {
+  cancelAnimationFrame(sheetViewportFrame);
+  sheetViewportFrame = requestAnimationFrame(syncSheetViewport);
+}
+sheetViewport?.addEventListener('resize', queueSheetViewport);
+document.addEventListener('fullscreenchange', queueSheetViewport);
+document.addEventListener('webkitfullscreenchange', queueSheetViewport);
+window.addEventListener('pageshow', queueSheetViewport);
+
 window.addEventListener('resize', () => {
+  queueSheetViewport();
   cancelAnimationFrame(layoutFrame);
   layoutFrame = requestAnimationFrame(() => {
     applySheetLayout(S.layoutMode);
@@ -21952,6 +21973,7 @@ function openAgent() {
   }
   render();
   $('#archive').hidden = true;
+  syncSheetViewport();
   $('.stage').inert = false;
   // Commit the selected palette before restoring interactive transitions.
   void document.body.offsetWidth;
