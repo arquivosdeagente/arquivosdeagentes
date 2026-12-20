@@ -43,8 +43,9 @@ def exercise(browser):
         return window
 
     owner = page(1300)
-    hit(owner, 'slotload')
-    hit(owner, 'arquivos')
+    assert owner.locator('#archive [data-a=bakall]').is_visible()
+    assert owner.locator('#archive [data-a=slotnew][data-i=starter]').is_visible()
+    hit(owner, 'agentoptions')
     hit(owner, 'arqcodigo')
     hit(owner, 'nuvgerar')
     version(owner, 1)
@@ -59,6 +60,13 @@ def exercise(browser):
     assert owner.locator('.cloud-key-value').inner_text() == info['chave']
     owner.locator('#cloudOptions summary').click()
     owner.locator('.cloud-key-value').wait_for(state='detached')
+    hit(owner, 'close')
+    hit(owner, 'slotload')
+    assert not owner.locator('.stage [data-a=arquivos]').count()
+    hit(owner, 'criar')
+    assert not owner.get_by_role('button', name='Agentes', exact=True).is_visible()
+    hit(owner, 'centralcriacao')
+    owner.get_by_role('heading', name='Central de Criação').wait_for()
     hit(owner, 'close')
     owner.fill('[data-k=personagem]', 'Ana')
     version(owner, 2)
@@ -81,8 +89,9 @@ def exercise(browser):
     assert private.input_value('[data-k=personagem]') == 'Ana'
     assert link(private)['chave'] == info['chave']
 
-    hit(owner, 'arquivos')
-    owner.locator('[data-a=arqgo][data-i=backup]').click()
+    hit(owner, 'inicio')
+    owner.get_by_role('button', name='Opções de Ana', exact=True).click()
+    hit(owner, 'bak')
     with owner.expect_download() as event:
         hit(owner, 'bakdl')
     raw = event.value.path().read_text()
@@ -92,7 +101,7 @@ def exercise(browser):
         assert saved[key] == private.evaluate(
             "key=>JSON.parse(localStorage.getItem('ficha_op_slots_v3')).slots[0][key]", key)
     hit(owner, 'close')
-    hit(owner, 'arquivos')
+    owner.get_by_role('button', name='Opções de Ana', exact=True).click()
     hit(owner, 'arqcodigo')
     owner.locator('#cloudOptions summary').click()
     owner.locator('#dlg .csel-btn').first.click()
@@ -110,27 +119,50 @@ def exercise(browser):
     guest.locator('[data-k=personagem]').wait_for()
     assert guest.input_value('[data-k=personagem]') == 'Ana'
     assert not link(guest)['chave']
-    hit(guest, 'arquivos')
+    hit(guest, 'inicio')
+    assert guest.locator('#archive').evaluate('(el) => el.scrollWidth <= el.clientWidth + 1')
+    guest.get_by_role('button', name='Opções de Ana', exact=True).click()
     hit(guest, 'arqcodigo')
     guest.locator('#cloudOptions summary').click()
     assert not guest.locator('[data-a=nuvchavever],[data-a=nuvhistorico]').count()
     assert guest.locator('#cloudPanel').evaluate('(el) => el.scrollWidth <= el.clientWidth + 1')
     hit(guest, 'close')
+    guest.get_by_role('button', name='Abrir ficha de Ana', exact=True).click()
     guest.fill('[data-k=personagem]', 'Bia')
     version(guest, 4)
-    hit(owner, 'nuvatualizar')
+    hit(owner, 'close')
+    owner.get_by_role('button', name='Abrir ficha de Ana', exact=True).click()
+    with owner.expect_response(lambda r: '/api/fichas/' in r.url and r.status == 409):
+        owner.fill('[data-k=personagem]', 'Ana (local)')
+    assert not owner.locator('.op-toast').count()
+    hit(owner, 'inicio')
+    owner.get_by_role('button', name='Opções de Ana (local)', exact=True).click()
+    hit(owner, 'arqcodigo')
     owner.get_by_text('Outra pessoa atualizou', exact=False).wait_for()
+    owner.locator('#cloudOptions summary').click()
     hit(owner, 'nuvpuxar')
     hit(owner, 'nuvcancelarpuxar')
-    assert owner.input_value('[data-k=personagem]') == 'Ana'
+    assert owner.get_by_role('button', name='Abrir ficha de Ana (local)', exact=True).is_visible()
     hit(owner, 'nuvpuxar')
     hit(owner, 'nuvpuxar')
     version(owner, 4)
-    assert owner.input_value('[data-k=personagem]') == 'Bia'
+    assert owner.get_by_role('button', name='Abrir ficha de Bia', exact=True).is_visible()
     hit(owner, 'nuvhistorico')
     owner.locator('[data-a=nuvversao][data-i="2"]').click()
     owner.locator('#dlg').wait_for(state='hidden')
     assert owner.input_value('[data-k=personagem]') == 'Ana'
+    hit(owner, 'inicio')
+    owner.get_by_role('button', name='Opções de Ana', exact=True).click()
+    hit(owner, 'slotdup')
+    duplicate = owner.get_by_role('button', name='Opções de Ana (Cópia)', exact=True)
+    duplicate.click()
+    hit(owner, 'slotdel')
+    owner.get_by_role('button', name='Excluir', exact=True).click()
+    duplicate.wait_for(state='detached')
+    with owner.expect_download() as event:
+        hit(owner, 'bakall')
+    archive = json.loads(event.value.path().read_text())
+    assert {a['personagem'] for a in archive['slots']} == {'Ana', 'Bia'}
     assert not errors, errors
 
 
