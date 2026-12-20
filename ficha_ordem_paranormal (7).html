@@ -2707,7 +2707,10 @@ html body .stage .status-progress .csel-btn{width:100%;height:22px;max-width:100
 html body .stage .status-progress .csel-btn .csel-val{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body .stage .status-progress .csel-btn .csel-arrow{position:static!important;flex:none;transform:none}
 html body .stage .status-progress .csel.open .csel-arrow{transform:rotate(180deg)}
-html body .stage .status-progress .csel-btn:is(:hover,:focus-visible,[aria-expanded="true"]){border-color:var(--accent-hi);background:var(--accent-soft);box-shadow:none;outline:none}
+html body .stage .status-progress .csel-btn:is(:hover,:focus-visible,[aria-expanded="true"]){border-color:transparent;background:transparent;box-shadow:none;outline:none}
+.status-progress .nex-chip{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);max-width:100%;min-width:0}
+.status-progress .nex-chip::after{content:"";position:absolute;inset:-2px -4px;pointer-events:none;border:1px solid transparent;border-radius:var(--r-ctrl)}
+.status-progress .csel-btn:is(:hover,:focus-visible,[aria-expanded="true"]) .nex-chip::after{border-color:var(--accent-hi)}
 #cselMenu,.csel-opt{border-radius:var(--r-ctrl)}
 #app .com-inv .sec-hd{flex-wrap:wrap}
 #app .com-inv .sec-hd>span{flex:1 0 auto;max-width:100%;overflow-wrap:anywhere}
@@ -4058,11 +4061,11 @@ function makeCsel({ key, val, options, variant = 'csel-box', placeholder = 'Sele
   const found = normOpts.find(o => String(o.val) === String(val));
   const disp = found ? found.label : (val ? String(val) : placeholder);
   CSEL_REG[id] = { key, val, normOpts, onPick };
+  const value = `<span class="csel-val">${esc(disp)}</span><span class="csel-arrow">&#9662;</span>`;
   return `
   <div class="csel ${variant}" data-csel="${id}">
     <button type="button" class="csel-btn" data-a="csel" data-i="${id}" aria-haspopup="listbox" aria-expanded="false"${label ? ` aria-label="${esc(label + ' atual: ' + disp)}"` : ''}>
-      <span class="csel-val">${esc(disp)}</span>
-      <span class="csel-arrow">&#9662;</span>
+      ${key === 'nex' ? `<span class="nex-chip">${value}</span>` : value}
     </button>
   </div>`;
 }

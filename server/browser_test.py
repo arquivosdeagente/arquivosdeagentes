@@ -171,13 +171,36 @@ def exercise(browser):
     assert not review.get_by_text('Modo de jogo', exact=True).count()
     hit(review, 'close')
     nex = review.get_by_role('button', name='NEX atual: 5%')
+    for width in (320, 390, 1300):
+        review.set_viewport_size(dict(width=width,height=850))
+        before = nex.bounding_box()
+        nex.click()
+        assert nex.get_attribute('aria-expanded') == 'true'
+        assert nex.bounding_box() == before
+        assert nex.evaluate("""el => {
+          const chip = el.querySelector('.nex-chip');
+          const rect = chip.getBoundingClientRect(), box = el.getBoundingClientRect();
+          const ring = getComputedStyle(chip,'::after'), button = getComputedStyle(el);
+          const matchesTheme = () => {
+            const probe = document.createElement('span');
+            probe.style.color = 'var(--accent-hi)';
+            el.append(probe);
+            const same = getComputedStyle(chip,'::after').borderTopColor === getComputedStyle(probe).color;
+            probe.remove();
+            return same;
+          };
+          const root = document.documentElement, old = root.style.getPropertyValue('--accent-hi');
+          const initial = matchesTheme();
+          root.style.setProperty('--accent-hi', '#6ef4c2');
+          const after = matchesTheme();
+          if (old) root.style.setProperty('--accent-hi', old); else root.style.removeProperty('--accent-hi');
+          return initial && after && rect.width + 8 < box.width &&
+              ring.borderTopWidth === '1px' && ring.borderTopLeftRadius === ring.borderBottomRightRadius &&
+              button.borderTopColor === 'rgba(0, 0, 0, 0)' && button.outlineStyle === 'none';
+        }""")
+        nex.click()
+    review.set_viewport_size(dict(width=390,height=850))
     nex.click()
-    assert nex.get_attribute('aria-expanded') == 'true'
-    assert nex.evaluate("""el => {
-      const style = getComputedStyle(el);
-      return new Set(['TopLeft','TopRight','BottomLeft','BottomRight'].map(
-          side=>style['border'+side+'Radius'])).size === 1 && style.outlineStyle === 'none';
-    }""")
     review.locator('#cselMenu .csel-opt[data-l="40"]').click()
     review.get_by_role('button', name='NEX atual: 40%').wait_for()
     review.locator('#pnav [data-i=right]').click()
