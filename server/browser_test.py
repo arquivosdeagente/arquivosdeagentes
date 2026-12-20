@@ -42,6 +42,44 @@ def exercise(browser):
         window.goto(URL)
         return window
 
+    # A tela inicial mantém as ações e a busca utilizáveis em diferentes larguras.
+    home = page(320)
+    actions = home.get_by_role('region', name='Ações do arquivo')
+    library = home.get_by_role('region', name='Fichas salvas')
+    assert actions.get_by_role('button').count() == 5
+    assert home.locator('.stage').evaluate("el => el.inert && getComputedStyle(el).opacity === '0'")
+    assert library.locator('#archiveCount').inner_text() == '1'
+    actions.get_by_role('button', name='Novo agente', exact=True).click()
+    long_name = 'Érica ' + 'Investigadora' * 8
+    home.fill('[data-k=personagem]', long_name)
+    home.fill('[data-k=jogador]', 'Vitória')
+    hit(home, 'inicio')
+    actions.get_by_role('button', name='Novo com rituais', exact=True).click()
+    assert home.locator('#archive').is_hidden()
+    assert home.locator('.stage').evaluate("el => !el.inert && getComputedStyle(el).opacity === '1'")
+    assert home.evaluate("""() => {
+      const saved = JSON.parse(localStorage.getItem('ficha_op_slots_v3'));
+      return saved.slots.some(sheet => sheet.rit.length === 3);
+    }""")
+    hit(home, 'inicio')
+    search = library.get_by_role('searchbox', name='Buscar agente')
+    search.fill('vitoria')
+    assert library.locator('#archiveCount').inner_text() == '1 / 3'
+    assert library.get_by_role('button', name=f'Abrir ficha de {long_name}', exact=True).is_visible()
+    search.fill('inexistente')
+    library.get_by_text('Nenhum agente encontrado.', exact=True).wait_for()
+    assert library.locator('#archiveCount').inner_text() == '0 / 3'
+    search.fill('')
+    assert library.locator('#archiveCount').inner_text() == '3'
+    for width in (320, 390, 768, 1300):
+        home.set_viewport_size(dict(width=width, height=850))
+        assert home.locator('#archive').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+        assert home.locator('.agent-entry').evaluate_all(
+            'cards => cards.every(el => el.scrollWidth <= el.clientWidth + 1)')
+        assert actions.get_by_role('button').evaluate_all(
+            'buttons => buttons.every(el => el.getBoundingClientRect().height >= 44)')
+    home.close()
+
     owner = page(1300)
     assert owner.locator('#archive [data-a=bakall]').is_visible()
     assert owner.locator('#archive [data-a=slotnew][data-i=starter]').is_visible()
@@ -193,6 +231,6 @@ if __name__ == '__main__':
                 raise RuntimeError('Tempo esgotado')
             with sync_playwright() as pw:
                 exercise(pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium')))
-            print('OK: backup, importação privada, edição pública, conflito e histórico')
+            print('OK: tela inicial, backup, importação privada, edição pública, conflito e histórico')
         finally:
             server.terminate()

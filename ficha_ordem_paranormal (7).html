@@ -2834,47 +2834,71 @@ html body #app .rit-card .rit-main{align-items:center}
 <style>
 html.loading-archive,html.loading-archive body{background:#101013!important}
 html.loading-archive body,.stage[inert]{visibility:hidden!important;pointer-events:none}
+.stage[inert]{opacity:0!important}
 html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent *{transition:none!important}
 #archive{position:fixed;inset:0;z-index:500;overflow:auto;overscroll-behavior:contain;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 62%,transparent));color:var(--text);font-family:var(--f-body)}
 #archive[hidden]{display:none}
-.archive-shell{max-width:980px;margin:auto;padding:clamp(32px,9vh,110px) clamp(18px,4vw,46px) 64px}
-.archive-seal,.archive-index,.archive-tools{display:flex;align-items:center;gap:12px}
-.archive-seal{justify-content:center;gap:20px}
-.archive-seal .arq-sym{width:62px;height:62px}
-.archive-seal::before,.archive-seal::after,.archive-index::after{content:"";height:1px;background:var(--line);flex:1}
-.archive-seal::before,.archive-seal::after{max-width:165px;background:var(--accent-hi)}
-#archiveTitle{font:400 clamp(29px,5vw,55px)/1.2 "Special Elite",serif;text-align:center;margin:20px auto 36px;letter-spacing:.025em}
-.archive-tools{flex-wrap:wrap;gap:8px}
-.archive-tools input{flex:1 1 240px;min-width:0;border:1px solid var(--line);padding:0 14px;height:44px;background:var(--panel);color:var(--text);border-radius:var(--r-ctrl);font:14px var(--f-body)}
-.archive-index{margin:32px 0 14px;text-transform:uppercase;font:700 12px var(--f-title);letter-spacing:.12em}
-#archiveCount{color:var(--accent-hi)}
-#archiveGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:14px}
+#archive .archive-shell{max-width:1120px;margin:auto;padding:clamp(18px,5vh,58px) clamp(12px,4vw,38px) 40px;display:grid;gap:var(--sp-4)}
+#archive .archive-panel{min-width:0;border:var(--bd-ctrl);border-radius:var(--r-panel);background:var(--bg-panel);box-shadow:var(--hair)}
+#archive .archive-masthead{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--sp-4);padding:clamp(16px,4vw,34px);border-inline-start:3px solid var(--accent-hi);background:linear-gradient(110deg,var(--accent-soft),transparent 65%),var(--bg-panel)}
+#archive .archive-seal{display:grid;place-items:center;width:clamp(52px,9vw,86px);aspect-ratio:1;flex:none;border:var(--bd-ctrl);border-radius:var(--r-panel);background:var(--bg-well)}
+#archive .archive-seal .arq-sym{width:64%;height:64%}
+#archive .archive-kicker,#archive .archive-heading{font:var(--fw-strong) var(--fs-title-section)/1.35 var(--f-title);letter-spacing:var(--ls-section);text-transform:uppercase}
+#archive .archive-kicker{color:var(--accent-hi)}
+#archiveTitle{margin:var(--sp-2) 0 var(--sp-1);font:400 clamp(24px,4.6vw,48px)/1.12 var(--f-title);overflow-wrap:anywhere}
+#archive .archive-intro{margin:0;color:var(--muted);font:400 13px/1.45 var(--f-body)}
+#archive .archive-workspace{display:grid;grid-template-columns:minmax(210px,242px) minmax(0,1fr);align-items:start;gap:var(--sp-4)}
+#archive .archive-tools,#archive .archive-library{padding:var(--pad-panel);display:grid;gap:var(--sp-3)}
+#archive .archive-heading{margin:0;min-width:0}
+#archive .archive-heading-bar,.archive-search{display:flex;align-items:center;gap:var(--sp-2)}
+#archive .archive-heading-bar{flex-wrap:wrap;border-bottom:var(--bd-soft);padding-bottom:var(--sp-2)}
+#archive .archive-actions{display:grid;gap:var(--sp-2)}
+#archive :is(.archive-action,.archive-search,.agent-record) svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#archive .archive-action{justify-content:flex-start;gap:var(--sp-2);text-align:start}
+#archive .archive-action svg,#archive .archive-search svg{color:var(--accent-hi)}
+#archive .archive-tools .archive-primary{background:var(--tab-active-bg);color:var(--tab-active-fg);border-color:var(--tab-active-bg);font-weight:var(--fw-strong)}
+#archive .archive-primary svg{color:inherit}
+#archive .archive-search{position:relative}
+#archive .archive-search svg{position:absolute;inset-inline-start:var(--sp-3);pointer-events:none}
+#archive .archive-search input{display:block;width:100%;min-width:0;border:var(--bd-ctrl);height:44px;padding:0 var(--pad-field-x) 0 38px;background:var(--bg-field);color:var(--text);border-radius:var(--r-ctrl);font:400 16px/1.2 var(--f-body)}
+#archive .archive-search input::placeholder{color:var(--muted);opacity:1}
+#archiveCount{color:var(--accent-hi);border:var(--bd-soft);border-radius:var(--r-ctrl);background:var(--bg-card);padding:2px var(--sp-2);font:var(--fw-strong) var(--fs-ctrl)/1.35 var(--f-body);font-variant-numeric:tabular-nums}
+#archiveGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+#archive .archive-empty{grid-column:1/-1;margin:0;padding:var(--sp-4);border:var(--bd-soft);border-radius:var(--r-panel);background:var(--bg-card);color:var(--muted);font:400 13px/1.5 var(--f-body)}
+#archive .archive-empty strong{display:block;color:var(--text);font-family:var(--f-title)}
 #archive button,#dlg .criar-menu button,#dlg .dlg-foot button,#dlg .slot-action-card,#app :is(.mini-btn,.sec-add,.use-btn):not(.org-x){border-radius:var(--r-ctrl);font-family:var(--f-body);font-weight:var(--fw-strong);cursor:pointer;transition:background-color .15s,border-color .15s}
-#archive button,#dlg .dlg-foot button,#dlg .slot-action-card{min-height:44px;padding:10px 16px}
-#archive button{display:flex;align-items:center;justify-content:center;background:var(--panel);color:var(--text);border:1px solid var(--line);font-size:14px}
-#archive button[data-a=slotnew]{background:var(--tab-active-bg);color:var(--tab-active-fg)}
-#archive .agent-record{padding:18px;gap:14px;min-width:0;text-align:left;justify-content:flex-start;border-radius:var(--r-panel);border-left:3px solid var(--accent-hi)}
-#archive .portrait{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--avatar-bg) center/cover;color:white;font:24px "Special Elite",serif}
-.agent-details{display:grid;gap:5px;min-width:0;flex:1}
-.agent-details>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.agent-details b{font:400 19px/1.3 "Special Elite",serif}
-.agent-details small{color:var(--muted);font:12px/1.4 var(--f-body)}
-.agent-details em{font:700 11px/1.4 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-hi)}
+#dlg .dlg-foot button,#dlg .slot-action-card{min-height:44px;padding:10px 16px}
+#archive button{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;padding:var(--sp-2) var(--pad-ctrl-x);background:var(--bg-ctrl);color:var(--text);border:var(--bd-ctrl);font-size:var(--fs-ctrl);line-height:1.2}
+#archive .agent-entry{display:flex;flex-direction:column;min-width:0;border:var(--bd-ctrl);border-inline-start:3px solid var(--accent-hi);border-radius:var(--r-panel);background:var(--bg-card);box-shadow:var(--hair)}
+#archive .agent-record{width:100%;flex:1;min-height:82px;gap:var(--sp-3);padding:var(--sp-3);text-align:start;justify-content:flex-start;border:0;border-radius:var(--r-panel) var(--r-panel) 0 0;background:transparent}
+#archive .agent-record svg{margin-inline-start:auto;color:var(--accent-hi)}
+#archive .portrait{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;border:var(--bd-ctrl);background:var(--avatar-bg) center/cover;color:white;font:22px/1 var(--f-title)}
+#archive .agent-details{display:grid;gap:var(--sp-1);min-width:0;flex:1}
+#archive .agent-details>*{overflow-wrap:anywhere}
+#archive .agent-details b{font:400 var(--fs-title-card)/1.2 var(--f-title)}
+#archive .agent-details small{color:var(--muted);font:400 var(--fs-ctrl)/1.35 var(--f-body)}
+#archive .agent-details em{font:var(--fw-strong) 11px/1.3 var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--accent-hi)}
+#archive .agent-actions{display:flex;justify-content:flex-end;border-top:var(--bd-soft);padding:var(--sp-1) var(--sp-2)}
+#archive .agent-options{gap:var(--sp-1);background:transparent;border-color:transparent}
+#archive .agent-options:hover,#archive .agent-record:hover{background:var(--accent-soft);filter:none}
 #archive button:hover,#dlg :is(.dlg-foot,.criar-menu) button:hover,#app :is(.mini-btn,.sec-add,.use-btn):enabled:hover{border-color:var(--accent-hi);filter:brightness(1.12)}
 :is(#archive,#dlg,#app) button:disabled{cursor:not-allowed;opacity:.55}
-#archive :focus-visible{outline:2px solid var(--accent-hi);outline-offset:3px}
-@media(max-width:610px){.archive-tools input{flex-basis:100%}.archive-tools button{flex:1;padding-inline:6px!important}.archive-seal .arq-sym{width:48px;height:48px}}
-/* A ficha é aberta pelo cartão; as ações ficam na tela inicial. */
-#archive .agent-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-2);min-width:0;align-items:stretch}
-#archive .agent-entry .agent-record{width:100%}
-#archive .agent-entry .agent-options{align-self:center;white-space:nowrap;padding-inline:var(--sp-3)}
-#archive .archive-tools button{white-space:normal}
-#archive button[data-a=slotnew][data-i=starter]{background:var(--panel);color:var(--text)}
-@media(max-width:420px){#archive .agent-entry .agent-record{padding:var(--sp-3);gap:var(--sp-2)}#archive .agent-entry .portrait{width:44px;height:44px}#archive .agent-entry .agent-options{padding-inline:var(--sp-2)}}
+#archive :focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
+@media(max-width:880px){#archiveGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  #archive .archive-workspace{grid-template-columns:minmax(0,1fr);gap:var(--sp-3)}
+  #archive .archive-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #archive .archive-primary{grid-column:1/-1}
+  #archive .archive-masthead{gap:var(--sp-3)}
+}
+@media(max-width:380px){
+  #archive .archive-action{padding-inline:var(--sp-2);gap:var(--sp-1)}
+  #archive .archive-action svg{width:14px;height:14px}
+}
+@media(prefers-reduced-motion:reduce){#archive button{transition:none}}
 /* Menu de cada agente: os mesmos cartões, tipografia e estados da ficha. */
 #archive .agent-options svg,#dlg .agent-menu svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #archive .agent-options svg{width:16px;height:16px}
-#archive .agent-options{gap:var(--sp-1)}
 #dlg .agent-menu{display:grid;gap:var(--sp-4);min-width:0}
 #dlg .agent-menu-id{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--sp-3);margin:0;padding:var(--sp-3);border-radius:var(--r-panel);border-inline-start:3px solid var(--accent-hi);box-shadow:var(--hair)}
 #dlg .agent-menu-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--avatar-bg) center/cover;color:white;font:400 21px/1 var(--f-title)}
@@ -2891,7 +2915,7 @@ html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent 
 #dlg .agent-menu-list .agent-menu-featured{border-color:var(--line);background:var(--accent-soft)}
 #dlg .agent-menu-list .agent-menu-danger .agent-action-icon{color:var(--pv-fix,#f3a2a7)}
 #dlg .agent-menu-list .agent-menu-danger:disabled .agent-action-next{visibility:hidden}
-@media(max-width:350px){#archive .agent-options svg{display:none}#dlg .agent-menu-list button{padding-inline:var(--sp-2)}}
+@media(max-width:350px){#dlg .agent-menu-list button{padding-inline:var(--sp-2)}}
 /* Compartilhamento usa os mesmos controles dos Arquivos de Agentes. */
 #dlg .cloud-ui{display:grid;gap:var(--sp-3);min-width:0}
 #dlg .cloud-ui :is(.dlg-hint,.item-card){margin:0}
@@ -2920,18 +2944,37 @@ html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent 
 <body>
 <section id="archive" aria-labelledby="archiveTitle" hidden>
   <div class="archive-shell">
-    <div class="archive-seal" aria-hidden="true"><span class="arq-sym"></span></div>
-    <h1 id="archiveTitle" tabindex="-1">Arquivos de Agentes</h1>
-    <div class="archive-tools">
-      <input id="agentSearch" type="search" aria-label="Buscar agente" placeholder="Buscar por agente, jogador ou classe">
-      <button type="button" data-a="slotnew" data-i="blank">+ Novo agente</button>
-      <button type="button" data-a="arqimportar">Importar por código</button>
-      <button type="button" data-a="slotimp">Importar JSON</button>
-      <button type="button" data-a="slotnew" data-i="starter" title="Novo agente com 3 rituais de 1º círculo">Novo com rituais</button>
-      <button type="button" data-a="bakall" title="Baixar todos os agentes em um arquivo JSON">Exportar todos</button>
+    <div class="archive-masthead archive-panel">
+      <div class="archive-seal" aria-hidden="true"><span class="arq-sym"></span></div>
+      <div>
+        <div class="archive-kicker">Ordem Paranormal</div>
+        <h1 id="archiveTitle" tabindex="-1">Arquivos de Agentes</h1>
+        <p class="archive-intro">Crie, encontre e gerencie suas fichas.</p>
+      </div>
     </div>
-    <div class="archive-index"><span>Fichas salvas</span><span id="archiveCount" aria-live="polite"></span></div>
-    <div id="archiveGrid"></div>
+    <div class="archive-workspace">
+      <section class="archive-tools archive-panel" aria-labelledby="archiveActionsTitle">
+        <div class="archive-heading-bar"><h2 class="archive-heading" id="archiveActionsTitle">Ações do arquivo</h2></div>
+        <div class="archive-actions">
+          <button type="button" class="archive-action archive-primary" data-a="slotnew" data-i="blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Novo agente</span></button>
+          <button type="button" class="archive-action" data-a="slotnew" data-i="starter" title="Novo agente com 3 rituais de 1º círculo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5zM12 7.2l4.6 8H7.4z"/></svg><span>Novo com rituais</span></button>
+          <button type="button" class="archive-action" data-a="arqimportar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 005.7 0l3.3-3.3a4 4 0 00-5.7-5.7L11 6m2 5a4 4 0 00-5.7 0L4 14.3a4 4 0 005.7 5.7L12 18"/></svg><span>Importar por código</span></button>
+          <button type="button" class="archive-action" data-a="slotimp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V9l-6-6zm0 0v6h6m-7 3v6m-2-2 2 2 2-2"/></svg><span>Importar JSON</span></button>
+          <button type="button" class="archive-action" data-a="bakall" title="Baixar todos os agentes em um arquivo JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg><span>Exportar todos</span></button>
+        </div>
+      </section>
+      <section class="archive-library archive-panel" aria-labelledby="archiveLibraryTitle">
+        <div class="archive-heading-bar">
+          <h2 class="archive-heading" id="archiveLibraryTitle">Fichas salvas</h2>
+          <span id="archiveCount" role="status"></span>
+        </div>
+        <div class="archive-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 15.5 21 21M17 10a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+          <input id="agentSearch" type="search" aria-label="Buscar agente" placeholder="Nome, jogador ou classe">
+        </div>
+        <div id="archiveGrid"></div>
+      </section>
+    </div>
   </div>
 </section>
 
@@ -5831,15 +5874,18 @@ function archiveCards() {
   $('#archiveGrid').innerHTML = slots.map(a => {
     const name = String(a.personagem || '').trim() || 'Agente sem nome';
     const progress = a.classe === 'Sobrevivente' ? 'Estágio ' + lvl(a) : 'NEX ' + a.nex + '%';
+    const avatar = bgImg(a.avatar);
     return `<article class="agent-entry">
       <button type="button" class="agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">
-        <span class="portrait" aria-hidden="true" ${bgImg(a.avatar)}>${bgImg(a.avatar) ? '' : esc(name.slice(0,1).toUpperCase())}</span>
+        <span class="portrait" aria-hidden="true" ${avatar}>${avatar ? '' : esc(name.slice(0,1).toUpperCase())}</span>
         <span class="agent-details"><em>${esc(a.classe)} · ${esc(progress)}</em><b>${esc(name)}</b><small>${esc(a.jogador || 'Jogador não definido')}</small></span>
-        <span aria-hidden="true">›</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
-      <button type="button" class="agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M12 5v14M18 5v14M3.5 9h5M9.5 15h5M15.5 9h5"/></svg>Opções</button>
+      <div class="agent-actions"><button type="button" class="agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M12 5v14M18 5v14M3.5 9h5M9.5 15h5M15.5 9h5"/></svg>Opções</button></div>
     </article>`;
-  }).join('') || '<p>Nenhum agente encontrado.</p>';
+  }).join('') || (query
+    ? '<p class="archive-empty"><strong>Nenhum agente encontrado.</strong>Tente outro nome, classe ou palavra.</p>'
+    : '<p class="archive-empty"><strong>Nenhuma ficha salva.</strong>Crie um agente ou importe uma ficha.</p>');
 }
 $('#agentSearch').addEventListener('input',archiveCards);
 function showArchive() {
