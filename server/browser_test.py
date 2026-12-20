@@ -124,6 +124,31 @@ def exercise(browser):
     assert library_page.locator('.stage > header').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
     library_page.close()
 
+    grimoire = page(1300)
+    hit(grimoire, 'slotload')
+    hit(grimoire, 'lib')
+    tiles = grimoire.locator('#libList .cat-tile')
+    assert tiles.count() >= 101
+    assert len(set(tiles.all_inner_texts())) == tiles.count()
+    grimoire.fill('#libQ', 'amaldicoar arma')
+    assert tiles.count() == 4
+    grimoire.locator('[data-a=libel][data-i=Sangue]').click()
+    tiles.click()
+    card = grimoire.locator('#rl .rit-card').filter(has_text='Amaldiçoar Arma')
+    card.locator('.rit-chev').click()
+    assert 'Sangue' in card.inner_text()
+    assert card.locator('[data-a=conj]').evaluate_all(
+        'buttons => buttons.map(b => b.dataset.pe)') == ['1', '3', '6']
+    hit(grimoire, 'lib')
+    grimoire.locator('[data-a=libtab][data-i="4"]').click()
+    grimoire.fill('#libQ', 'deflagracao')
+    tiles.click()
+    card = grimoire.locator('#rl .rit-card').filter(has_text='Deflagração')
+    card.locator('[data-a=rroll]').first.click()
+    total = int(grimoire.locator('#dlg .dlg-stat strong').inner_text())
+    assert 30 <= total <= 300 and total % 10 == 0
+    grimoire.close()
+
     def drag(window, source, end, expected, touch=False, handle=None):
         def center(query):
             node = window.locator(query)
