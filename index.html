@@ -7410,16 +7410,6 @@ body,
 .com-inv .wp-card .cb-roll:hover i {
   color: inherit;
 }
-.com-inv .wp-desc {
-  margin: 10px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--line-soft);
-  font:
-    400 13px/1.55 'Courier Prime',
-    'Courier New',
-    monospace;
-  color: #e4e0e8;
-}
 .com-inv .wp-card footer {
   display: flex;
   align-items: center;
@@ -7597,7 +7587,6 @@ body,
 .com-inv .wp-card .cb-rolls {
   margin-top: 10px;
 }
-.com-inv .wp-card .wp-desc,
 .com-inv .item-card .inv-desc {
   margin: 10px 0 0;
   padding: 0;
@@ -8212,7 +8201,6 @@ body {
 }
 .rit-desc,
 .inv-desc,
-.wp-desc,
 .anot-desc,
 .item-card p,
 .rit-meta,
@@ -9056,7 +9044,7 @@ html body #app :is(.hab2, .item-card, .wp-card, .inv-card, .anot-card) h4 {
   color: var(--text);
 }
 /* descrições: mesmo texto em habilidades, classe, anotações, armas e itens */
-html body #app :is(.hab2-desc, .anot-desc, .inv-desc, .wp-desc, .item-card .rit-desc) {
+html body #app :is(.hab2-desc, .anot-desc, .inv-desc, .item-card .rit-desc) {
   font:
     400 13px/1.55 'Courier Prime',
     'Courier New',
@@ -9641,8 +9629,8 @@ html body #app .com-inv .org-grid > article.tam-p {
   grid-column: auto;
   padding: 10px 9px 10px 12px;
 }
-.com-inv .tam-p :is(.wp-desc, .inv-desc, .inv-medal),
-.com-inv .tam-m :is(.wp-desc, .inv-desc) {
+.com-inv .tam-p :is(.inv-desc, .inv-medal),
+.com-inv .tam-m .inv-desc {
   display: none;
 }
 html body #app .com-inv .tam-p h4 {
@@ -9909,13 +9897,13 @@ html
   opacity: 1 !important;
 }
 /* títulos dos cartões na mesma posição e tamanho */
-html body #app .col-right :is(.hab2, .item-card.hab-card, .item-card.trail-card, .item-card.anot-card) {
+html body #app .col-right :is(.item-card.hab-card, .item-card.trail-card, .item-card.anot-card) {
   padding-top: 12px !important;
 }
 html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org] > :first-child {
   margin-top: 0 !important;
 }
-html body #app .col-right :is(.hab2, .item-card.anot-card) h4 {
+html body #app .col-right .item-card.anot-card h4 {
   font-family: 'Special Elite', 'Courier New', ui-monospace, monospace !important;
   font-weight: 400 !important;
   font-size: 18.5px !important;
@@ -10084,35 +10072,6 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
   bottom: 0;
   width: 4px;
   background: var(--accent-bar);
-}
-.hb-card h4 {
-  margin: 0;
-  font:
-    400 16px/1.25 'Special Elite',
-    'Courier New',
-    monospace;
-  overflow-wrap: anywhere;
-}
-.hb-meta {
-  margin-top: 2px;
-  font:
-    700 11px/1.3 'Courier Prime',
-    'Courier New',
-    monospace;
-  letter-spacing: 0.4px;
-  color: var(--accent-hi);
-  text-transform: uppercase;
-}
-.hb-desc {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
 }
 .hb-btns {
   display: grid;
@@ -10388,10 +10347,6 @@ html body #app .hab2-foot {
 html body #app .wp-ammo {
   align-items: center;
 }
-/* ---------- Sem etiquetas; textos alinhados à esquerda, no canto, como antes ---------- */
-html body #app .hab2-tags {
-  display: none !important;
-}
 html body #app .hab2,
 html body #app .hab2-tit,
 html body #app .hab2-desc,
@@ -10654,15 +10609,15 @@ html body #app .roll-col span {
   text-align: center;
 }
 /* ===== Refino de alinhamento (só ajustes finos; mesmo visual) ===== */
-/* Combate: Defesa / Bloqueio / Esquiva sempre na MESMA linha, com o mesmo respiro (12px) entre cartões e entre blocos */
+/* Defesa, Bloqueio e Esquiva compartilham uma linha. */
 html body #app .cb.com-inv {
-  gap: 12px 12px !important;
+  gap: 8px !important;
 }
 html body #app .cb.com-inv > .cb-blk.cb-statblk {
   flex: 1 1 0 !important;
   width: auto !important;
   min-width: 0 !important;
-  max-width: calc((100% - 24px) / 3) !important;
+  max-width: calc((100% - 16px) / 3) !important;
 }
 html body #app .cb.com-inv .inv-load {
   margin-bottom: 0;
@@ -11590,11 +11545,11 @@ html body .stage .col-right > .main-tabs {
   gap: var(--sp-2);
   flex-wrap: wrap;
 }
-#dlg :is(.hb-desc, .rule-box, .dlg-hint) {
+#dlg :is(.rule-box, .dlg-hint) {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-#dlg :is(.hb-card, .rule-box) h4 {
+#dlg .rule-box h4 {
   font-family: var(--f-title);
   margin: 0 0 var(--sp-2);
 }
@@ -12007,35 +11962,6 @@ html body dialog:modal {
   cursor: pointer;
 }
 
-/* cartões: cabeçalho + corpo recolhível */
-#app .xp-card > :is(.wp-top, .inv-card-top, .hab2-top) {
-  transition:
-    padding-bottom 0.28s ease,
-    margin-bottom 0.28s ease,
-    border-color 0.28s ease;
-}
-#app .xp-card:not(.xp-open) > :is(.wp-top, .inv-card-top) {
-  padding-bottom: 0 !important;
-  border-bottom-color: transparent !important;
-}
-#app .xp-card:not(.xp-open) > .hab2-top {
-  margin-bottom: 0 !important;
-}
-#app .hab2-top .hab2-tit {
-  flex: 1;
-  min-width: 0;
-}
-#app .hab2-top {
-  align-items: center;
-}
-#app .xp-card > :is(.wp-top, .inv-card-top, .hab2-top) .inv-card-title {
-  flex: 1;
-  min-width: 0;
-}
-#app .xp-card .xp-in > :first-child {
-  margin-top: 0;
-}
-
 /* rituais: gaveta nativa vira painel animado */
 .rit-card .rit-drawer.xp-body {
   display: grid !important;
@@ -12056,63 +11982,6 @@ html body dialog:modal {
   cursor: pointer;
 }
 
-/* espaçamentos padronizados (identidade visual preservada) */
-#app .hab2 {
-  margin-bottom: 8px !important;
-  padding: 9px 12px 9px 16px !important;
-}
-#app .hab2-top {
-  margin-bottom: 6px;
-}
-#app .hab2-foot {
-  margin-top: 6px !important;
-  padding-top: 6px !important;
-}
-#app .com-inv .wp-card,
-#app .com-inv .inv-card.item-card[data-cat] {
-  margin: 0 0 8px !important;
-  padding: 9px 12px 9px 16px !important;
-}
-#app .com-inv .wp-card .wp-top,
-#app .com-inv .item-card .inv-card-top {
-  padding-bottom: 8px;
-}
-#app .com-inv .wp-card .cb-rolls {
-  margin-top: 8px !important;
-}
-#app .com-inv .wp-desc,
-#app .com-inv .inv-card .inv-desc {
-  margin-top: 8px !important;
-  padding-top: 8px !important;
-  line-height: 1.5;
-}
-#app .com-inv .inv-card-act {
-  margin-top: 8px;
-  padding-top: 6px;
-}
-#app .rl-list {
-  gap: 8px;
-}
-#app .rit-main {
-  min-height: 72px;
-}
-#app .rit-drawer .rit-meta {
-  margin-bottom: 6px;
-}
-
-@media (max-width: 560px) {
-  #app .hab2 {
-    padding: 8px 10px 8px 14px !important;
-  }
-  #app .com-inv .wp-card,
-  #app .com-inv .inv-card.item-card[data-cat] {
-    padding: 8px 10px 8px 14px !important;
-  }
-  .xp-chev {
-    width: 30px;
-    height: 30px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .xp-body,
   .xp-open > .xp-body,
@@ -13093,12 +12962,6 @@ html body #app .wp-ammo .use-btn.sm b {
 #app .com-inv .cb-rolls .cb-roll {
   padding-inline: 4px;
   min-width: 0;
-}
-#app .com-inv .xp-body .xp-in {
-  padding-top: 0;
-}
-#app .com-inv .xp-open .xp-in {
-  padding-top: 10px;
 }
 #app .com-inv .inv-card-title {
   padding-right: 0 !important;
@@ -14812,6 +14675,229 @@ html body #dlg.cat-dlg .cat-group i {
 #app .sk-row:focus-within { border-color: var(--accent-hi); }
 #app .id-fields input[data-k="personagem"] { font-weight: bold; color: var(--accent-hi); }
 #app :is(.status-strip,.rit-fil,.sub-tabs,.main-tabs,.sk-row) { border-radius: 9px; }
+
+/* Ficha e catálogos compartilham a mesma linha de título e o mesmo recuo. */
+#app, #dlg {
+  --card-gap: 6px;
+  --card-inset: 12px;
+  --card-height: 46px;
+}
+html body #app .col-right .xp-card {
+  min-width: 0;
+  min-height: 0;
+  gap: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: none;
+}
+html body #app .col-right :is(.org-grid,.rl-list) { gap: var(--card-gap); }
+html body #app .col-right .hab2 + .hab2 { margin-top: var(--card-gap) !important; }
+html body #app .col-right .xp-card > .xp-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: var(--card-height);
+  margin: 0;
+  padding: 5px 6px 5px var(--card-inset) !important;
+  border: 0;
+  text-align: left;
+  transition: background-color .18s;
+}
+html body #app .xp-card .xp-head :is(.hab2-tit,.rit-body,.inv-card-title) {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 !important;
+  text-align: left;
+}
+html body #app .xp-card .xp-head :is(h3,h4) {
+  margin: 0 !important;
+  padding: 0;
+  font-size: 15px !important;
+  text-align: left;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+html body #app .xp-card .xp-head :is(.rit-sigil,.rit-sigil img,.inv-medal) {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  margin: 0;
+  padding: 0;
+  align-self: center;
+  flex: none;
+}
+html body #app .xp-card .inv-medal small { display: none; }
+html body #app .xp-card .inv-medal b { font-size: 14px; line-height: 1; }
+html body #app .xp-card .rit-main .rit-title {
+  min-height: 0;
+  padding: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+html body #app .xp-card .rit-title .rom { width: auto; font-size: 15px; }
+html body #app .col-right .xp-card .xp-head :is(.xp-chev,.rit-chev) {
+  position: static;
+  flex: 0 0 34px;
+  height: 34px;
+  width: 34px;
+  margin: 0;
+  color: var(--accent-hi);
+}
+html body #app .xp-card .xp-head :is(.xp-chev,.rit-chev)::after { content: none; }
+html body #app .xp-card.xp-xshow > .org-x { top: 12px !important; right: 12px; }
+html body #app .xp-card > .xp-body { margin: 0; min-height: 0; padding: 0; }
+html body #app .xp-card > .xp-body > .xp-in { padding: 0; }
+html body #app .xp-card .xp-pad, #dlg .preview-card .xp-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px var(--card-inset) 11px;
+  border-top: 1px solid var(--line-soft);
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+html body #app .col-right .xp-card .xp-pad > * {
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 0 !important;
+}
+html body #app .xp-pad :is(.hab2-tags,.inv-chips,.rit-meta) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 5px;
+}
+html body #app .xp-pad :is(.hab2-tag,.inv-chip,.rit-meta span) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html body #app .col-right .xp-pad :is(.inv-desc,.rit-desc,.hab2-desc),
+#dlg .preview-card .preview-text {
+  display: block;
+  margin: 0;
+  max-height: none;
+  height: auto;
+  line-height: 1.5;
+  text-align: left;
+  font-size: 13px;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: unset;
+}
+#app .xp-pad .rit-rolls:not(:has(.roll-col)) { display: none; }
+#dlg .preview-card {
+  flex: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  align-self: start;
+  width: 100%;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-ctrl);
+  background: var(--row);
+  overflow: hidden;
+}
+#dlg .preview-card.on { border-color: var(--accent-hi); }
+#dlg .preview-row, #dlg .preview-toggle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+#dlg .preview-row { padding-right: 5px; }
+#dlg .preview-toggle, #dlg .preview-add {
+  cursor: pointer;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  margin: 0;
+}
+#dlg .preview-toggle {
+  flex: 1;
+  text-align: left;
+  min-height: var(--card-height);
+  gap: 9px;
+  padding: 6px 10px;
+}
+#dlg .preview-name {
+  flex: 1;
+  font: 700 14px/1.35 var(--f-name);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  min-width: 0;
+}
+#dlg .preview-badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  background: var(--accent-soft);
+  color: var(--accent-hi);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: bold;
+}
+#dlg .preview-element { width: 22px; height: 22px; }
+#dlg .preview-toggle svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--accent-hi);
+  stroke-width: 2.3;
+  transition: transform .24s ease;
+}
+#dlg .preview-toggle.xp-on svg { transform: rotate(180deg); }
+#dlg .preview-add {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px;
+  color: var(--accent-hi);
+  font: 600 20px/1 var(--f-body);
+  border-radius: 7px;
+  background: var(--row);
+}
+#dlg .preview-add.kit-select { font-size: 12px; padding: 6px; }
+#dlg .preview-add:disabled { font-size: 11px; max-width: 76px; color: var(--muted); cursor: default; }
+#dlg .preview-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: var(--accent-hi);
+  font: 600 12px/1.4 var(--f-body);
+}
+#dlg .preview-info span {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--row);
+}
+#dlg .preview-card button:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: -3px; }
+@media (hover:hover) {
+  #dlg .preview-add:hover:not(:disabled), #dlg .preview-toggle:hover,
+  html body #app .col-right .xp-card > .xp-head:hover { background: var(--accent-soft); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #dlg .preview-toggle svg, .xp-body, .xp-open > .xp-body { transition: none !important; }
+}
+/* Um espaçamento por lista, sem somar a margem de cada cartão. */
+#app .col-right .panel-scroll > .cb-blk { row-gap: var(--card-gap); }
+#app .col-right .panel-scroll.cb-row { row-gap: 8px; }
+#app .col-right :is(.hab2-chips,.hab2-bar) { margin-block: 0; }
+html body #app .col-right .cb-statblk .cb-stat { padding-block: 6px; gap: 3px; }
+#app .col-right .com-inv .inv-load { padding-block: 8px; }
+#app .col-right .com-inv .inv-load-top { margin-bottom: 6px; }
+#app .col-right .com-inv .inv-load-meta { margin: 0 0 6px; }
+#app .col-right .com-inv .inv-status-row { margin-block: 0 6px; }
+#app .col-right .com-inv .inv-cats { margin-top: 7px; }
+#app .col-right .com-inv .inv-load-top > :is(.inv-load-n,.inv-pat) { row-gap: 3px; }
+#app .col-right .xp-card .xp-pad .hab2-foot { margin-top: 0 !important; }
+#app .col-right .xp-card .xp-pad .hab2-foot .use-grid { margin: 0; }
+#app .col-right .xp-card .xp-pad .inv-desc { padding-block: 0 !important; border: 0; }
 </style>
 </head>
 <body>
@@ -14893,6 +14979,7 @@ html body #dlg.cat-dlg .cat-group i {
 // Estado da expansão vinculado ao objeto da ficha, mesmo se a lista mudar de ordem.
 let expanded = new WeakSet();
 const generatedCards = new Set();
+let detailId = 0;
 const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
 function resetCards() {
   expanded = new WeakSet();
@@ -14907,10 +14994,13 @@ function paintCard(card, open) {
   const body = card.querySelector(':scope > .xp-body');
   body.inert = !open;
   if (card.classList.contains('rit-card')) card.classList.toggle('open', open);
-  const arrow = card.querySelector('.xp-chev,.rit-chev');
+  const arrow = card.querySelector('.preview-toggle,.xp-chev,.rit-chev');
   arrow.classList.toggle('xp-on', open);
   arrow.setAttribute('aria-expanded', String(open));
-  arrow.setAttribute('aria-label', open ? 'Ocultar detalhes' : 'Mostrar detalhes');
+  if (!arrow.matches('.preview-toggle')) {
+    const name = card.querySelector('.xp-head :is(h3,h4)').textContent.trim();
+    arrow.setAttribute('aria-label', (open ? 'Ocultar detalhes de ' : 'Mostrar detalhes de ') + name);
+  }
 }
 function cardPart(name, ...children) {
   const node = document.createElement('div');
@@ -14923,21 +15013,23 @@ function prepareCards(root) {
     if (card.classList.contains('xp-card')) continue;
     const head = card.querySelector(':scope > :is(.wp-top,.inv-card-top,.rit-main,.hab2-top)');
     if (!head) continue;
-    const drawer = card.querySelector(':scope > .rit-drawer');
     const entry = entryFor(card);
-    if (drawer) {
-      drawer.classList.add('xp-body');
-      drawer.append(cardPart('xp-in', cardPart('xp-pad', ...drawer.childNodes)));
-    } else {
-      const content = [...card.children].filter((node) => node !== head && !node.matches('.org-x'));
-      if (!content.length) continue;
-      const body = cardPart('xp-body');
-      content[0].before(body);
-      body.append(cardPart('xp-in', ...content));
-    }
+    const drawer = card.querySelector(':scope > .rit-drawer');
+    const body = drawer || document.createElement('div');
+    body.classList.add('xp-body');
+    body.id = 'details-' + ++detailId;
+    // Os controles originais vão para o painel, mantendo ações e índices.
+    const details = head.querySelectorAll('.inv-chips,.hab2-tags,.rit-rolls');
+    const content = drawer
+      ? [...drawer.children]
+      : [...card.children].filter((node) => node !== head && !node.matches('.org-x'));
+    const pad = cardPart('xp-pad', ...details, ...content);
+    body.replaceChildren(cardPart('xp-in', pad));
+    head.after(body);
     const arrow = head.querySelector('.rit-chev') || document.createElement('button');
     head.classList.add('xp-head');
     arrow.type = 'button';
+    arrow.setAttribute('aria-controls', body.id);
     if (!arrow.parentNode) {
       arrow.className = 'xp-chev';
       head.append(arrow);
@@ -14945,19 +15037,21 @@ function prepareCards(root) {
     arrow.innerHTML = arrowIcon;
     card.classList.add('xp-card');
     if (entry) arrow.title = 'Toque para abrir ou segure para remover';
-    else card.dataset.cardKey = head.textContent.trim();
+    else card.dataset.cardKey = [S.classe, S.trilha, head.querySelector('h3,h4').textContent.trim()].join('/');
     paintCard(card, entry ? expanded.has(entry) : generatedCards.has(card.dataset.cardKey));
   }
 }
 function toggleDetails(card) {
   const open = !card.classList.contains('xp-open');
   const entry = entryFor(card);
-  const store = entry ? expanded : generatedCards;
-  store[open ? 'add' : 'delete'](entry || card.dataset.cardKey);
+  if (entry || card.dataset.cardKey) {
+    const store = entry ? expanded : generatedCards;
+    store[open ? 'add' : 'delete'](entry || card.dataset.cardKey);
+  }
   paintCard(card, open);
   if (!open) return;
   // Exibe os controles que ficariam abaixo da borda sem perder o título do cartão.
-  const panel = card.closest('.panel-scroll');
+  const panel = card.closest('.panel-scroll,.dlg-body');
   if (!panel) return;
   const reveal = () => {
     if (!card.isConnected || !card.classList.contains('xp-open')) return;
@@ -15040,6 +15134,8 @@ function bindCards() {
     if (e.target.closest('.xp-chev,.rit-chev,.org-x')) e.preventDefault();
   });
   document.addEventListener('click', (e) => {
+    const preview = e.target.closest('.preview-toggle');
+    if (preview && !e.defaultPrevented) return toggleDetails(preview.closest('.preview-card'));
     const head = e.target.closest('.xp-head');
     if (!head || e.defaultPrevented) return;
     if (
@@ -19236,6 +19332,14 @@ function ritCountLabel() {
   if (!q.trim()) return '';
   return ritMatches().length + '/' + S.rit.length;
 }
+function ritualCasts(r) {
+  const cBase = (COST[r.c - 1] || 1) + condMax('pe');
+  return [
+    ['Normal', cBase, 'nor'],
+    r.dis || r.cd ? ['Discente', cBase + extraPE(r.pd, 2), 'dis'] : null,
+    r.ver || r.cv ? ['Verdadeiro', cBase + extraPE(r.pv, 5), 'ver'] : null,
+  ].filter(Boolean);
+}
 function ritList() {
   const filtered = ritMatches();
 
@@ -19252,14 +19356,8 @@ function ritList() {
         ['ver', 'VERDADEIRO'],
       ].filter(([k]) => r[k]);
 
-      const cBase = (COST[r.c - 1] || 1) + condMax('pe');
       const curPE = availablePE();
-      const casts = [
-        ['Normal', cBase, 'nor'],
-        r.dis || r.cd ? ['Discente', cBase + extraPE(r.pd, 2), 'dis'] : null,
-        r.ver || r.cv ? ['Verdadeiro', cBase + extraPE(r.pv, 5), 'ver'] : null,
-      ].filter(Boolean);
-
+      const casts = ritualCasts(r);
       return `
     <div class="rit-card el-${esc(elNorm)}" data-org="rit" data-oi="${i}">
       <div class="rit-main">
@@ -20645,16 +20743,30 @@ function pwMatches() {
     .map((p, i) => ({ p, i }))
     .filter(({ p }) => !q || qNorm(p[0] + ' ' + p[1] + ' ' + poderReq(p[3]).txt).includes(q));
 }
-function pwTile(act, i, n, pe, meta, desc, off, tag) {
-  return `<button type="button" class="mini-btn cat-tile cat-tile-arm cat-tile-pw${off ? ' off' : ''}" data-a="${act}" data-i="${i}"${off ? ' disabled' : ''}>
-      <span class="cat-medal"><small>PE</small><b>${pe ? esc(pe) : '–'}</b></span>
-      <span class="cat-tile-txt">
-        <span class="cat-tile-n">${esc(n)}${pe ? `<i class="cat-tile-pe">${esc(pe)} PE</i>` : ''}</span>
-        ${meta ? `<span class="ct-stats"><i>${esc(meta)}</i></span>` : ''}
-        <small class="cat-tile-desc">${esc(desc)}</small>
-      </span>
-      ${tag ? `<i class="cat-tile-tag">${tag}</i>` : ''}
-    </button>`;
+function previewCard({ name, badge = '', icon = '', detail, action, i, group, owned, blocked, library, select = '' }) {
+  const id = 'details-' + ++detailId;
+  const add = action ? `<button type="button" class="preview-add" data-a="${action}" data-i="${i}"
+    ${group ? `data-l="${group}"` : ''} aria-label="Adicionar ${esc(name)} à ficha"
+    ${blocked ? 'disabled' : ''}>${blocked ? esc(blocked) : '+'}</button>` : '';
+  return `<article class="preview-card${library ? ' hb-card' : ''}${owned ? ' on' : ''}">
+    <div class="preview-row">
+      <button type="button" class="preview-toggle" aria-expanded="false" aria-controls="${id}">
+        ${badge ? `<span class="preview-badge">${esc(badge)}</span>` : ''}
+        <span class="preview-name">${esc(name)}</span>${icon}${arrowIcon}
+      </button>${add}${select}
+    </div>
+    <div class="xp-body" id="${id}" inert><div class="xp-in"><div class="xp-pad">${detail}</div></div></div>
+  </article>`;
+}
+function previewInfo(...fields) {
+  return `<div class="preview-info">${fields.filter(Boolean).map(v => `<span>${esc(v)}</span>`).join('')}</div>`;
+}
+function previewText(text) {
+  return text ? `<p class="preview-text">${esc(text)}</p>` : '';
+}
+function pwTile(action, i, name, pe, meta, desc, off, tag) {
+  return previewCard({ name, action, i, blocked: off && tag,
+    detail: previewInfo(pe ? pe + ' PE' : 'Passiva', meta) + previewText(desc) });
 }
 function poderItemHtml({ p: [n, desc, pe, req, multi], i }) {
   const r = poderReq(req),
@@ -20767,14 +20879,20 @@ function libChips() {
       `<button type="button" class="mini-btn${libC === k ? ' on' : ''}" aria-pressed="${libC === k}" data-a="libtab" data-i="${k}">${l}</button>`,
   ).join('');
 }
+function ritualPreview(r) {
+  const costs = ritualCasts(r).map(([label, pe, k]) =>
+    label + ' · ' + pe + ' PE' + (r[k] ? ' · ' + r[k] : ''));
+  return previewInfo(r.el, r.c + 'º círculo', r.exec, r.alc, r.alvo, r.dur, ritBonus(r)) +
+    previewInfo(...costs) + previewText(r.desc);
+}
 function libLista() {
   const rows = libMatches().filter(({ r }) => (!libC || r.c === libC) && (!libE || r.el === libE));
   if (!rows.length) return '<div class="cb-empty">Nada encontrado para essa busca.</div>';
-  const tile = ({ r, i }) => `<button type="button" class="mini-btn cat-tile" data-a="add" data-i="${i}">
-      <span class="cat-medal"><small>Círc.</small><b>${ROM[r.c - 1]}</b></span>
-      <span class="cat-tile-txt"><span class="cat-tile-n">${esc(r.n)}</span><small>${esc(r.el)}</small></span>
-      <img class="cat-tile-el" src="${EL_IMG[r.el]}" alt="${esc(r.el)}">
-    </button>`;
+  const tile = ({ r, i }) => previewCard({
+    name: r.n, i, action: 'add', badge: ROM[r.c - 1],
+    icon: `<img class="preview-element" src="${EL_IMG[r.el]}" alt="${esc(r.el)}">`,
+    detail: ritualPreview(r),
+  });
   return [1, 2, 3, 4]
     .map((c) => {
       const items = rows
@@ -20932,8 +21050,9 @@ function abilityPanel() {
         ${mgHtml}
         ${
           S.origem === 'Profetizado'
-            ? `<div class="item-card" style="padding:12px;margin:8px 0">
-          <b>Luta ou Fuga · ${temporaryPE()} PE temporários</b>
+            ? `<div class="hab2 ativa">
+          <div class="hab2-top"><div class="hab2-tit"><h4>Luta ou Fuga</h4>
+          <div class="hab2-tags"><span class="hab2-tag pe">${temporaryPE()} PE temporários</span></div></div></div>
           <p>Escolha a perícia ligada à premonição. Ao reconhecer um sinal, ative o bônus. Os PE temporários são gastos primeiro.</p>
           ${makeCsel({ key: 'premonitionSkill', val: S.premonitionSkill || '', options: SK.map(([n]) => n).filter((n) => n !== 'Vontade'), placeholder: 'Perícia da premonição' })}
           ${useGrid([useBtn({ a: 'premonition', label: S.scenePE == null ? 'Sinal da premonição' : 'Encerrar cena', sub: S.scenePE == null ? '+2 PE temporários' : 'Remover PE temporários' })])}
@@ -21006,6 +21125,7 @@ function weaponCard(w, i) {
   const fav = canFavorite && S.favArm === w.n;
   const esp = loadItemSpaces(w);
   const info = weaponInfo(w);
+  const ammo = ammoState(w);
   return `
       <article class="wp-card tam-g${fav ? ' fav' : ''}" data-org="arm" data-oi="${i}" tabindex="0">
         <div class="wp-top">
@@ -21014,6 +21134,7 @@ function weaponCard(w, i) {
             <h4>${esc(w.n)}</h4>
             <div class="inv-chips">
               <span class="inv-chip">${esc(w.sk)}${info.hit ? ' +' + info.hit : ''}</span>${info.agile ? '<span class="inv-chip">Ágil</span>' : ''}
+              ${ammo ? `<span class="inv-chip">${esc(ammo.m)} · Reserva ${ammoReserve(ammo.m)}</span>` : ''}
               <span class="inv-chip">Crít ${esc(info.crit)}</span>${info.range != null ? `<span class="inv-chip">${info.range && info.range !== '—' ? esc(info.range) : 'Corpo a corpo'}</span>` : ''}${w.tipo ? `<span class="inv-chip">${esc(TIPO_DANO[w.tipo] || w.tipo)}</span>` : ''}<span class="inv-chip">${fmtLoad(esp)} ${esp === 1 ? 'espaço' : 'espaços'}</span>
             </div>
             ${Array.isArray(w.mods) && w.mods.length ? `<div class="inv-chips" style="margin-top:4px">${w.mods.map((m) => `<span class="inv-chip mod-chip">${esc(m)}</span>`).join('')}</div>` : ''}
@@ -21025,7 +21146,7 @@ function weaponCard(w, i) {
           <button class="cb-roll" data-a="dano" data-i="${i}"><b>${esc((info.dice + info.extra).toUpperCase())}</b><i>Dano</i></button>
           <button class="cb-roll" data-a="crit" data-i="${i}"><b>Crítico</b><i>${esc(info.crit)}</i></button>
         </div>
-        ${ammoHtml(w, i)}${w.desc ? `<p class="wp-desc">${esc(w.desc)}</p>` : ''}
+        ${ammoHtml(w, i)}
         ${
           canFavorite
             ? `<footer>
@@ -21457,12 +21578,13 @@ function chooseWeapon(kit) {
   const cards = weapons
     .map((w, i) => {
       const n = w.mods?.length || 0;
-      return `<button type="button" class="cat-tile kit-target" data-weapon="${i}">
-      <span class="cat-medal"><small>Cat.</small><b>${esc(catEf(w))}</b></span>
-      <span class="cat-tile-txt"><span class="cat-tile-n">${esc(w.n)}</span>
-      <small>${esc(w.sk)} · ${esc(w.dano)} · ${n ? n + (n === 1 ? ' melhoria' : ' melhorias') : 'Sem melhorias'}</small></span>
-      <span aria-hidden="true" class="kit-arrow">›</span>
-    </button>`;
+      return previewCard({
+        name: w.n, badge: catEf(w),
+        detail: previewInfo(w.sk, 'Dano ' + w.dano, 'Crít ' + w.crit, w.alc,
+          n ? n + (n === 1 ? ' melhoria' : ' melhorias') : 'Sem melhorias', ...(w.mods || [])),
+        select: `<button type="button" class="preview-add kit-select" data-weapon="${i}"
+          aria-label="Escolher ${esc(w.n)}">Escolher</button>`,
+      });
     })
     .join('');
   modal(
@@ -23721,10 +23843,13 @@ function qmDen(it) {
 function ammoBoxes(m) {
   return S.inv.filter((it) => it.qm !== '' && it.qm != null && (it.mun || it.n) === m && +it.qm > 0);
 }
+function ammoReserve(type) {
+  return ammoBoxes(type).reduce((total, box) => total + Number(box.qm), 0);
+}
 function ammoHtml(w, i) {
   const a = ammoState(w);
   if (!a) return '';
-  const tot = ammoBoxes(a.m).reduce((n, b) => n + +b.qm, 0);
+  const tot = ammoReserve(a.m);
   const info = `${esc(a.m)}: ${a.c}/${a.cap}, reserva ${tot}`;
   return `<div class="wp-ammo">
     ${countMeter(a.c, a.cap, info)}
@@ -23805,14 +23930,11 @@ function catListHtml() {
     if (group === 'arm') {
       const alc = e[4] && e[4] !== '—' ? e[4] : 'Corpo a corpo';
       const mun = e[8] ? `${e[8]} · ${e[9]} tiros` : '';
-      return `<button class="mini-btn cat-tile cat-tile-arm${ok || n ? ' on' : ''}" data-a="catadd" data-l="arm" data-i="${i}">
-        <span class="cat-medal"><small>Cat.</small><b>${esc(e[1])}</b></span>
-        <span class="cat-tile-txt">
-          <span class="cat-tile-n">${esc(e[0])}</span>
-          <span class="ct-stats"><b>${esc(e[2].split('/')[0])}</b><i>Crít ${esc(e[3])}</i>${alc === 'Corpo a corpo' ? '' : '<i>' + esc(alc) + '</i>'}<i>${esc(TIPO_DANO[e[5]] || e[5])}</i>${agileWeapon({ n: e[0], sk: e[7] }) ? '<i title="Força ou Agilidade">Ágil</i>' : isBayonet({ n: e[0] }) ? '<i>Ágil quando fixada</i>' : ''}</span>
-          <small>${esc(e[7])} · ${e[6]} esp.${mun ? ' · ' + esc(mun) : ''}</small>
-        </span>
-      </button>`;
+      const agility = agileWeapon({ n: e[0], sk: e[7] }) ? 'Ágil' :
+        isBayonet({ n: e[0] }) ? 'Ágil quando fixada' : '';
+      return previewCard({ name: e[0], i, action: 'catadd', group, badge: e[1], owned: ok || n,
+        detail: previewInfo('Dano ' + e[2], 'Crít ' + e[3], alc, TIPO_DANO[e[5]] || e[5],
+          agility, e[7], e[6] + ' esp.', mun) });
     }
     const count = itemUses.get(e[0]);
     const meta = ['Cat. ' + e[1], e[2] + ' esp.']
@@ -23820,11 +23942,8 @@ function catListHtml() {
       .concat(e[4] ? ['caixa com ' + e[4]] : [])
       .concat(e[5] ? [e[5]] : [])
       .join(' • ');
-    const tip = group !== 'mun' && e[3] ? ` title="${esc(e[3])}"` : '';
-    return `<button class="mini-btn cat-tile${ok || n ? ' on' : ''}" data-a="catadd" data-l="${group}" data-i="${i}"${tip}>
-      <span class="cat-medal"><small>Cat.</small><b>${esc(e[1])}</b></span>
-      <span class="cat-tile-txt"><span class="cat-tile-n">${esc(e[0])}</span><small>${esc(meta)}</small></span>
-    </button>`;
+    return previewCard({ name: e[0], i, action: 'catadd', group, badge: e[1], owned: ok || n,
+      detail: previewInfo(meta) + (group === 'mun' ? '' : previewText(e[3])) });
   };
   if (catG !== 'arm' && catG !== 'all') return rows.map(tile).join('');
   const groups =
@@ -26799,6 +26918,16 @@ function hbDesc(t, o) {
       .join(' · ');
   return o.desc || '';
 }
+function hbDetails(type, o) {
+  if (type === 'rituais') return ritualPreview(o);
+  if (type === 'trilhas') return previewInfo(hbMeta(type, o)) +
+    o.hab.map(([name, desc], i) => name || desc
+      ? previewInfo('NEX ' + TRACK_MILESTONES[i] + '%', name) + previewText(desc) : '').join('');
+  const extra = type === 'armas'
+    ? [o.alc, o.tipo, o.esp + ' esp.', o.mun, o.cap ? o.cap + ' tiros' : ''] : [];
+  const showText = type === 'habs' || (type === 'itens' && !isInventoryAmmo(o));
+  return previewInfo(hbMeta(type, o), ...extra) + (showText ? previewText(o.desc) : '');
+}
 function hbListHtml() {
   const t = HB_TYPES[hbSub],
     q = qNorm(hbQ);
@@ -26811,16 +26940,15 @@ function hbListHtml() {
   if (!list.length) return `<div class="hb-empty">Nada encontrado para "<b>${esc(hbQ)}</b>".</div>`;
   return list
     .map(
-      (o) => `<div class="hb-card">
-    <h4>${esc(o.n)}</h4>
-    <div class="hb-meta">${esc(hbMeta(hbSub, o))}</div>
-    ${hbDesc(hbSub, o) ? `<p class="hb-desc">${esc(hbDesc(hbSub, o))}</p>` : ''}
+      (o) => previewCard({
+        name: o.n, library: true,
+        detail: hbDetails(hbSub, o) + `
     <div class="hb-btns">
       <button type="button" class="mini-btn primary" data-a="hbadd" data-i="${esc(o.id)}" data-l="${hbSub}">${hbSub === 'trilhas' ? 'Usar na ficha' : 'Adicionar à ficha'}</button>
       <button type="button" class="mini-btn" data-a="hbedit" data-i="${esc(o.id)}" data-l="${hbSub}">Editar</button>
       <button type="button" class="mini-btn danger" data-a="hbdel" data-i="${esc(o.id)}" data-l="${hbSub}">Excluir</button>
-    </div>
-  </div>`,
+    </div>`,
+      }),
     )
     .join('');
 }

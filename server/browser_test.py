@@ -113,6 +113,7 @@ def exercise(browser):
     hit(library_page, 'ok')
     library_page.fill('#hbSearch', 'oculos')
     library_page.locator('.hb-card').get_by_text('Óculos de visão', exact=True).wait_for()
+    library_page.locator('.hb-card .preview-toggle').click()
     hit(library_page, 'hbadd')
     hit(library_page, 'close')
     library_page.reload()
@@ -127,14 +128,21 @@ def exercise(browser):
     grimoire = page(1300)
     hit(grimoire, 'slotload')
     hit(grimoire, 'lib')
-    tiles = grimoire.locator('#libList .cat-tile')
+    tiles = grimoire.locator('#libList .preview-card')
     assert tiles.count() >= 101
-    assert len(set(tiles.all_inner_texts())) == tiles.count()
+    assert tiles.evaluate_all("""cards => new Set(cards.map(card =>
+        card.querySelector('.preview-name').textContent + card.querySelector('img').alt
+    )).size === cards.length""")
     grimoire.fill('#libQ', 'amaldicoar arma')
     assert tiles.count() == 4
     grimoire.locator('[data-a=libel][data-i=Sangue]').click()
-    tiles.click()
+    tiles.locator('.preview-toggle').click()
+    assert tiles.locator('.preview-text').is_visible()
+    assert not grimoire.locator('#rl .rit-card').count()
+    tiles.locator('[data-a=add]').click()
     card = grimoire.locator('#rl .rit-card').filter(has_text='Amaldiçoar Arma')
+    assert card.locator('.rit-rolls').is_hidden()
+    assert card.locator('.rit-desc').is_hidden()
     card.locator('.rit-chev').click()
     assert 'Sangue' in card.inner_text()
     assert card.locator('[data-a=conj]').evaluate_all(
@@ -142,12 +150,58 @@ def exercise(browser):
     hit(grimoire, 'lib')
     grimoire.locator('[data-a=libtab][data-i="4"]').click()
     grimoire.fill('#libQ', 'deflagracao')
-    tiles.click()
+    tiles.locator('[data-a=add]').click()
     card = grimoire.locator('#rl .rit-card').filter(has_text='Deflagração')
+    card.locator('h3').click()
     card.locator('[data-a=rroll]').first.click()
     total = int(grimoire.locator('#dlg .dlg-stat strong').inner_text())
     assert 30 <= total <= 300 and total % 10 == 0
     grimoire.close()
+
+    panels = page(360, touch=True)
+    panels.evaluate("""() => {
+      const key = 'ficha_op_slots_v3';
+      const data = JSON.parse(localStorage[key]);
+      Object.assign(data.slots[0], {
+        nex: 40, trilha: 'Conduíte',
+        arm: [{n:'Pistola', dano:'1d12', crit:'18', sk:'Pontaria', cat:'I', esp:1,
+               mun:'Balas curtas', cap:12, carga:9, desc:'Nota antiga'}],
+        inv: [{n:'Proteção leve',cat:'I',esp:2,desc:'Defesa +5.'}, {n:'Lanterna',cat:'0',esp:1}],
+        hab: [{n:'Poder de teste',pe:1,tipo:'Paranormal',desc:'Teste '.repeat(180)}]
+      });
+      data.savedAt = Date.now()+2000;
+      localStorage[key] = JSON.stringify(data);
+    }""")
+    panels.reload()
+    hit(panels, 'slotload')
+    panels.locator('#pnav [data-i=right]').click()
+    panels.locator('.main-tabs [data-i=com]').click()
+    snapshot = panels.evaluate('localStorage.ficha_op_slots_v3')
+    gun = panels.locator('.wp-card')
+    assert gun.locator('[data-a=dano]').is_hidden()
+    gun.locator('h4').tap()
+    gun.locator('[data-a=dano]').wait_for()
+    assert '1D12' in gun.inner_text().upper() and 'Nota antiga' not in gun.inner_text()
+    assert gun.locator('.xp-chev').get_attribute('aria-expanded') == 'true'
+    gun.locator('h4').tap()
+    gun.locator('[data-a=dano]').wait_for(state='hidden')
+    for item in panels.locator('.inv-card').all():
+        item.locator('.xp-chev').tap()
+        item.locator('.inv-chips').wait_for()
+    assert 'Defesa +5.' in panels.locator('.inv-card').first.inner_text()
+    assert panels.evaluate('localStorage.ficha_op_slots_v3') == snapshot
+    panels.locator('.main-tabs [data-i=hab]').click()
+    for section in ('hpow', 'hcls', 'htr'):
+        ability = panels.locator(f'[data-blk={section}] .hab2').first
+        assert ability.locator('.hab2-desc').is_hidden()
+        ability.locator('h4').tap()
+        ability.locator('.hab2-desc').wait_for()
+    panels.wait_for_function("""() => [...document.querySelectorAll('.hab2.xp-open')].every(el => {
+        const desc = el.querySelector('.hab2-desc');
+        return desc.scrollHeight <= desc.clientHeight + 1 &&
+          desc.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom;
+    })""")
+    panels.close()
 
     def drag(window, source, end, expected, touch=False, handle=None):
         def center(query):
@@ -244,18 +298,27 @@ def exercise(browser):
     assert review.locator('#dlg [data-a=cattab][data-l=all]').get_attribute('aria-pressed') == 'true'
     review.locator('#dlg [data-a=cattab][data-l=mun]').click()
     assert not review.locator('#catList [data-l=ope]').count()
+    assert not review.locator('#catList .preview-text').count()
     review.locator('#dlg [data-a=cattab][data-l=all]').click()
     assert review.locator('#catList [data-l=ope]').count() and review.locator('#catList [data-l=mun]').count()
     assert not review.locator('#catList [data-l=mun][title]').count()
     review.locator('#catQ').fill('mochila militar')
+    review.locator('#catList .preview-toggle').click()
+    review.locator('#catList .preview-text').wait_for()
+    assert not review.locator('[data-org=inv]').filter(has_text='Mochila militar').count()
     review.locator('#catList [data-a=catadd]').click()
     assert review.input_value('#catQ') == 'mochila militar'
     assert review.locator('#dlg [data-l=all]').get_attribute('aria-pressed') == 'true'
     hit(review, 'close')
 
     bag = review.locator('[data-org=inv]').filter(has_text='Mochila militar')
+    assert bag.locator('.inv-chips').is_hidden()
+    bag.locator('h4').click()
+    bag.locator('.inv-chips').wait_for()
     assert '0 espaços' in bag.inner_text().lower() and '+2 de capacidade' in bag.inner_text().lower()
     assert not bag.locator('.inv-chip-ico').count()
+    bag.locator('.xp-chev').press('Enter')
+    bag.locator('.inv-chips').wait_for(state='hidden')
     ammo = review.locator('[data-org=inv]').filter(has_text='Pacote de teste')
     assert not ammo.locator('.inv-desc').count()
     ammo.locator('.xp-chev').click()
