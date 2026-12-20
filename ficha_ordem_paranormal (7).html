@@ -2866,11 +2866,11 @@ html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent 
 #archiveGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
 #archive .archive-empty{grid-column:1/-1;margin:0;padding:var(--sp-4);border:var(--bd-soft);border-radius:var(--r-panel);background:var(--bg-card);color:var(--muted);font:400 13px/1.5 var(--f-body)}
 #archive .archive-empty strong{display:block;color:var(--text);font-family:var(--f-title)}
-#archive button,#dlg .criar-menu button,#dlg .dlg-foot button,#dlg .slot-action-card,#app :is(.mini-btn,.sec-add,.use-btn):not(.org-x){border-radius:var(--r-ctrl);font-family:var(--f-body);font-weight:var(--fw-strong);cursor:pointer;transition:background-color .15s,border-color .15s}
+#dlg .criar-menu button,#dlg .dlg-foot button,#dlg .slot-action-card,#app :is(.mini-btn,.sec-add,.use-btn):not(.org-x){border-radius:var(--r-ctrl);font-family:var(--f-body);font-weight:var(--fw-strong);cursor:pointer;transition:background-color .15s,border-color .15s}
 #dlg .dlg-foot button,#dlg .slot-action-card{min-height:44px;padding:10px 16px}
-#archive button{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;padding:var(--sp-2) var(--pad-ctrl-x);background:var(--bg-ctrl);color:var(--text);border:var(--bd-ctrl);font-size:var(--fs-ctrl);line-height:1.2}
+#archive .mini-btn{min-height:44px;min-width:0;cursor:pointer}
 #archive .agent-entry{display:flex;flex-direction:column;min-width:0;border:var(--bd-ctrl);border-inline-start:3px solid var(--accent-hi);border-radius:var(--r-panel);background:var(--bg-card);box-shadow:var(--hair)}
-#archive .agent-record{width:100%;flex:1;min-height:82px;gap:var(--sp-3);padding:var(--sp-3);text-align:start;justify-content:flex-start;border:0;border-radius:var(--r-panel) var(--r-panel) 0 0;background:transparent}
+#archive .agent-record{display:flex;align-items:center;color:var(--text);cursor:pointer;width:100%;flex:1;min-height:82px;gap:var(--sp-3);padding:var(--sp-3);text-align:start;justify-content:flex-start;border:0;border-radius:var(--r-panel) var(--r-panel) 0 0;background:transparent}
 #archive .agent-record svg{margin-inline-start:auto;color:var(--accent-hi)}
 #archive .portrait{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;border:var(--bd-ctrl);background:var(--avatar-bg) center/cover;color:white;font:22px/1 var(--f-title)}
 #archive .agent-details{display:grid;gap:var(--sp-1);min-width:0;flex:1}
@@ -2879,8 +2879,7 @@ html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent 
 #archive .agent-details small{color:var(--muted);font:400 var(--fs-ctrl)/1.35 var(--f-body)}
 #archive .agent-details em{font:var(--fw-strong) 11px/1.3 var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--accent-hi)}
 #archive .agent-actions{display:flex;justify-content:flex-end;border-top:var(--bd-soft);padding:var(--sp-1) var(--sp-2)}
-#archive .agent-options{gap:var(--sp-1);background:transparent;border-color:transparent}
-#archive .agent-options:hover,#archive .agent-record:hover{background:var(--accent-soft);filter:none}
+#archive .agent-record:hover{background:var(--accent-soft);filter:none}
 #archive button:hover,#dlg :is(.dlg-foot,.criar-menu) button:hover,#app :is(.mini-btn,.sec-add,.use-btn):enabled:hover{border-color:var(--accent-hi);filter:brightness(1.12)}
 :is(#archive,#dlg,#app) button:disabled{cursor:not-allowed;opacity:.55}
 #archive :focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
@@ -2897,8 +2896,7 @@ html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent 
 }
 @media(prefers-reduced-motion:reduce){#archive button{transition:none}}
 /* Menu de cada agente: os mesmos cartões, tipografia e estados da ficha. */
-#archive .agent-options svg,#dlg .agent-menu svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#archive .agent-options svg{width:16px;height:16px}
+#dlg .agent-menu svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #dlg .agent-menu{display:grid;gap:var(--sp-4);min-width:0}
 #dlg .agent-menu-id{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--sp-3);margin:0;padding:var(--sp-3);border-radius:var(--r-panel);border-inline-start:3px solid var(--accent-hi);box-shadow:var(--hair)}
 #dlg .agent-menu-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--avatar-bg) center/cover;color:white;font:400 21px/1 var(--f-title)}
@@ -2956,11 +2954,11 @@ html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent 
       <section class="archive-tools archive-panel" aria-labelledby="archiveActionsTitle">
         <div class="archive-heading-bar"><h2 class="archive-heading" id="archiveActionsTitle">Ações do arquivo</h2></div>
         <div class="archive-actions">
-          <button type="button" class="archive-action archive-primary" data-a="slotnew" data-i="blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Novo agente</span></button>
-          <button type="button" class="archive-action" data-a="slotnew" data-i="starter" title="Novo agente com 3 rituais de 1º círculo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5zM12 7.2l4.6 8H7.4z"/></svg><span>Novo com rituais</span></button>
-          <button type="button" class="archive-action" data-a="arqimportar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 005.7 0l3.3-3.3a4 4 0 00-5.7-5.7L11 6m2 5a4 4 0 00-5.7 0L4 14.3a4 4 0 005.7 5.7L12 18"/></svg><span>Importar por código</span></button>
-          <button type="button" class="archive-action" data-a="slotimp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V9l-6-6zm0 0v6h6m-7 3v6m-2-2 2 2 2-2"/></svg><span>Importar JSON</span></button>
-          <button type="button" class="archive-action" data-a="bakall" title="Baixar todos os agentes em um arquivo JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg><span>Exportar todos</span></button>
+          <button type="button" class="mini-btn archive-action archive-primary" data-a="slotnew" data-i="blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Novo agente</span></button>
+          <button type="button" class="mini-btn archive-action" data-a="slotnew" data-i="starter" title="Novo agente com 3 rituais de 1º círculo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5zM12 7.2l4.6 8H7.4z"/></svg><span>Novo com rituais</span></button>
+          <button type="button" class="mini-btn archive-action" data-a="arqimportar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 005.7 0l3.3-3.3a4 4 0 00-5.7-5.7L11 6m2 5a4 4 0 00-5.7 0L4 14.3a4 4 0 005.7 5.7L12 18"/></svg><span>Importar por código</span></button>
+          <button type="button" class="mini-btn archive-action" data-a="slotimp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V9l-6-6zm0 0v6h6m-7 3v6m-2-2 2 2 2-2"/></svg><span>Importar JSON</span></button>
+          <button type="button" class="mini-btn archive-action" data-a="bakall" title="Baixar todos os agentes em um arquivo JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg><span>Exportar todos</span></button>
         </div>
       </section>
       <section class="archive-library archive-panel" aria-labelledby="archiveLibraryTitle">
@@ -5881,7 +5879,7 @@ function archiveCards() {
         <span class="agent-details"><em>${esc(a.classe)} · ${esc(progress)}</em><b>${esc(name)}</b><small>${esc(a.jogador || 'Jogador não definido')}</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
-      <div class="agent-actions"><button type="button" class="agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M12 5v14M18 5v14M3.5 9h5M9.5 15h5M15.5 9h5"/></svg>Opções</button></div>
+      <div class="agent-actions"><button type="button" class="mini-btn agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" aria-haspopup="dialog">Opções</button></div>
     </article>`;
   }).join('') || (query
     ? '<p class="archive-empty"><strong>Nenhum agente encontrado.</strong>Tente outro nome, classe ou palavra.</p>'

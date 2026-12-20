@@ -76,6 +76,15 @@ def exercise(browser):
         assert home.locator('#archive').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
         assert home.locator('.agent-entry').evaluate_all(
             'cards => cards.every(el => el.scrollWidth <= el.clientWidth + 1)')
+        option = library.locator('[data-a=agentoptions]').first
+        assert option.inner_text() == 'Opções'
+        assert not option.locator('svg, img').count()
+        assert option.evaluate("""el => {
+          const base = getComputedStyle(document.querySelector('#archive [data-a=slotimp]'));
+          const button = getComputedStyle(el);
+          return ['borderRadius', 'borderTopColor', 'backgroundColor', 'fontFamily',
+                  'fontSize', 'fontWeight', 'minHeight'].every(key => button[key] === base[key]);
+        }""")
         assert actions.get_by_role('button').evaluate_all(
             'buttons => buttons.every(el => el.getBoundingClientRect().height >= 44)')
     home.close()
