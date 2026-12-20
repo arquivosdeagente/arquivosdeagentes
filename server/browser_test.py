@@ -126,13 +126,25 @@ def exercise(browser):
         else:
             window.mouse.move(sx,sy)
             window.mouse.down()
-        window.locator(source+'.blk-drag').wait_for(state='attached')
+        moving = window.locator(source+'.blk-drag')
+        moving.wait_for(state='attached')
+        if moving.locator('xpath=ancestor::*[@data-ord="cbOrder" or @data-ord="habOrder"]').count():
+            assert moving.evaluate("""el => {
+              const style = getComputedStyle(el);
+              return style.outlineStyle === 'none' && style.filter === 'none' && style.opacity === '1';
+            }""")
         if touch:
             devtools.send('Input.dispatchTouchEvent', {
                 'type':'touchMove','touchPoints':[{'x':tx,'y':ty}]})
         else:
             window.mouse.move(tx,ty)
-        window.locator(expected).wait_for(state='attached')
+        candidate = window.locator(expected)
+        candidate.wait_for(state='attached')
+        assert candidate.evaluate("""el => {
+          const style = getComputedStyle(el);
+          return style.outlineStyle === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+              style.boxShadow === 'none' && style.webkitTapHighlightColor === 'rgba(0, 0, 0, 0)';
+        }""")
         if touch:
             devtools.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
             devtools.detach()

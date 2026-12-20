@@ -1861,8 +1861,6 @@ html::-webkit-scrollbar{display:none}
 .cb-col>.cb-blk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .cb-col>.cb-blk :is(input,select,textarea,.rit-desc,.anot-desc){-webkit-user-select:text;user-select:text}
 .mg-grp{position:relative;display:flex;flex-direction:column;gap:9px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.mg-grp.blk-unmerge{border-radius:10px;opacity:.7}
-.cb-blk.blk-merge{border-radius:10px;background:var(--accent-soft)}
 .cb-row{display:flex !important;flex-direction:row !important;flex-wrap:wrap;align-items:stretch;gap:0 8px}
 .cb-row>.cb-blk{flex:0 0 100%;max-width:100%;min-width:0}
 .cb-row>.cb-blk[data-blk="rsearch"]{flex:1 1 0;max-width:none}
@@ -2814,9 +2812,19 @@ html body #app .rit-card .rit-main{align-items:center}
 #app .com-inv .combat-part:has(>.org-grid:empty)>.combat-grip{margin-bottom:0}
 #app .com-inv .combat-group>.mg-grp{gap:0}
 #app .com-inv .combat-group [data-org] .inv-card-title h4{cursor:grab;touch-action:none}
-#app .com-inv .combat-part.blk-merge{outline:2px solid var(--accent-hi);outline-offset:2px}
-#app .com-inv .combat-part.blk-unmerge{outline:2px dashed var(--accent-hi);outline-offset:2px}
 #app .com-inv .mg-grp.blk-drag{z-index:20;touch-action:none;cursor:grabbing}
+/* Os gestos movem os blocos sem realçar o alvo ou desenhar um contorno. */
+#app :is([data-ord="cbOrder"],[data-ord="habOrder"]){-webkit-tap-highlight-color:transparent}
+#app :is([data-ord="cbOrder"],[data-ord="habOrder"]) :is(.sec-hd,.mg-grp){
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;
+}
+#app :is([data-ord="cbOrder"],[data-ord="habOrder"]) .blk-drag{filter:none;opacity:1}
+#app :is([data-ord="cbOrder"],[data-ord="habOrder"]) .org-ghost{
+  outline:none!important;box-shadow:none!important;opacity:1!important;
+}
+html body #app :is([data-ord="cbOrder"],[data-ord="habOrder"]) [data-org].org-ph{opacity:0!important}
+#app :is([data-ord="cbOrder"],[data-ord="habOrder"]) .org-dropped{animation:none!important}
 </style>
 
 
