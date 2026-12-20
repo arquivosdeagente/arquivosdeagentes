@@ -2074,7 +2074,6 @@ html body #app .com-inv .tam-p h4{font-size:14px !important}
 .com-inv .org-grid>article[data-org] :is(input,textarea,select){-webkit-user-select:text;user-select:text}
 .com-inv .org-grid>article[data-org]:focus{outline:none}
 .com-inv .org-grid>article[data-org]:focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
-.com-inv .org-hint{margin:-2px 0 8px;font:400 11.5px/1.4 "Courier Prime","Courier New",monospace;color:var(--muted);letter-spacing:.2px}
 .com-inv .org-grid>article.org-ph{opacity:.3;outline:2px dashed var(--accent-hi);outline-offset:-3px}
 @keyframes orgDrop{0%{box-shadow:0 0 0 3px var(--accent-hi)}100%{box-shadow:0 0 0 0 transparent}}
 .com-inv .org-grid>article.org-dropped{animation:orgDrop .7s ease-out}
@@ -2720,11 +2719,6 @@ html body .stage .status-progress .csel-btn:is(:hover,:focus-visible,[aria-expan
 #app .com-inv .inv-chip{border-radius:var(--r-ctrl);white-space:normal}
 #app .com-inv :is(.wp-card footer,.inv-card-act,.wp-ammo){flex-wrap:wrap;gap:var(--sp-2)}
 #app .com-inv .inv-card-act:first-child{margin-top:var(--sp-2)}
-#dlg .switch-agent-list{display:grid;gap:var(--sp-2)}
-#dlg .switch-agent-btn{display:grid;width:100%;min-height:44px;justify-items:start;justify-content:stretch;text-align:start;overflow-wrap:anywhere}
-#dlg .switch-agent-btn b{font-family:var(--f-title)}
-#dlg .switch-agent-btn small{color:var(--muted)}
-#dlg .switch-agent-btn[aria-current="true"]{border-color:var(--accent-hi)}
 #dlg .cat-grid>*{min-width:0}
 #dlg .cat-tile-txt{min-width:0;overflow-wrap:anywhere}
 /* ===== Selo dos Arquivos de Agentes ===== */
@@ -2818,14 +2812,13 @@ html body #app .rit-card .org-x{top:6px;right:6px}
 html body #app .rit-card .rit-main{align-items:center}
 /* armas / inventário: sem espaço sobrando quando não há itens */
 #app .com-inv .org-grid:empty{display:none}
-#app .com-inv .cb-blk[data-blk="itens"]:has(>.org-grid:empty){display:none !important}
-#app .com-inv .cb-blk[data-blk="arm"]:has(>.org-grid:empty)>.sec-hd,
-#app .com-inv .cb-blk[data-blk="invh"]>.sec-hd:only-child,
-#app .com-inv .mg-grp:has(>.org-grid:empty)>.sec-hd{margin-bottom:0}
-#app .com-inv .cb-blk[data-blk="arm"]:has(>.org-grid:empty)+.cb-blk[data-blk="invh"]{margin-top:-8px}
-#app .com-inv .cb-blk[data-blk="arm"]>.mg-grp{gap:0}
-#app .com-inv .cb-blk[data-blk="arm"]>.mg-grp>.sec-hd{margin-top:10px}
-#app .com-inv .cb-blk[data-blk="arm"]:has(>.org-grid:empty)>.mg-grp>.sec-hd{margin-top:4px}
+#app .com-inv .combat-grip{margin-top:0;min-height:36px;cursor:grab;touch-action:none}
+#app .com-inv .combat-part:has(>.org-grid:empty)>.combat-grip{margin-bottom:0}
+#app .com-inv .combat-group>.mg-grp{gap:0;padding:var(--sp-2);border:var(--bd-soft);border-radius:var(--r-panel);background:var(--bg-card)}
+#app .com-inv .combat-group>.mg-grp + .mg-grp{margin-top:var(--sp-2)}
+#app .com-inv .combat-part.blk-merge{outline:2px solid var(--accent-hi);outline-offset:2px}
+#app .com-inv .combat-part.blk-unmerge{outline:2px dashed var(--accent-hi);outline-offset:2px}
+#app .com-inv .mg-grp.blk-drag{z-index:20;touch-action:none;cursor:grabbing}
 </style>
 
 
@@ -2962,7 +2955,7 @@ html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent 
         <div class="archive-heading-bar"><h2 class="archive-heading" id="archiveActionsTitle">Ações do arquivo</h2></div>
         <div class="archive-actions">
           <button type="button" class="mini-btn archive-action archive-primary" data-a="slotnew" data-i="blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Novo agente</span></button>
-          <button type="button" class="mini-btn archive-action" data-a="slotswitch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg><span>Trocar agente</span></button>
+          <button type="button" class="mini-btn archive-action" data-a="criar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-5.8 5.8a2.1 2.1 0 0 0 0 3l1 1a2.1 2.1 0 0 0 3 0l5.8-5.8m-6-6 4-4a5.7 5.7 0 0 1 8 0l2 2-3 3-2-2-2 2 2 2-3 3z"/></svg><span>Criar</span></button>
           <button type="button" class="mini-btn archive-action" data-a="arqimportar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 005.7 0l3.3-3.3a4 4 0 00-5.7-5.7L11 6m2 5a4 4 0 00-5.7 0L4 14.3a4 4 0 005.7 5.7L12 18"/></svg><span>Importar por código</span></button>
           <button type="button" class="mini-btn archive-action" data-a="slotimp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V9l-6-6zm0 0v6h6m-7 3v6m-2-2 2 2 2-2"/></svg><span>Importar JSON</span></button>
           <button type="button" class="mini-btn archive-action" data-a="bakall" title="Baixar todos os agentes em um arquivo JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg><span>Exportar todos</span></button>
@@ -5648,12 +5641,18 @@ function right() {
       <button type="button" class="sec-add" data-a="cat" data-l="${group}">Catálogo</button>
       <button type="button" class="sec-add" data-a="combatmix" aria-pressed="${mixed}">${mixed ? 'Separar' : 'Mesclar'}</button>
     </div>`;
-    blocks.arm = `<div class="cb-blk" data-blk="arm">
-      ${secHead('Armas', S.arm.length, catalogActions('arm', false))}
-      ${S.arm.length > 1 || S.inv.length > 1 ? '<p class="org-hint">Segure um cartão e arraste para reordenar.</p>' : ''}
-      <div class="org-grid">${armas}</div></div>`;
-
-    blocks.invh = `<div class="cb-blk" data-blk="invh">${secHead('Inventário', S.inv.length, '<button class="sec-add" data-a="cat" data-l="all">Catálogo</button>')}</div>`;
+    const combatPart = (key, mixed = false) => {
+      const isArm = key === 'arm';
+      const title = isArm ? 'Armas' : 'Inventário';
+      const count = isArm ? S.arm.length : S.inv.length;
+      const actions = mixed ? '' : isArm ? catalogActions('arm', false)
+        : '<button type="button" class="sec-add" data-a="cat" data-l="all">Catálogo</button>';
+      const wrap = mixed ? `class="mg-grp combat-part" data-mg="${key}"` : `class="cb-blk combat-part" data-blk="${key}"`;
+      const head = secHead(title, count, actions).replace('class="sec-hd"', 'class="sec-hd combat-grip"');
+      return `<div ${wrap}>${head}<div class="org-grid">${isArm ? armas : itens}</div></div>`;
+    };
+    blocks.arm = combatPart('arm');
+    blocks.itens = combatPart('itens');
 
     blocks.load = `<div class="cb-blk" data-blk="load">${grip('load')}
       <div class="inv-load">
@@ -5670,20 +5669,20 @@ function right() {
         <div class="inv-cats">${cats}</div>
       </div></div>`;
 
-    blocks.itens = `<div class="cb-blk" data-blk="itens"><div class="org-grid">${itens}</div></div>`;
     const cbMixed = isMixed();
     if (cbMixed) {
-      blocks.arm = `<div class="cb-blk" data-blk="arm">
-      ${secHead('Armas e Inventário', S.arm.length + S.inv.length, catalogActions('all', true))}
-      ${S.arm.length > 1 || S.inv.length > 1 ? '<p class="org-hint">Segure um cartão e arraste para reordenar.</p>' : ''}
-      <div class="org-grid">${armas}</div>
-      <div class="mg-grp" data-mg="itens"><div class="org-grid">${itens}</div></div></div>`;
+      blocks.arm = `<div class="cb-blk combat-group" data-blk="arm">
+        ${secHead('Armas e Inventário', S.arm.length + S.inv.length, catalogActions('all', true))}
+        ${combatPart('arm', true)}${combatPart('itens', true)}
+      </div>`;
     }
 
-    const CB_DEF = ['def', 'bloq', 'esq', 'arm', 'invh', 'load', 'itens'];
-    const cbOrd = (Array.isArray(S.cbOrder) ? S.cbOrder : []).flatMap(k => k === 'hud' ? ['def', 'bloq', 'esq'] : [k]).filter((k, i, a) => CB_DEF.includes(k) && a.indexOf(k) === i);
+    const CB_DEF = ['def', 'bloq', 'esq', 'load', 'arm', 'itens'];
+    const saved = Array.isArray(S.cbOrder) ? S.cbOrder : [];
+    const cbOrd = saved.flatMap(k => k === 'hud' ? ['def', 'bloq', 'esq'] : [k === 'invh' ? 'itens' : k])
+      .filter((k, i, a) => CB_DEF.includes(k) && a.indexOf(k) === i);
     CB_DEF.forEach(k => { if (!cbOrd.includes(k)) cbOrd.push(k); });
-    const cbShow = cbOrd.filter(k => !(cbMixed && (k === 'invh' || k === 'itens')));
+    const cbShow = cbOrd.filter(k => !cbMixed || k !== 'itens');
     body = `<div class="panel-scroll com-inv cb" data-ord="cbOrder" data-cnt="${cbShow.length}">${cbShow.map(k => blocks[k]).join('')}</div>`;
   }
 
@@ -7139,16 +7138,6 @@ const ACTIONS = {
     S = selected;
     openAgentOptions(selected);
   },
-  slotswitch: () => {
-    const cards = Store.slots.map(a => {
-      const active = a.id === Store.activeId;
-      const name = String(a.personagem || '').trim() || 'Agente sem nome';
-      const detail = [a.jogador, a.classe, active ? 'Ficha atual' : ''].filter(Boolean).join(' · ');
-      return `<button type="button" class="mini-btn switch-agent-btn${active ? ' on' : ''}" data-a="slotload" data-i="${esc(a.id)}"${active ? ' aria-current="true"' : ''}>
-        <b>${esc(name)}</b><small>${esc(detail)}</small></button>`;
-    });
-    modal('Trocar agente', `<div class="switch-agent-list">${cards.join('')}</div>`, null, { closeLabel: 'Fechar' });
-  },
   slotload: id => {
     const loaded = Store.switchTo(id);
     if (!loaded) return;
@@ -7195,16 +7184,14 @@ const ACTIONS = {
   },
   criar: () => modal('Criar', `
     <div class="criar-menu creation-options">
-      <h3>Nesta ficha</h3>
+      <h3>${$('#archive').hidden ? 'Nesta ficha' : 'Na ficha: ' + esc(Store.getActive().personagem?.trim() || 'Agente sem nome')}</h3>
       <button type="button" data-a="new" data-l="rit"><span><b>Ritual</b><small>Elemento, círculo, custos e efeitos</small></span></button>
       <button type="button" data-a="new" data-l="arm"><span><b>Arma / Ataque</b><small>Ataque com dano, crítico e munição</small></span></button>
       <button type="button" data-a="new" data-l="inv"><span><b>Equipamento / Item</b><small>Categoria, espaços e usos restantes</small></span></button>
       <button type="button" data-a="new" data-l="hab"><span><b>Habilidade / Poder</b><small>Poder, habilidade de classe ou trilha</small></span></button>
-      <button type="button" data-a="new" data-l="anot"><span><b>Anotação</b><small>Texto e imagens da investigação</small></span></button>
       <h3>Biblioteca</h3>
       <button type="button" data-a="hbnew" data-l="municoes"><span><b>Munição</b><small>Criar pacote na biblioteca</small></span></button>
       <button type="button" data-a="hbnew" data-l="trilhas"><span><b>Trilha</b><small>Criar habilidades por NEX na biblioteca</small></span></button>
-      <button type="button" data-a="centralcriacao"><span><b>Central de Criação</b><small>Salvar modelos e adicionar à ficha</small></span></button>
     </div>`, null, { closeLabel: 'Fechar' }),
   fullscreen: async () => {
     try {
@@ -7559,7 +7546,10 @@ const ACTIONS = {
     }
     spendPE(cost); save(); render();
   },
-  new: (_, l) => openForm(l, null),
+  new: (_, l) => {
+    if (!$('#archive').hidden) ACTIONS.slotload(Store.activeId);
+    openForm(l, null);
+  },
   edit: (i, l) => openForm(l, +i),
   mod: i => {
     i = +i; const w = S.arm[i]; if (!w) return;
@@ -8079,6 +8069,21 @@ function dragScroll(el, y, dt) {
   let pend = null, drag = null, blockClickUntil = 0;
   const scrollParent = el => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p; } return null; };
   const cancelPend = () => { if (pend) { clearTimeout(pend.t); pend = null; } };
+  const combatKeys = new Set(['arm','itens']);
+  const over = (el, x, y) => {
+    const r = el.getBoundingClientRect();
+    return y >= r.top && y <= r.bottom && x >= r.left && x <= r.right;
+  };
+  const combatTarget = (blk, x, y) => {
+    const par = blk.parentElement;
+    if (par?.dataset.ord !== 'cbOrder' || !combatKeys.has(blk.dataset.blk) || isMixed()) return null;
+    return [...par.children].find(c => c !== blk && combatKeys.has(c.dataset.blk) && over(c, x, y)) || null;
+  };
+  const outsideGroup = (par, x, y) => {
+    const r = par.getBoundingClientRect();
+    return x < Math.max(12, r.left - 24) || x > Math.min(innerWidth - 12, r.right + 24)
+      || y < r.top - 24 || y > r.bottom + 24;
+  };
   const flip = (par, skip, mutate) => {
     const els = [...par.children].filter(c => c !== skip && c.classList.contains('cb-blk'));
     const first = new Map(els.map(c => [c, c.getBoundingClientRect()]));
@@ -8105,7 +8110,7 @@ function dragScroll(el, y, dt) {
     drag.t = now;
     dragScroll(blk, y, dt);
     if (blk.classList.contains('mg-grp')) {
-      const pr = par.getBoundingClientRect(), un = x < pr.left - 24 || x > pr.right + 24 || y < pr.top - 24 || y > pr.bottom + 24;
+      const un = outsideGroup(par, x, y);
       if (un !== !!drag.un) { drag.un = un; blk.classList.toggle('blk-unmerge', un); }
       place();
       drag.raf = requestAnimationFrame(tick);
@@ -8113,10 +8118,9 @@ function dragScroll(el, y, dt) {
     }
     const sibs = [...par.children].filter(c => c !== blk && c.classList.contains('cb-blk'));
     const pw = par.getBoundingClientRect().width;
-    const hit = sibs.find(c => { const r = c.getBoundingClientRect(); return y >= r.top && y <= r.bottom && x >= r.left && x <= r.right; });
-    let before = null, change = false, merging = null;
-    const CB_MIX = ['arm', 'itens'];
-    if (hit && ((par.dataset.ord === 'habOrder' && HAB_KEYS.includes(hit.dataset.blk) && HAB_KEYS.includes(blk.dataset.blk)) || (par.dataset.ord === 'cbOrder' && CB_MIX.includes(hit.dataset.blk) && CB_MIX.includes(blk.dataset.blk) && hit !== blk))) {
+    const hit = sibs.find(c => over(c, x, y));
+    let before = null, change = false, merging = combatTarget(blk, x, y);
+    if (hit && par.dataset.ord === 'habOrder' && HAB_KEYS.includes(hit.dataset.blk) && HAB_KEYS.includes(blk.dataset.blk)) {
       const hr = hit.getBoundingClientRect(), band = Math.min(14, hr.height * 0.2);
       if (y > hr.top + band && y < hr.bottom - band) merging = hit; // qualquer bloco com qualquer bloco
     }
@@ -8152,7 +8156,7 @@ function dragScroll(el, y, dt) {
     const grp = e.target.closest && e.target.closest('.mg-grp');
     const blk = grp || (e.target.closest && e.target.closest('.cb-blk'));
     if (!blk || (!grp && !movable(blk))) return;
-    if (e.target.closest('input:not([type="search"]):not([data-k="dt"]),select,textarea,.csel,.csel-menu,.org-x,[contenteditable]')) return;
+    if (e.target.closest('button,input:not([type="search"]):not([data-k="dt"]),select,textarea,.csel,.csel-menu,.org-x,[contenteditable]')) return;
     const card = e.target.closest('[data-org]');
     if (card && S[card.dataset.org] && S[card.dataset.org].length > 1) return; // o próprio cartão é arrastado
     cancelPend();
@@ -8189,11 +8193,13 @@ function dragScroll(el, y, dt) {
     if (e.type === 'pointercancel') { render(); return; }
     blockClickUntil = Date.now() + 600;
     const con = blk.parentElement;
+    const hitMerge = con.dataset.ord === 'cbOrder' ? combatTarget(blk, e.clientX, e.clientY) : mg;
+    mg?.classList.remove('blk-merge');
     const order = [...con.children].map(c => c.dataset && c.dataset.blk).filter(Boolean);
     if (blk.classList.contains('mg-grp')) {
       blk.classList.remove('blk-unmerge');
-      if (un && con.parentElement && con.parentElement.dataset.ord === 'cbOrder') {
-        setCombatMixed(false);
+      if (con.parentElement?.dataset.ord === 'cbOrder') {
+        if (outsideGroup(con, e.clientX, e.clientY)) setCombatMixed(false);
       } else if (un) {
         const k = blk.dataset.mg, host = con.dataset.blk;
         const grpOf = el => [el.dataset.blk, ...[...el.querySelectorAll(':scope>.mg-grp')].map(g => g.dataset.mg)];
@@ -8206,11 +8212,9 @@ function dragScroll(el, y, dt) {
         }
         save();
       }
-    } else if (mg && con.dataset.ord === 'cbOrder') {
-      mg.classList.remove('blk-merge');
+    } else if (hitMerge && con.dataset.ord === 'cbOrder') {
       setCombatMixed(true);
     } else if (mg) {
-      mg.classList.remove('blk-merge');
       const grpOf = el => [el.dataset.blk, ...[...el.querySelectorAll(':scope>.mg-grp')].map(g => g.dataset.mg)];
       const uni = new Set([...grpOf(blk), ...grpOf(mg)]);
       S.habMix = HAB_KEYS.filter(m => uni.has(m)); save();

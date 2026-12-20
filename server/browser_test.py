@@ -32,8 +32,8 @@ def version(page, number):
 def exercise(browser):
     errors = []
 
-    def page(width):
-        window = browser.new_page(viewport=dict(width=width, height=850))
+    def page(width, touch=False):
+        window = browser.new_page(viewport=dict(width=width, height=850), has_touch=touch)
         window.on("pageerror", lambda error: errors.append(error))
         window.set_default_timeout(5000)
         # O Pages pode apontar para Supabase. Este teste só usa o SQLite temporário.
@@ -59,13 +59,24 @@ def exercise(browser):
     file_pick.value.set_files(dict(name='invalido.json', mimeType='application/json', buffer=b'invalido'))
     home.get_by_text('Não consegui ler esse arquivo JSON', exact=False).wait_for()
     assert library.locator('#archiveCount').inner_text() == '2'
-    actions.get_by_role('button', name='Trocar agente', exact=True).click()
+    actions.get_by_role('button', name='Criar', exact=True).click()
     picker = home.get_by_role('dialog')
-    picker.get_by_role('heading', name='Trocar agente').wait_for()
-    assert picker.locator('.switch-agent-btn').count() == 2
-    picker.get_by_role('button', name='Agente sem nome', exact=False).click()
+    picker.get_by_role('heading', name='Criar', exact=True).wait_for()
+    assert not picker.locator('[data-a=centralcriacao],[data-a=new][data-l=anot]').count()
+    assert home.locator('#archive').is_visible()
+    hit(home, 'close')
+    assert home.locator('#archive').is_visible()
+    actions.get_by_role('button', name='Criar', exact=True).click()
+    picker.get_by_role('button', name='Equipamento / Item', exact=False).click()
+    picker.get_by_role('heading', name='Criar Equipamento').wait_for()
     assert home.locator('#archive').is_hidden()
-    assert home.locator('.stage').evaluate("el => !el.inert && getComputedStyle(el).opacity === '1'")
+    assert home.input_value('[data-k=personagem]') == long_name
+    home.fill('#f_n','Lanterna da revisão')
+    hit(home, 'ok')
+    assert home.evaluate("""() => {
+      const all = JSON.parse(localStorage.getItem('ficha_op_slots_v3'));
+      return all.slots.find(sheet=>sheet.id===all.activeId).inv.some(item=>item.n==='Lanterna da revisão');
+    }""")
     hit(home, 'inicio')
     search = library.get_by_role('searchbox', name='Buscar agente')
     search.fill('vitoria')
@@ -125,7 +136,7 @@ def exercise(browser):
     review.get_by_role('button', name='NEX atual: 40%').wait_for()
     review.locator('#pnav [data-i=right]').click()
     review.locator('.main-tabs [data-i=com]').click()
-    items = review.locator('[data-blk=invh] [data-a=cat]')
+    items = review.locator('[data-blk=itens] [data-a=cat]')
     items.click()
     review.get_by_role('heading', name='Catálogo de Itens').wait_for()
     assert review.locator('#dlg .cat-tabs button').first.inner_text().strip() == 'TODOS'
@@ -153,7 +164,7 @@ def exercise(browser):
     hit(review, 'close')
 
     review.get_by_role('button', name='Mesclar', exact=True).click()
-    assert not review.locator('[data-blk=invh]').count()
+    assert not review.locator('[data-blk=itens]').count()
     assert review.locator('[data-blk=arm]').get_by_text('Mochila militar').is_visible()
     assert review.evaluate("""() => JSON.parse(localStorage.getItem('ficha_op_slots_v3'))
         .slots[0].cbMix.join(',') === 'arm,itens'""")
@@ -171,14 +182,66 @@ def exercise(browser):
     review.locator('#pnav [data-i=right]').click()
     review.locator('.main-tabs [data-i=com]').click()
     review.get_by_role('button', name='Separar', exact=True).click()
-    assert review.locator('[data-blk=invh]').is_visible()
+    assert review.locator('[data-blk=itens]').is_visible()
     assert review.locator('[data-blk=itens]').get_by_text('Mochila militar').is_visible()
     assert review.evaluate("() => JSON.parse(localStorage.getItem('ficha_op_slots_v3')).slots[0].cbMix.length===0")
+    assert not review.get_by_text('Segure um cartão', exact=False).count()
     review.close()
+
+    # O mesmo arraste funciona com mouse e toque real do navegador.
+    def gestures(window, touch):
+        hit(window, 'slotload')
+        if window.locator('#pnav [data-i=right]').is_visible():
+            window.locator('#pnav [data-i=right]').click()
+        window.locator('.main-tabs [data-i=com]').click()
+        devtools = window.context.new_cdp_session(window) if touch else None
+
+        def center(query):
+            box = window.locator(query + ' .combat-grip > span').bounding_box()
+            assert box
+            return (round(box['x'] + box['width']/2), round(box['y'] + box['height']/2))
+
+        def drag(source, end, expected):
+            window.locator(source).scroll_into_view_if_needed()
+            sx, sy = center(source)
+            tx, ty = center(end) if isinstance(end, str) else (end, sy)
+            if touch:
+                devtools.send('Input.dispatchTouchEvent', {
+                    'type':'touchStart','touchPoints':[{'x':sx,'y':sy}]})
+            else:
+                window.mouse.move(sx,sy)
+                window.mouse.down()
+            window.locator(source+'.blk-drag').wait_for()
+            if touch:
+                devtools.send('Input.dispatchTouchEvent', {
+                    'type':'touchMove','touchPoints':[{'x':tx,'y':ty}]})
+            else:
+                window.mouse.move(tx,ty)
+            window.locator(expected).wait_for()
+            if touch:
+                devtools.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
+            else:
+                window.mouse.up()
+
+        for first, second in (('arm','itens'), ('itens','arm')):
+            source, target = f'[data-blk={first}]', f'[data-blk={second}]'
+            drag(source, target, target+'.blk-merge')
+            merged = window.locator('.combat-group')
+            merged.wait_for()
+            assert merged.locator('.mg-grp').count() == 2
+            outside = 6 if touch else window.viewport_size['width'] - 6
+            drag(f'[data-mg={first}]', outside, f'[data-mg={first}].blk-unmerge')
+            merged.wait_for(state='detached')
+            window.locator('[data-blk=itens]').wait_for()
+            assert window.locator('[data-blk=arm]').is_visible()
+        window.close()
+
+    gestures(page(1300), False)
+    gestures(page(390, touch=True), True)
 
     owner = page(1300)
     assert owner.locator('#archive [data-a=bakall]').is_visible()
-    assert owner.locator('#archive [data-a=slotswitch]').is_visible()
+    assert owner.locator('#archive [data-a=criar]').is_visible()
     hit(owner, 'agentoptions')
     owner.get_by_role('heading', name='Opções do agente').wait_for()
     owner.get_by_role('region', name='Backup e compartilhamento').get_by_role(
@@ -205,8 +268,7 @@ def exercise(browser):
     assert not owner.locator('.stage [data-a=arquivos]').count()
     hit(owner, 'criar')
     assert not owner.get_by_role('button', name='Agentes', exact=True).is_visible()
-    hit(owner, 'centralcriacao')
-    owner.get_by_role('heading', name='Central de Criação').wait_for()
+    assert not owner.locator('#dlg [data-a=centralcriacao],#dlg [data-l=anot]').count()
     hit(owner, 'close')
     owner.fill('[data-k=personagem]', 'Ana')
     version(owner, 2)
@@ -327,6 +389,6 @@ if __name__ == '__main__':
                 raise RuntimeError('Tempo esgotado')
             with sync_playwright() as pw:
                 exercise(pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium')))
-            print('OK: tela inicial, backup, importação privada, edição pública, conflito e histórico')
+            print('OK: menu Criar, gestos por toque e mouse, backup, importação privada, edição pública, conflito e histórico')
         finally:
             server.terminate()
