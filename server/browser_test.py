@@ -199,6 +199,17 @@ def exercise(browser):
     }""")
     review.locator('#cselMenu .csel-opt[data-l="40"]').click()
     review.get_by_role('button', name='NEX atual: 40%').wait_for()
+    for width, height in ((320, 568), (360, 640), (390, 844), (844, 390), (1280, 720)):
+        review.set_viewport_size(dict(width=width, height=height))
+        review.wait_for_function('''() => {
+          const profile = document.querySelector('#app .col-left');
+          const last = profile.querySelector('.res-list').getBoundingClientRect();
+          return profile.clientHeight > 0 && profile.scrollHeight <= profile.clientHeight + 1
+            && last.bottom <= innerHeight && last.width > 0;
+        }''')
+        assert review.locator('.id-fields .csel-btn').count() == 3
+        assert review.locator('#createBtn').bounding_box()['width'] <= 36
+    review.set_viewport_size(dict(width=390,height=850))
     review.locator('#pnav [data-i=right]').click()
     review.locator('.main-tabs [data-i=com]').click()
     items = review.locator('[data-blk=itens] [data-a=cat]')
@@ -224,11 +235,7 @@ def exercise(browser):
     assert not ammo.locator('.inv-desc').count()
     ammo.locator('.xp-chev').click()
     assert ammo.get_by_role('meter', name='Munição').get_attribute('aria-valuenow') == '3'
-    ammo.get_by_role('button', name='Editar', exact=True).click()
-    assert not review.locator('#dlg #f_desc').count()
-    review.fill('#f_n', 'Pacote revisado')
-    hit(review, 'ok')
-    review.locator('[data-org=inv]').filter(has_text='Pacote revisado').wait_for()
+    assert not review.locator('#app [data-a=edit]').count()
 
     assert not review.get_by_role('button', name='Mesclar', exact=True).count()
     drag(review, '[data-blk=itens]', '[data-blk=arm]', '[data-blk=arm].blk-merge')
