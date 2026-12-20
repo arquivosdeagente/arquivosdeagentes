@@ -46,6 +46,12 @@ def exercise(browser):
     assert owner.locator('#archive [data-a=bakall]').is_visible()
     assert owner.locator('#archive [data-a=slotnew][data-i=starter]').is_visible()
     hit(owner, 'agentoptions')
+    owner.get_by_role('heading', name='Opções do agente').wait_for()
+    owner.get_by_role('region', name='Backup e compartilhamento').get_by_role(
+        'button', name='Compartilhar por código', exact=False).wait_for()
+    owner.get_by_role('region', name='Gerenciar ficha').get_by_role(
+        'button', name='Duplicar ficha', exact=False).wait_for()
+    assert not owner.locator('.agent-menu [data-a=slotdel]').count()
     hit(owner, 'arqcodigo')
     hit(owner, 'nuvgerar')
     version(owner, 1)
@@ -122,6 +128,9 @@ def exercise(browser):
     hit(guest, 'inicio')
     assert guest.locator('#archive').evaluate('(el) => el.scrollWidth <= el.clientWidth + 1')
     guest.get_by_role('button', name='Opções de Ana', exact=True).click()
+    guest.get_by_role('heading', name='Opções do agente').wait_for()
+    assert guest.locator('.agent-menu-name').inner_text() == 'Ana'
+    assert guest.locator('.agent-menu').evaluate('(el) => el.scrollWidth <= el.clientWidth + 1')
     hit(guest, 'arqcodigo')
     guest.locator('#cloudOptions summary').click()
     assert not guest.locator('[data-a=nuvchavever],[data-a=nuvhistorico]').count()

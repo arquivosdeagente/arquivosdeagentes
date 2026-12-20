@@ -2871,6 +2871,27 @@ html.loading-archive,html.loading-archive *,html.switch-agent,html.switch-agent 
 #archive .archive-tools button{white-space:normal}
 #archive button[data-a=slotnew][data-i=starter]{background:var(--panel);color:var(--text)}
 @media(max-width:420px){#archive .agent-entry .agent-record{padding:var(--sp-3);gap:var(--sp-2)}#archive .agent-entry .portrait{width:44px;height:44px}#archive .agent-entry .agent-options{padding-inline:var(--sp-2)}}
+/* Menu de cada agente: os mesmos cartões, tipografia e estados da ficha. */
+#archive .agent-options svg,#dlg .agent-menu svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#archive .agent-options svg{width:16px;height:16px}
+#archive .agent-options{gap:var(--sp-1)}
+#dlg .agent-menu{display:grid;gap:var(--sp-4);min-width:0}
+#dlg .agent-menu-id{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--sp-3);margin:0;padding:var(--sp-3);border-radius:var(--r-panel);border-inline-start:3px solid var(--accent-hi);box-shadow:var(--hair)}
+#dlg .agent-menu-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--avatar-bg) center/cover;color:white;font:400 21px/1 var(--f-title)}
+#dlg .agent-menu-name{display:block;font:400 19px/1.22 var(--f-title);overflow-wrap:anywhere}
+#dlg .agent-menu-meta{display:block;margin-top:var(--sp-1);font:var(--fw-strong) var(--fs-sm) var(--f-body);color:var(--muted);overflow-wrap:anywhere}
+#dlg .agent-menu-group{display:grid;gap:var(--sp-2);min-width:0}
+#dlg .agent-menu-group h4{margin:0;font:var(--fw-strong) var(--fs-sm) var(--f-title);letter-spacing:.075em;text-transform:uppercase}
+#dlg .agent-menu-list button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sp-2);min-height:54px;padding:var(--sp-2) var(--sp-3);white-space:normal;text-align:start}
+#dlg .agent-menu-list button::before{content:none}
+#dlg .agent-menu-list .agent-action-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:var(--r-ctrl);color:var(--accent-hi);background:var(--panel)}
+#dlg .agent-menu-list .agent-action-icon svg{width:17px;height:17px}
+#dlg .agent-menu-list .agent-action-next{width:15px;height:15px;color:var(--muted)}
+#dlg .agent-menu-list .agent-action-copy{overflow-wrap:anywhere}
+#dlg .agent-menu-list .agent-menu-featured{border-color:var(--line);background:var(--accent-soft)}
+#dlg .agent-menu-list .agent-menu-danger .agent-action-icon{color:var(--pv-fix,#f3a2a7)}
+#dlg .agent-menu-list .agent-menu-danger:disabled .agent-action-next{visibility:hidden}
+@media(max-width:350px){#archive .agent-options svg{display:none}#dlg .agent-menu-list button{padding-inline:var(--sp-2)}}
 /* Compartilhamento usa os mesmos controles dos Arquivos de Agentes. */
 #dlg .cloud-ui{display:grid;gap:var(--sp-3);min-width:0}
 #dlg .cloud-ui :is(.dlg-hint,.item-card){margin:0}
@@ -5816,7 +5837,7 @@ function archiveCards() {
         <span class="agent-details"><em>${esc(a.classe)} · ${esc(progress)}</em><b>${esc(name)}</b><small>${esc(a.jogador || 'Jogador não definido')}</small></span>
         <span aria-hidden="true">›</span>
       </button>
-      <button type="button" class="agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" aria-haspopup="dialog">Opções</button>
+      <button type="button" class="agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M12 5v14M18 5v14M3.5 9h5M9.5 15h5M15.5 9h5"/></svg>Opções</button>
     </article>`;
   }).join('') || '<p>Nenhum agente encontrado.</p>';
 }
@@ -5844,6 +5865,47 @@ function openAgent() {
 function openCreationModal() {
   modal('Central de Criação', hbBodyHtml(), null, { closeLabel: 'Fechar' });
   $('#dlg').classList.add('cat-dlg', 'hub-dlg');
+}
+
+function openAgentOptions(sheet) {
+  const name = String(sheet.personagem || '').trim() || 'Agente sem nome';
+  const progress = sheet.classe === 'Sobrevivente' ? 'Estágio ' + lvl(sheet) : 'NEX ' + sheet.nex + '%';
+  const avatar = bgImg(sheet.avatar);
+  const icons = {
+    link: '<path d="M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
+    file: '<path d="M6 3h7l5 5v13H6zM13 3v5h5M9 13h6M9 17h6"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/>'
+  };
+  const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`;
+  const next = '<svg class="agent-action-next" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  const row = ({action, glyph, label, hint, className = '', id = '', blocked = false}) => `
+    <button type="button" class="${className}" data-a="${action}"${id ? ` data-i="${esc(id)}"` : ''}${blocked ? ' disabled' : ''}>
+      <span class="agent-action-icon">${icon(glyph)}</span>
+      <span class="agent-action-copy"><b>${label}</b><small>${hint}</small></span>${next}
+    </button>`;
+  modal('Opções do agente', `
+    <div class="agent-menu">
+      <div class="item-card agent-menu-id">
+        <span class="agent-menu-avatar" aria-hidden="true" ${avatar}>${avatar ? '' : esc(name.slice(0,1).toUpperCase())}</span>
+        <div><strong class="agent-menu-name">${esc(name)}</strong><span class="agent-menu-meta">${esc(sheet.classe)} · ${esc(progress)}</span></div>
+      </div>
+      <section class="agent-menu-group" aria-labelledby="agentMenuBackup">
+        <h4 id="agentMenuBackup" class="dlg-section-title">Backup e compartilhamento</h4>
+        <div class="criar-menu agent-menu-list">
+          ${row({action:'arqcodigo',glyph:'link',label:'Compartilhar por código',hint:'Copiar o código e gerenciar o backup na nuvem',className:'agent-menu-featured'})}
+          ${row({action:'bak',glyph:'file',label:'Backup em JSON',hint:'Baixar ou restaurar uma cópia da ficha'})}
+        </div>
+      </section>
+      <section class="agent-menu-group" aria-labelledby="agentMenuManage">
+        <h4 id="agentMenuManage" class="dlg-section-title">Gerenciar ficha</h4>
+        <div class="criar-menu agent-menu-list">
+          ${row({action:'slotdup',id:sheet.id,glyph:'copy',label:'Duplicar ficha',hint:'Criar uma cópia separada'})}
+          ${Store.slots.length > 1 ? row({action:'slotdel',id:sheet.id,glyph:'trash',className:'agent-menu-danger',
+            label:'Excluir do navegador',hint:sheet.play ? 'Desative o modo de jogo para excluir' : 'Mantém o backup da nuvem',blocked:sheet.play}) : ''}
+        </div>
+      </section>
+    </div>`, null, {closeLabel:'Fechar'});
 }
 
 function focusArchiveAgent(id) {
@@ -7001,13 +7063,7 @@ const ACTIONS = {
     const selected = Store.switchTo(id);
     if (!selected) return;
     S = selected;
-    modal(`Opções de ${esc(String(S.personagem || '').trim() || 'Agente sem nome')}`, `
-      <div class="criar-menu">
-        <button type="button" data-a="arqcodigo"><span><b>Compartilhar por código</b><small>Copiar o código ou gerenciar o backup na nuvem</small></span></button>
-        <button type="button" data-a="bak"><span><b>Salvar &amp; Backup</b><small>Exportar ou restaurar a ficha em JSON</small></span></button>
-        <button type="button" data-a="slotdup" data-i="${esc(id)}"><span><b>Duplicar ficha</b><small>Criar uma cópia separada</small></span></button>
-        ${Store.slots.length > 1 ? `<button type="button" data-a="slotdel" data-i="${esc(id)}"${S.play ? ' disabled' : ''}><span><b>Excluir do navegador</b><small>${S.play ? 'Desative o modo de jogo para excluir' : 'Remove a ficha local, não o backup da nuvem'}</small></span></button>` : ''}
-      </div>`, null, { closeLabel: 'Fechar' });
+    openAgentOptions(selected);
   },
   slotload: id => {
     const loaded = Store.switchTo(id);
