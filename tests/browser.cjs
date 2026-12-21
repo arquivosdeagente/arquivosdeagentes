@@ -129,6 +129,7 @@ async function run() {
     for (const [key, selector] of Object.entries(sections)) {
       if (width <= 930) await page.click('#toggle');
       await page.click('nav a[href="#' + key + '"]');
+      await page.waitForSelector('nav a[href="#' + key + '"][aria-current="page"]', {state:"attached"});
       await page.waitForSelector(selector);
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
         errors.push('overflow ' + width + ' ' + key);
@@ -208,7 +209,6 @@ async function run() {
     console.log(width, 'x', height, 'OK');
   }
   await page.waitForSelector('#view input[name=version]');
-  await page.goto('about:blank');
   await login(4);
   await page.goto('http://localhost/dev.html');
   await page.getByText('Sua sessão não tem acesso administrativo.').waitFor();
