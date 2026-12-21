@@ -1,4 +1,5 @@
 import {
+  db,
   $,
   can,
   me,
@@ -361,6 +362,23 @@ async function publication(root, isPlan, s, reload) {
               ? '<button id="cancel">Retirar comunicado</button>'
               : ''),
         );
+        if (!n.recipient && n.kind !== 'scheduled') {
+          dlg.insertAdjacentHTML('beforeend',`<form id="editNews">
+            ${field('Título','title',n.title,'text','required maxlength="120"')}
+            <label>Mensagem<textarea name="body" required maxlength="2000">${h(n.body)}</textarea></label>
+            <label><input type="checkbox" name="pin" ${n.pinned?'checked':''}> Destacar na página inicial</label>
+            <button>Salvar alterações</button> <button type="button" id="deleteNews">Excluir publicação</button></form>`);
+          const form = $('#editNews');
+          async function change(remove) {
+            const {error} = await db.rpc('op_home_news', {item:n.id, heading:form.elements.title.value,
+              message:form.elements.body.value, pin:form.elements.pin.checked, remove_item:remove});
+            if(error) throw new Error('Não foi possível alterar a publicação.');
+            dlg.close();
+            update();
+          }
+          bind(form,'submit',async e=>{e.preventDefault();await change(false)});
+          bind($('#deleteNews'),'click',async()=>{if(confirm('Excluir definitivamente a publicação?')) await change(true)});
+        }
         if ($('#cancel'))
           bind($('#cancel'), 'click', async () => {
             if (!confirm('Retirar o comunicado?')) return;

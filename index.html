@@ -2,7 +2,8 @@
 <html lang="pt-BR" class="loading-archive">
 <head>
 <meta charset="utf-8">
-<title>Ficha Universal – Ordem Paranormal RPG</title>
+<link rel="stylesheet" href="./home.css">
+<title>Arquivos de Agentes – Ordem Paranormal RPG</title>
 <meta name="description" content="Ficha de personagem interativa para o RPG Ordem Paranormal. Controle atributos, perícias, vida, sanidade, esforço, rituais, combate e anotações, com temas de cores personalizáveis e vários agentes salvos. Visual escuro de fichário, similar a fichas digitais de RPG de mesa.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050505">
@@ -14903,8 +14904,9 @@ html body #app .col-right .cb-statblk .cb-stat { padding-block: 6px; gap: 3px; }
 </style>
 </head>
 <body>
+<main id="portal"></main>
 <section id="archive" aria-labelledby="archiveTitle" hidden>
-  <div class="archive-shell">
+  <div class="archive-shell"><button class="mini-btn" id="goHome">← Início</button>
     <div class="archive-masthead archive-panel">
       <div class="archive-seal" aria-hidden="true"><span class="arq-sym"></span></div>
       <div>
@@ -19085,7 +19087,8 @@ function slugifyName(name) {
 }
 
 /* 15-perfil */
-function pentagramSVG() {
+function pentagramSVG(portal = false) {
+  const ring = portal ? 'portalRing' : 'runeRing';
   const cx = 144,
     cy = 137;
   const pts = Object.values(AT).map(([, x, y]) => [x, y]);
@@ -19123,18 +19126,18 @@ function pentagramSVG() {
   return `
   <svg class="pentagram-svg" viewBox="0 0 288 274">
     <defs>
-      <path id="runeRing" d="M 144,137 m -96,0 a 96,96 0 1,1 192,0 a 96,96 0 1,1 -192,0"/>
+      <path id="${ring}" d="M 144,137 m -96,0 a 96,96 0 1,1 192,0 a 96,96 0 1,1 -192,0"/>
     </defs>
     <circle cx="${cx}" cy="${cy}" r="102" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
     <circle cx="${cx}" cy="${cy}" r="90" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.3"/>
     <text font-size="7.4" fill="rgba(255,255,255,0.62)" letter-spacing="2.8" font-family="'Special Elite','Courier New',monospace">
-      <textPath href="#runeRing">✦ ORDO ❖ REALITAS ✦ TENEBRAE ❖ SANGUIS ✦ SCIENTIA ❖ VIS ✦</textPath>
+      <textPath href="#${ring}">✦ ORDO ❖ REALITAS ✦ TENEBRAE ❖ SANGUIS ✦ SCIENTIA ❖ VIS ✦</textPath>
     </text>
     <path d="${polyPath}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.4"/>
     <path d="${starPath}" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.8"/>
     <circle cx="${cx}" cy="${cy}" r="41" fill="#ffffff"/>
     <circle cx="${cx}" cy="${cy}" r="36" fill="none" stroke="#121212" stroke-width="1.2" stroke-dasharray="3 2"/>
-    <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#101010" font-family="'Special Elite','Courier New',monospace" font-weight="800" font-size="11" letter-spacing="0.5">ATRIBUTOS</text>
+    ${portal ? '' : `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#101010" font-family="'Special Elite','Courier New',monospace" font-weight="800" font-size="11" letter-spacing="0.5">ATRIBUTOS</text>`}
     ${pts.map(hexShield).join('')}
   </svg>`;
 }
@@ -21976,6 +21979,7 @@ function showArchive() {
   document.documentElement.classList.remove('loading-archive');
 }
 function openAgent() {
+  window.dispatchEvent(new CustomEvent('agent-open',{detail:S.id}));
   const root = document.documentElement;
   root.classList.add('switch-agent');
   if (!$('#archive').hidden) {
@@ -27276,6 +27280,19 @@ bindCards();
 const guestReady = loadAgentArchive();
 window.OP_ACCOUNT_ARCHIVE = {
   ready: guestReady,
+  emblem: () => pentagramSVG(true) + '<span class="arq-sym"></span>' +
+    Object.values(AT).map(([,x,y],i) =>
+      `<img alt="" src="${EL_IMG[ELEMENTS[i]]}" style="left:${x/288*100}%;top:${y/274*100}%">`
+    ).join(''),
+  agents: () => Store.slots,
+  limits: max,
+  library: () => ({
+    Origens: Object.entries(ORIGIN_DATA).map(([name,o])=>[name,o.pow+' — '+o.desc]),
+    Classes: Object.entries(TRILHAS).map(([name,list])=>[name, (CLASS_ABS[name]||[]).map(a=>a.n+" — "+a.desc).join("\n") || list.join(", ")]),
+    Trilhas: Object.entries(TRILHAS).flatMap(([name,list])=>list.slice(1).map(t=>[t,[name,...(EXP_TRILHAS[t]||[]).map(a=>a.slice(0,2).join(" — "))].join("\n")])),
+    Poderes: [...Object.values(PODERES).flat(), ...PODERES_PARANORMAIS].map(([title,body])=>[title,body]),
+    Rituais: LIB.map(r=>[r.n,r.el+' · '+r.c+'º círculo — '+r.desc])
+  }),
   flush: flushChanges,
   fresh() {
     const sheet = createBaseSheet(false);
@@ -27313,6 +27330,7 @@ window.OP_ACCOUNT_ARCHIVE = {
 };
 })();
 </script>
-<script type="module" src="./accounts.js?v=central-2"></script>
+<script type="module" src="./home.js"></script>
+<script type="module" src="./accounts.js?v=portal"></script>
 </body>
 </html>
