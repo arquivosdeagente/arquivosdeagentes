@@ -135,10 +135,7 @@
   gap: 2px;
 }
 .cps-info strong {
-  font:
-    700 12px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 12px var(--f-body);
   letter-spacing: 0.6px;
   color: var(--text);
 }
@@ -235,7 +232,7 @@ input[type='range'].op-range {
   width: 100%;
   height: 6px;
   background: rgba(0, 0, 0, 0.5);
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   border-radius: 4px;
   outline: none;
 }
@@ -287,7 +284,7 @@ input[type='range'].op-range::-webkit-slider-thumb {
 }
 .dlg-foot button {
   flex: 1;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   transition: all var(--motion-ui);
 }
 .dlg-foot button:hover {
@@ -348,8 +345,8 @@ input[type='range'].op-range::-webkit-slider-thumb {
 }
 .bg-sw {
   height: 54px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: var(--bd-ctrl);
+  border-radius: var(--r-panel);
   display: flex;
   align-items: flex-end;
   padding: 0;
@@ -393,10 +390,7 @@ input[type='range'].op-range::-webkit-slider-thumb {
   padding-bottom: 4px;
   border-bottom: 2px solid var(--line);
   text-align: center;
-  font:
-    700 14px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 14px var(--f-body);
   letter-spacing: 2px;
   text-transform: uppercase;
 }
@@ -606,7 +600,7 @@ dialog .dlg-foot {
   grid-column: 1/-1;
 }
 .sm-btn {
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text);
   display: inline-flex;
@@ -643,10 +637,7 @@ dialog .dlg-foot {
   padding: 0;
   border: 0;
   display: block;
-  font:
-    700 18px 'Special Elite',
-    'Courier New',
-    monospace;
+  font: 700 18px var(--f-title);
   letter-spacing: 0.4px;
   white-space: nowrap;
   overflow: hidden;
@@ -657,10 +648,7 @@ dialog .dlg-foot {
 }
 .dz-line {
   margin: 5px 0 2px;
-  font:
-    700 11px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 11px var(--f-body);
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--slot-hi);
@@ -686,10 +674,7 @@ dialog .dlg-foot {
   justify-content: center;
   width: 100%;
   height: 100%;
-  font:
-    700 8px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 8px var(--f-body);
   font-style: normal;
   background: var(--bg);
   color: var(--text);
@@ -711,18 +696,15 @@ dialog .dlg-foot {
   align-items: center;
   justify-content: center;
   padding: 6px 0;
-  border-radius: 10px;
-  border: 1px solid var(--line-soft);
+  border-radius: var(--r-panel);
+  border: var(--bd-soft);
   background: rgba(255, 255, 255, 0.05);
   font:
     700 13px Inter,
     sans-serif;
 }
 .dz-vit small {
-  font:
-    700 9px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 9px var(--f-body);
   letter-spacing: 1px;
 }
 .dz-vit .res-pv {
@@ -756,7 +738,7 @@ dialog .dlg-foot {
   background: var(--tab-active-bg);
   color: var(--tab-active-fg);
   border-color: transparent;
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: var(--f-title);
   text-transform: uppercase;
 }
 /* cartão "criar novo slot" */
@@ -939,7 +921,7 @@ dialog .dlg-foot {
 .tec-chip {
   padding: var(--sp-1) 9px;
   border-radius: 5px;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   background: rgba(255, 255, 255, 0.07);
   font-size: 11.5px;
   font-weight: 600;
@@ -965,7 +947,7 @@ dialog .dlg-foot {
 .sm-btn,
 .slot-action-card,
 .dlg-foot button {
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   background: rgba(255, 255, 255, 0.07);
   color: var(--text);
 }
@@ -1028,10 +1010,7 @@ input[type='number']:focus-visible,
   flex: none;
   min-width: 18px;
   text-align: center;
-  font:
-    800 11px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 800 11px/1 var(--f-body);
   letter-spacing: 0.5px;
   color: var(--text);
   padding: 3px 2px;
@@ -1139,7 +1118,7 @@ button.cp-item {
   height: 38px;
   border-radius: var(--r-panel);
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   margin-bottom: 10px;
 }
 .cpk-cmp > div {
@@ -1147,18 +1126,15 @@ button.cp-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  font:
-    700 10px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 10px var(--f-body);
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 .cpk-sv {
   position: relative;
   height: 170px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  border: var(--bd-ctrl);
   touch-action: none;
   cursor: crosshair;
   --hue: #f00;
@@ -1182,8 +1158,8 @@ input.cpk-hue {
   width: 100%;
   height: 16px;
   margin: var(--sp-3) 0;
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  border: var(--bd-ctrl);
   background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
   outline: none;
 }
@@ -1210,10 +1186,7 @@ input.cpk-hue::-moz-range-thumb {
   margin-bottom: 6px;
 }
 .cpk-row label {
-  font:
-    700 10px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 10px var(--f-body);
   letter-spacing: 1px;
   color: var(--accent-hi);
 }
@@ -1236,8 +1209,8 @@ input.cpk-hue::-moz-range-thumb {
 .cpk-sw {
   position: relative;
   height: 44px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  border: var(--bd-ctrl);
   cursor: pointer;
   padding: 0;
   overflow: hidden;
@@ -1247,10 +1220,7 @@ input.cpk-hue::-moz-range-thumb {
   left: 0;
   right: 0;
   bottom: 0;
-  font:
-    normal 700 7.5px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: normal 700 7.5px var(--f-body);
   padding: 2px 1px;
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
@@ -1324,20 +1294,12 @@ input.cpk-hue {
   text-align: center;
 }
 .status-strip small {
-  font:
-    700 8.5px/12px 'Courier Prime',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 700 8.5px/12px var(--f-body);
 }
 .status-strip b,
 .status-strip input,
 .status-strip .csel-btn {
-  font:
-    700 16px/20px 'Special Elite',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 700 16px/20px var(--f-title);
   color: var(--text);
 }
 .status-strip input {
@@ -1350,11 +1312,7 @@ input.cpk-hue {
   color: var(--accent-hi);
 }
 .cond-tag {
-  font:
-    700 10px 'Courier Prime',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 700 10px var(--f-body);
   color: var(--accent-hi);
   margin-left: 4px;
   text-transform: none;
@@ -1382,11 +1340,7 @@ input.cpk-hue {
   display: flex;
   align-items: center;
   gap: 6px;
-  font:
-    700 9.5px/1 'Courier Prime',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 700 9.5px/1 var(--f-body);
   letter-spacing: 0.8px;
   text-transform: uppercase;
   color: var(--muted);
@@ -1403,14 +1357,10 @@ input.cpk-hue {
   color: var(--accent-hi);
 }
 .cond-add {
-  font:
-    600 10px/1 'Courier Prime',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 600 10px/1 var(--f-body);
   color: var(--muted);
   background: none;
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   border-radius: 5px;
   padding: var(--sp-1) var(--sp-2);
   cursor: pointer;
@@ -1438,26 +1388,18 @@ input.cpk-hue {
   align-items: center;
   padding: 5px 6px 5px 9px;
   background: var(--row);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   border-left: 2px solid var(--accent-hi);
   border-radius: 5px;
   text-align: left;
 }
 .cond-row b {
-  font:
-    700 11px/15px 'Courier Prime',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 700 11px/15px var(--f-body);
   color: var(--text);
 }
 .cond-row p {
   grid-column: 1;
-  font:
-    400 10.5px/1.3 'Courier Prime',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 400 10.5px/1.3 var(--f-body);
   color: var(--muted);
   margin: 0;
 }
@@ -1473,11 +1415,7 @@ input.cpk-hue {
   height: 20px;
   display: grid;
   place-items: center;
-  font:
-    500 14px/1 'Courier Prime',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 500 14px/1 var(--f-body);
   color: var(--muted);
   background: none;
   border: 0;
@@ -1493,11 +1431,7 @@ input.cpk-hue {
 }
 .cond-empty {
   padding: 0 2px;
-  font:
-    400 10.5px/1.3 'Courier Prime',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 400 10.5px/1.3 var(--f-body);
   color: var(--muted);
   opacity: 0.65;
 }
@@ -1693,11 +1627,7 @@ input.cpk-hue {
   box-shadow: none;
 }
 .cond-opt b {
-  font:
-    700 11.5px 'Courier Prime',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 700 11.5px var(--f-body);
 }
 .cond-opt small {
   font-size: 10.5px;
@@ -1742,12 +1672,11 @@ button {
   max-height: 88vh;
   max-height: 88dvh;
   overflow: hidden;
-  border-radius: 7px;
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--accent-hi);
-  box-shadow:
-    0 22px 56px rgba(0, 0, 0, 0.92),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  border-radius: var(--r-panel);
+  border: var(--bd-ctrl);
+  border-top: var(--frame-accent);
+  box-shadow: var(--dialog-shadow);
+  background: var(--dlg-bg);
 }
 #dlg.is-sm {
   width: min(380px, 92vw);
@@ -1757,24 +1686,20 @@ button {
   flex-direction: column;
 }
 #dlg::backdrop {
-  background: rgba(4, 4, 4, 0.82);
+  background: var(--backdrop);
   backdrop-filter: blur(4px);
 }
 #dlg .dlg-head {
   flex: none;
   display: flex;
   align-items: center;
-  padding: var(--sp-3) var(--sp-3) 11px var(--sp-4);
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--bd-soft);
 }
 #dlg .dlg-head h3 {
   min-width: 0;
   border: 0;
-  font:
-    700 15px/1.25 'Special Elite',
-    'Courier New',
-    monospace;
-  letter-spacing: 1.1px;
+  font: var(--font-dialog);
+  letter-spacing: var(--ls-window);
   text-transform: uppercase;
   color: var(--text);
   overflow-wrap: anywhere;
@@ -1785,33 +1710,22 @@ button {
 }
 #dlg .dlg-x {
   flex: none;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  line-height: 1;
-  color: var(--muted);
-  background: transparent;
-  border: 1px solid transparent;
+  color: var(--text);
+  background: var(--bg-ctrl);
+  border: var(--bd-ctrl);
   cursor: pointer;
-  transition:
-    color var(--motion-ui),
-    border-color var(--motion-ui),
-    background var(--motion-ui);
+  transition: border-color var(--motion-ui), background var(--motion-ui);
 }
 #dlg .dlg-x:hover {
-  color: var(--text);
-  border-color: var(--line);
-  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--accent-hi);
+  background: var(--accent-soft);
 }
 #dlg .dlg-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 14px var(--sp-4);
+  padding: var(--sp-4) var(--dialog-pad);
 }
 #dlg .dlg-body::-webkit-scrollbar {
   width: 5px;
@@ -1826,13 +1740,13 @@ button {
   justify-content: flex-end;
   gap: var(--sp-2);
   margin: 0;
-  padding: 10px var(--sp-4);
-  border-top: 1px solid var(--line);
+  padding: var(--sp-3) var(--dialog-pad);
+  border-top: var(--bd-soft);
 }
 #dlg .dlg-foot button {
   flex: 0 1 auto;
   min-width: 96px;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
   cursor: pointer;
@@ -1872,7 +1786,7 @@ button {
 }
 .dlg-section-title {
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--bd-ctrl);
 }
 .dlg-section-title.first {
   margin-top: 0;
@@ -1889,11 +1803,7 @@ button {
   gap: 3px;
 }
 .dlg-stat strong {
-  font:
-    700 22px/1.1 'Special Elite',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 700 22px/1.1 var(--f-title);
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -1970,7 +1880,7 @@ button {
   font-variant-numeric: tabular-nums;
   color: var(--text);
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   cursor: pointer;
   transition:
     background var(--motion-ui),
@@ -2012,11 +1922,7 @@ button {
   color: var(--muted);
 }
 .dice-result strong {
-  font:
-    700 28px/1 'Special Elite',
-    'Courier New',
-    ui-monospace,
-    monospace;
+  font: 700 28px/1 var(--f-title);
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -2050,7 +1956,7 @@ button {
 /* 08-preferencias */
 /* ===== Configurações redesenhadas ===== */
 .cfg-tabs {
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   margin-bottom: 12px;
 }
 .cfg-tab-btn {
@@ -2061,7 +1967,7 @@ button {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .cfg-card {
-  border-left: 1px solid var(--line);
+  border-left: var(--bd-ctrl);
   padding: 14px;
   margin-bottom: 10px;
   box-shadow: none;
@@ -2099,8 +2005,8 @@ button {
   gap: 3px;
   padding: 3px;
   background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border: var(--bd-soft);
+  border-radius: var(--r-panel);
 }
 .seg-btn {
   border: 0;
@@ -2250,7 +2156,7 @@ button {
 .cfg-danger {
   margin-top: 12px;
   padding-top: 2px;
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 .cfg-danger .cfg-wide {
   margin-top: 12px;
@@ -2364,7 +2270,7 @@ button {
 .portrait-nav button,
 .sub-tabs button,
 .main-tabs button {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: var(--f-title);
   font-size: clamp(11px, 3.5vw, 13.5px);
   line-height: 1;
   font-variant-numeric: tabular-nums;

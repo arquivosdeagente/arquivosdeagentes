@@ -3338,25 +3338,31 @@ $('#dlg').addEventListener('close', () => {
 function progressLabel(sheet) {
   return sheet.classe === 'Sobrevivente' ? 'Estágio ' + lvl(sheet) : 'NEX ' + sheet.nex + '%';
 }
-function resourceSummary(sheet, preview = false) {
+function classSummary(sheet) {
+  const track = sheet.nex >= 10 && sheet.classe !== 'Mundano' &&
+    !/^(Sem Trilha|Nenhuma)$/i.test(sheet.trilha) ? sheet.trilha : '';
+  return [sheet.classe, track].filter(Boolean).join(' · ');
+}
+
+function resourceSummary(sheet) {
   const limits = max(sheet);
   const colors = baseBars(sheet.theme, getActiveColors(sheet).accent, sheet.customColors);
-  const rows = [['pv', 'Vida'], ['san', sheet.noSan ? 'Determinação' : 'Sanidade'], ['pe', 'Esforço']];
+  const rows = sheet.noSan
+    ? [['pv', 'Vida'], ['pe', 'Esforço'], ['san', 'Determinação']]
+    : [['pv', 'Vida'], ['san', 'Sanidade'], ['pe', 'Esforço']];
   return '<div class="record-bars">' + rows.map(([key, label]) => {
     const total = Number(limits[key]) || 0;
     const current = Number(sheet.cur[key] ?? total) || 0;
     const color = sheet.customBars?.[key];
     const tint = /^#[0-9a-f]{6}$/i.test(color) ? color : colors[key];
-    if (preview) {
-      const fill = total > 0 ? Math.max(0, Math.min(100, current / total * 100)) : 0;
-      return `<label class="res-row" style="--meter:${esc(tint)};--bar-${key}-1:${shadeHex(tint, -32)};--bar-${key}-2:var(--meter)">
-        <span class="res-ico">${BAR_SVG[key]}</span>
-        <span class="meter-face res-${key}" style="--fill:${fill}%"><strong>${label}</strong><b>${current} / ${total}</b></span>
-      </label>`;
-    }
-    return `<label style="--meter:${esc(tint)}">${label}
-      <progress aria-label="${label}" max="${Math.max(1, total)}" value="${Math.max(0, current)}"></progress>
-      <span>${current} / ${total}</span></label>`;
+    const fill = total > 0 ? Math.max(0, Math.min(100, current / total * 100)) : 0;
+    return `<label class="res-row" style="--meter:${esc(tint)};--bar-${key}-1:${shadeHex(tint, -32)};--bar-${key}-2:var(--meter)">
+      <span class="res-ico" aria-hidden="true">${BAR_SVG[key]}</span>
+      <span class="meter-face res-${key}" style="--fill:${fill}%">
+        <strong>${label}</strong><b>${current} / ${total}</b>
+        <progress aria-label="${label}" max="${Math.max(1, total)}" value="${Math.max(0, current)}"></progress>
+      </span>
+    </label>`;
   }).join('') + '</div>';
 }
 function archiveCards() {
@@ -3374,7 +3380,6 @@ function archiveCards() {
       .map((a, index) => {
         const name = String(a.personagem || '').trim() || 'Agente sem nome';
         const avatar = bgImg(a.avatar);
-        const track = a.nex >= 10 && a.classe !== 'Mundano' && !/^(Sem Trilha|Nenhuma)$/i.test(a.trilha) ? a.trilha : '';
         const date = new Date(a.ts);
         return `<article class="agent-entry">
       <div class="agent-identity">
@@ -3382,7 +3387,7 @@ function archiveCards() {
         <div class="agent-details">
           <b>${esc(name)}</b>
           <small>${a.jogador ? 'Jogador · ' + esc(a.jogador) : 'Jogador não definido'}</small>
-          <em>${esc([a.classe, track].filter(Boolean).join(' · '))}</em>
+          <em>${esc(classSummary(a))}</em>
         </div>
       </div>
       <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
@@ -3392,7 +3397,7 @@ function archiveCards() {
         <strong>${esc(progressLabel(a))}</strong>
         ${a.ts && Number.isFinite(date.getTime()) ? `<time>Alterada em ${date.toLocaleDateString('pt-BR')}</time>` : ''}
       </div>
-      ${resourceSummary(a, true)}
+      ${resourceSummary(a)}
       <div class="agent-actions">
         <button type="button" class="mini-btn agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">Abrir ficha
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
@@ -7904,6 +7909,7 @@ export const archiveAPI = {
   ready: guestReady,
   agents: () => Store.slots,
   resourceSummary,
+  classSummary,
   limits: max,
   progressLabel,
   openAgent: id => ACTIONS.slotload(id),

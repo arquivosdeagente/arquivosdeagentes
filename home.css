@@ -13,7 +13,7 @@
   z-index: 550;
   overflow: auto;
   color: var(--text);
-  font: 15px/var(--leading-copy) var(--f-body);
+  font: var(--font-copy);
   text-align: left;
   --soft-text: var(--muted);
   background: linear-gradient(var(--bg-well), transparent 56%, var(--bg-well));
@@ -33,7 +33,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: var(--sp-2);
   text-decoration: none;
   letter-spacing: normal;
   text-transform: none;
@@ -41,24 +41,24 @@
     background var(--motion-ui),
     border-color var(--motion-ui),
     color var(--motion-ui);
-  min-height: 40px;
-  font: 700 14px/1.25 var(--f-body);
+  min-height: var(--h-action);
+  font: var(--btn-font);
   border-radius: var(--r-ctrl);
   color: var(--text);
   background: var(--bg-ctrl);
   border: var(--bd-ctrl);
-  padding: 9px 15px;
+  padding: var(--sp-2) var(--sp-3);
 }
 #portal :focus-visible {
-  outline: 2px solid var(--accent-hi);
-  outline-offset: 3px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 #portal button svg {
-  width: 19px;
-  height: 19px;
+  width: var(--icon-action);
+  height: var(--icon-action);
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
   flex: none;
@@ -94,8 +94,8 @@
 }
 #portal button.audio,
 #portal button.burger {
-  min-width: 42px;
-  min-height: 42px;
+  min-width: var(--h-action);
+  min-height: var(--h-action);
   padding: 0;
 }
 #portal button.audio {
@@ -105,7 +105,7 @@
   background: var(--accent-soft);
 }
 #portal #identity button {
-  min-height: 42px;
+  min-height: var(--h-action);
 }
 #portal #identity .profile {
   padding: 5px 12px;
@@ -131,28 +131,31 @@
   display: block;
   color: var(--accent-hi);
   letter-spacing: 0.15em;
-  font: 700 10px/1.6 var(--f-title);
+  font: var(--font-kicker);
   text-transform: uppercase;
 }
 #portal .brand strong {
-  font: 700 18px/1.25 var(--f-title);
+  font: var(--font-brand);
   display: block;
 }
 
 #portal nav {
   background: var(--row);
-  gap: 3px;
+  gap: var(--sp-1);
   border: var(--bd-soft);
   padding: 3px;
   border-radius: var(--r-panel);
   box-shadow: var(--hair);
+}
+#portal nav svg {
+  display: none;
 }
 #portal nav button {
   min-height: var(--h-tab);
   padding: 0 clamp(8px, 0.8vw, 14px);
   border: 0;
   background: transparent;
-  font: 700 12px/1.1 var(--f-title);
+  font: var(--font-tab);
   text-transform: uppercase;
   letter-spacing: var(--ls-tab);
   color: var(--muted);
@@ -216,7 +219,9 @@
   overflow: hidden;
   border: var(--bd-ctrl);
   border-radius: var(--r-panel);
-  background: linear-gradient(105deg, var(--panel) 10%, transparent 95%), var(--bg-field);
+  background:
+    radial-gradient(ellipse at 78% 50%, var(--accent-soft), transparent 47%),
+    linear-gradient(108deg, var(--panel) 12%, transparent 88%), var(--bg-field);
   box-shadow: var(--hair);
 }
 #portal .hero:before {
@@ -229,7 +234,7 @@
   background-size: 36px 36px;
   -webkit-mask-image: radial-gradient(ellipse 50% 85% at 77% 48%, #000, transparent);
   mask-image: radial-gradient(ellipse 50% 85% at 77% 48%, #000, transparent);
-  opacity: 0.65;
+  opacity: 0.46;
 }
 #portal .hero .wrap {
   width: 100%;
@@ -286,14 +291,15 @@
   color: var(--accent-hi);
 }
 #portal .hero p {
-  font: 400 17px/1.45 var(--f-body);
+  font: 400 17px/1.55 var(--f-body);
   color: var(--soft-text);
   max-width: min(55%, 490px);
   margin: 0 0 var(--sp-6);
 }
 #portal .ctas button {
-  min-height: 46px;
-  padding-inline: 20px;
+  min-height: var(--h-action);
+  font-size: 14px;
+  padding-inline: var(--sp-5);
   box-shadow: var(--hair);
 }
 #portal .sigil {
@@ -354,13 +360,13 @@
   opacity: 0.45;
 }
 #portal .wrap > section {
-  margin: 26px 0 32px;
+  margin: var(--sp-6) 0 32px;
 }
 #portal h2 {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 700 15px/1.3 var(--f-title);
+  font: var(--font-section);
   letter-spacing: var(--ls-section);
   text-transform: uppercase;
   margin: 0 0 var(--sp-3);
@@ -371,8 +377,8 @@
   width: 23px;
   height: 23px;
   background: var(--accent-hi);
-  -webkit-mask: url('./dev/ordem.png') center/contain no-repeat;
-  mask: url('./dev/ordem.png') center/contain no-repeat;
+  -webkit-mask: var(--emblem) center/contain no-repeat;
+  mask: var(--emblem) center/contain no-repeat;
 }
 #portal h2:after {
   content: '';
@@ -399,7 +405,7 @@
   text-align: left;
   position: relative;
   color: var(--muted);
-  font: 400 14px/1.35 var(--f-body);
+  font: 400 14px/1.45 var(--f-body);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -409,10 +415,10 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   justify-items: start;
-  gap: 14px;
+  gap: var(--sp-3);
   padding: var(--sp-4);
   background: var(--record-face);
-  font: 400 13px/1.4 var(--f-body);
+  font: 400 14px/1.4 var(--f-body);
   color: var(--soft-text);
 }
 #portal .tile-symbol {
@@ -442,7 +448,7 @@
   width: 16px;
 }
 #portal .tile strong,
-#portal article strong {
+#portal article > strong {
   display: block;
   font: 400 var(--fs-title-card)/1.25 var(--f-title);
   color: var(--text);
@@ -454,20 +460,6 @@
 }
 #portal .tile:hover > svg {
   color: var(--accent-hi);
-}
-#portal #panel form {
-  margin-top: 21px;
-  display: grid;
-  gap: 6px;
-}
-#portal #panel form label {
-  min-width: 0;
-}
-#portal #panel button[data-route='close'] {
-  padding: 0;
-  width: 40px;
-  height: 40px;
-  flex: none;
 }
 #portal #panel button[data-route='close'] span {
   position: absolute;
@@ -484,24 +476,29 @@
 #portal .filters label {
   position: relative;
   min-width: 0;
+  margin: 0;
 }
 #portal .filters svg {
   width: 20px;
   height: 20px;
   position: absolute;
-  top: 19px;
+  top: 12px;
   left: 12px;
 }
 #portal #panel .filters input {
   padding-left: 41px;
 }
 #portal #panel .filters :is(select, input) {
-  height: 46px;
+  height: var(--h-action);
+}
+#portal #resultCount {
+  display: block;
+  margin-top: var(--sp-3);
 }
 #portal #results {
   max-height: 50dvh;
   overflow: auto;
-  margin-top: 10px;
+  margin-top: var(--sp-3);
   overscroll-behavior: contain;
   padding: 3px;
 }
@@ -514,7 +511,7 @@
   white-space: pre-line;
 }
 #portal #results details[open] {
-  border-color: var(--accent);
+  border-color: var(--accent-hi);
 }
 #portal #results p {
   color: var(--soft-text);
@@ -529,16 +526,18 @@
 #portal #panel [role='alert'] {
   margin-top: 14px;
 }
-#portal .panelHeading {
-  border-bottom: var(--bd-soft);
-  padding-bottom: 12px;
-}
 #portal .panelHeading h2:after {
   display: none;
 }
 #portal #panel > p {
   color: var(--soft-text);
   margin: 10px 0 17px;
+}
+#portal #panel form label {
+  margin: 0;
+}
+#portal #panel form:not(:first-child) {
+  margin-top: var(--sp-4);
 }
 #portal #panel input[type='checkbox'] {
   accent-color: var(--accent-hi);
@@ -574,10 +573,10 @@
 }
 
 #updates:not(:has(article)) {
-  border: var(--bd-soft);
+  border: 1px dashed var(--line);
   border-radius: var(--r-panel);
-  background: var(--bg-card);
-  padding: var(--sp-4);
+  background: var(--empty-face);
+  padding: var(--sp-5);
   text-align: center;
   color: var(--muted);
 }
@@ -585,7 +584,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   padding: 30px 0;
-  border-top: 1px solid var(--line);
+  border-top: var(--bd-ctrl);
   font-size: 13px;
   color: var(--muted);
 }
@@ -607,6 +606,30 @@
   white-space: pre-line;
   margin: 10px 0;
 }
+#portal #recent article {
+  display: flex;
+  flex-direction: column;
+  white-space: normal;
+  background: var(--record-face);
+  padding: var(--sp-3);
+  margin: 0;
+}
+#portal #recent article img {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+}
+#portal #recent article:has(img) > strong {
+  margin-right: 64px;
+  min-height: 52px;
+}
+#portal #recent article button {
+  margin: var(--sp-3) 0 0;
+}
+#portal #recent .record-bars {
+  margin-top: auto;
+  padding-top: var(--sp-3);
+}
 #portal article img {
   float: right;
   width: 52px;
@@ -619,55 +642,30 @@
   margin: 12px 8px 0 0;
 }
 #portal dialog {
-  margin: auto;
-  inset: 0;
-  background: var(--dlg-bg, #141416);
-  box-shadow: 0 18px 80px #000a;
-  color: var(--text);
-  border: var(--bd-ctrl);
   width: min(560px, 94%);
-  max-height: 86dvh;
-  overflow: auto;
-  padding: 26px;
-  border-radius: var(--r-ctrl);
-  font: 15px/var(--leading-copy) var(--f-body);
-  animation: rise 0.3s;
+  animation: rise var(--motion-ui) var(--ease);
 }
-#portal dialog::backdrop {
-  background: #030305bd;
-  backdrop-filter: blur(6px);
-}
-#portal .panelHeading {
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-#portal .panelHeading h2 {
-  margin: 0;
-}
-#portal dialog.side {
+#portal #panel.side {
+  inset: 0 auto 0 0;
   margin: 0;
   max-height: none;
   height: 100dvh;
   width: min(330px, 90%);
 }
-#portal dialog button {
-  margin: 4px;
+#portal #panel.side > button[data-route="home"] {
+  color: var(--tab-active-fg);
+  background: var(--tab-active-bg);
 }
-#portal dialog.side > button,
-#portal dialog :is(input:not([type='checkbox']), textarea, select) {
-  display: block;
+#portal dialog.side > button {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--sp-3);
   width: 100%;
-  margin: 6px 0 15px;
-  padding: 12px;
-  background: var(--bg-field);
-  color: var(--text);
-  border: var(--bd-ctrl);
-  border-radius: 3px;
-  font: var(--field-font);
+  margin: var(--sp-2) 0;
 }
 #portal dialog details {
   padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--bd-ctrl);
 }
 #portal summary {
   cursor: pointer;
@@ -675,7 +673,7 @@
   font-weight: bold;
 }
 #portal [role='alert'] {
-  color: #f99;
+  color: #ffaaaa;
 }
 @keyframes rise {
   from {
@@ -866,24 +864,18 @@
   #portal footer .links {
     gap: 0 15px;
   }
-  #portal dialog {
-    padding: 16px;
-  }
+
   #portal .filters {
-    display: block;
+    grid-template-columns: 1fr;
   }
   #portal .filters label {
     display: block;
   }
-  #portal .filters svg {
-    top: 13px;
-  }
+
   #portal #results {
     max-height: 41dvh;
   }
-  #portal .panelHeading h2 {
-    margin: 0;
-  }
+
 }
 @media (max-width: 355px) {
   #portal .tools {

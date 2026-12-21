@@ -35,10 +35,7 @@
 }
 .rit-search .rs-count {
   flex: none;
-  font:
-    700 9.5px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 9.5px/1 var(--f-body);
   letter-spacing: 0.04em;
   color: var(--muted);
   padding: 2px 5px;
@@ -328,9 +325,6 @@
   display: contents;
 }
 /* ===== Animações extras (respeitam prefers-reduced-motion pela regra global) ===== */
-:root {
-  --anim-ease: cubic-bezier(0.22, 0.8, 0.3, 1);
-}
 /* fundo escuro dos diálogos surge suavemente */
 @keyframes bdIn {
   from {
@@ -418,7 +412,7 @@ dialog[open]::backdrop {
 /* ===== Animações no restante da ficha ===== */
 /* perícias, campos, menus e seletores: transições suaves */
 .sk-row {
-  transition: background-color var(--motion-ui) ease;
+  transition: background-color var(--motion-ui), border-color var(--motion-ui);
 }
 @media (hover: hover) {
   .sk-row:hover {
@@ -539,10 +533,7 @@ html body .sk-row > .sk-tot {
   background: var(--line-soft);
 }
 html body #dlg .pp-grp span {
-  font:
-    700 11px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 11px/1 var(--f-body);
   color: var(--accent-hi);
 }
 
@@ -558,10 +549,7 @@ html body #app :is(.hab2, .item-card, .wp-card, .inv-card, .anot-card) h4 {
 }
 /* descrições: mesmo texto em habilidades, classe, anotações, armas e itens */
 html body #app :is(.hab2-desc, .anot-desc, .inv-desc, .item-card .rit-desc) {
-  font:
-    400 13px/1.55 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 400 13px/1.55 var(--f-body);
   color: #e4e0e8;
   letter-spacing: 0.07px;
 }
@@ -578,10 +566,7 @@ html body #app .anot-more {
   border: 0;
   background: none;
   color: var(--accent-hi);
-  font:
-    700 12px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 12px/1 var(--f-body);
   letter-spacing: 0.3px;
   cursor: pointer;
 }
@@ -594,13 +579,10 @@ html body #app :is(.inv-chip, .hab2-tag):not(.pe) {
   align-items: center;
   padding: 2px var(--sp-2);
   border-radius: 999px;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   background: transparent;
   color: #d2d6de;
-  font:
-    700 10px/1.5 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 10px/1.5 var(--f-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -616,67 +598,9 @@ html body #app .rit-card .roll-col.bonus:hover {
   transform: none;
   background: rgba(0, 0, 0, 0.28);
 }
-/* Abas de perícias e da coluna direita: destaque cheio, sem traço, texto no centro.
-   O recorte das pontas fica na faixa; os botões são retângulos inteiros. */
 html body .stage .sub-tabs:not(.rit-filter),
 html body .stage .main-tabs {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-  height: 40px;
   margin: 2px 0 var(--sp-2);
-  padding: 0;
-  border: 0;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)), var(--plate, var(--dlg-bg, #111));
-  clip-path: polygon(
-    10px 0,
-    calc(100% - 10px) 0,
-    100% 22%,
-    calc(100% - 7px) 42%,
-    calc(100% - 1px) 62%,
-    calc(100% - 8px) 80%,
-    calc(100% - 3px) 100%,
-    3px 100%,
-    8px 80%,
-    1px 62%,
-    7px 42%,
-    0 22%
-  );
-}
-/* Faixa Defesa / NEX / PE por turno / Deslocamento: mesmo acabamento das abas */
-html body .stage .status-strip {
-  height: 50px !important;
-  padding: 0 var(--sp-2) !important;
-  gap: 0 !important;
-  border: 0 !important;
-  align-items: stretch !important;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)), var(--plate, var(--dlg-bg, #111)) !important;
-  clip-path: polygon(
-    10px 0,
-    calc(100% - 10px) 0,
-    100% 22%,
-    calc(100% - 7px) 42%,
-    calc(100% - 1px) 62%,
-    calc(100% - 8px) 80%,
-    calc(100% - 3px) 100%,
-    3px 100%,
-    8px 80%,
-    1px 62%,
-    7px 42%,
-    0 22%
-  );
-}
-html body .stage .status-strip > div {
-  height: 100% !important;
-  box-sizing: border-box;
-  justify-content: center !important;
-  align-items: center !important;
-  margin: 0 !important;
-  padding: 0 2px !important;
-  clip-path: none;
-  border-radius: 0;
 }
 .an-field {
   display: flex;
@@ -687,8 +611,8 @@ html body .stage .status-strip > div {
   max-height: 45dvh;
   overflow-y: auto;
   padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: var(--bd-ctrl);
+  border-radius: var(--r-panel);
   background: var(--row);
   color: var(--text);
   font: 14px/1.5 var(--f-body);
@@ -719,7 +643,7 @@ html body .stage .status-strip > div {
   display: block;
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: var(--r-panel);
 }
 .an-fig img {
   max-height: 220px;
@@ -749,28 +673,9 @@ html body #app .anot-card .anot-desc.has-img.clamp {
   -webkit-line-clamp: none;
   line-clamp: none;
 }
-/* desce só as letras para o meio do símbolo da Ordem; símbolo e linha ficam onde estavam */
-html body #app .sec-hd > span,
-html body #app .cb .cb-head > span {
-  position: relative;
-  top: 2.5px;
-}
-html body #dlg .dlg-head h3 {
-  position: relative;
-}
-html body #app .sec-hd > span::before,
-html body #app .sec-hd > span::after,
-html body #app .cb .cb-head > span::before,
-html body #app .cb .cb-head > span::after,
-html body #dlg .dlg-head h3::before {
-  translate: 0 -2.5px;
-}
 /* botões Catálogo no mesmo padrão de Adicionar e Grimório */
 html body #app .cb .cb-head > .cb-add {
-  font:
-    700 var(--fs-sm) 'Special Elite',
-    'Courier New',
-    monospace;
+  font: 700 var(--fs-sm) var(--f-title);
   color: var(--text) !important;
   border: 1px solid var(--line) !important;
   min-height: 30px;
@@ -857,7 +762,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   justify-content: center;
   min-width: 58px;
   padding: 2px 10px;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   border-radius: var(--r-md);
   background: var(--panel);
 }
@@ -869,10 +774,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   line-height: 1;
 }
 .hab2-pe b {
-  font:
-    700 16px/1.15 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 16px/1.15 var(--f-body);
   color: var(--text);
 }
 .hab2-pe b i {
@@ -894,7 +796,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
 }
 .hab2-chip {
   flex: none;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -916,8 +818,8 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   position: relative;
   margin-bottom: 10px;
   padding: 11px 13px var(--sp-2) 17px;
-  border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border: var(--bd-soft);
+  border-radius: var(--r-panel);
   overflow: hidden;
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
 }
@@ -963,11 +865,8 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
 .hab2-tag {
   padding: 2px var(--sp-2);
   border-radius: 999px;
-  border: 1px solid var(--line);
-  font:
-    700 10px/1.5 'Courier Prime',
-    'Courier New',
-    monospace;
+  border: var(--bd-ctrl);
+  font: 700 10px/1.5 var(--f-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1038,10 +937,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   }
 }
 .hab2-desc {
-  font:
-    400 13px/1.55 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 400 13px/1.55 var(--f-body);
   color: #e4e0e8;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1057,7 +953,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   gap: var(--sp-2);
   margin-top: 8px;
   padding-top: 7px;
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 .hab2-tools {
   display: flex;
@@ -1111,7 +1007,7 @@ html body #app .com-inv .tam-p h4 {
   gap: 6px;
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 .com-inv .org-bar .mini-btn {
   min-width: 32px !important;
@@ -1269,11 +1165,6 @@ body.org-dragging * {
 .res-row {
   height: 40px !important;
 }
-.status-strip > div,
-.status-strip > div:nth-child(n) {
-  padding-top: 8px !important;
-  padding-bottom: 7px !important;
-}
 /* Abas do topo: rótulo numa linha só, centralizado com o ícone */
 #pnav button {
   align-items: center !important;
@@ -1335,7 +1226,7 @@ html
   ) {
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%) !important;
   border: 1px solid var(--line-soft) !important;
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   box-shadow: var(--hair);
 }
 html
@@ -1367,7 +1258,7 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org] > :first-ch
   margin-top: 0 !important;
 }
 html body #app .col-right .item-card.anot-card h4 {
-  font-family: 'Special Elite', 'Courier New', ui-monospace, monospace;
+  font-family: var(--f-title);
   font-weight: 400;
   font-size: 18.5px;
   line-height: 23px;
@@ -1407,10 +1298,7 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
   text-shadow:
     0 1px 2px rgba(0, 0, 0, 0.9),
     0 0 3px rgba(0, 0, 0, 0.7);
-  font:
-    700 11px/1.2 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 11px/1.2 var(--f-body);
   letter-spacing: 0.5px;
   color: #fff;
   white-space: nowrap;
@@ -1522,8 +1410,8 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
 .hb-card {
   position: relative;
   padding: 10px var(--sp-3) 10px var(--sp-4);
-  border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border: var(--bd-soft);
+  border-radius: var(--r-panel);
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
   overflow: hidden;
 }
@@ -1579,10 +1467,7 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
   box-sizing: border-box;
 }
 .hb-lbl {
-  font:
-    700 11px/1.2 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 11px/1.2 var(--f-body);
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--accent-hi);
@@ -1607,10 +1492,7 @@ html body .use-btn {
   -webkit-tap-highlight-color: transparent;
 }
 html body .use-btn b {
-  font:
-    700 12.5px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 12.5px/1 var(--f-body);
   letter-spacing: 1.4px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1622,10 +1504,7 @@ html body .use-btn b {
   }
 }
 html body .use-btn em {
-  font:
-    600 11px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 11px/1 var(--f-body);
   font-style: normal;
   letter-spacing: 0.3px;
 }
@@ -1707,7 +1586,7 @@ html body #app .hab2 .tec-row {
   margin-top: 8px;
 }
 html body #app .hab2-foot {
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 html body #app .hab2-tools {
   margin-left: 0;
@@ -1754,13 +1633,10 @@ html body #app .dt-box {
 html body #app .tec-chip {
   padding: 5px 13px;
   border-radius: 999px;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   background: transparent;
   color: var(--muted);
-  font:
-    700 11.5px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 11.5px/1 var(--f-body);
   letter-spacing: 0.04em;
 }
 html body #app .tec-chip:hover {
@@ -1980,11 +1856,8 @@ html body #app .rit-title .rom {
   min-width: 42px;
   height: 30px;
   padding: 0;
-  font:
-    700 20px/1 'Special Elite',
-    'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 20px/1 'Special Elite',
+    var(--f-body);
   letter-spacing: 0;
   opacity: 1;
   color: #fff;
@@ -2294,10 +2167,7 @@ html body #app .rit-main:not(:has(.roll-col)) .rit-title {
   height: auto;
   min-height: var(--h-ctrl);
   padding: 6px var(--pad-ctrl-x);
-  font-family: var(--f-body);
-  font-size: var(--fs-ctrl);
-  font-weight: var(--fw-ctrl);
-  line-height: 1.15;
+  font: var(--btn-font);
   letter-spacing: 0;
   text-transform: none;
   white-space: normal;
@@ -2577,39 +2447,6 @@ html body .org-x {
 .dlg-grid-2 > .mini-btn small {
   font-weight: 400;
 }
-/* Defesa / NEX / PE por turno / Deslocamento: quatro cartões no padrão do site (igual a .sk-row e .stat-card), sem o formato de aba */
-html body .stage .status-strip,
-html body .stage .col-left .status-strip {
-  height: auto !important;
-  padding: 0 !important;
-  clip-path: none;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  align-items: stretch !important;
-}
-html body .stage .status-strip > div,
-html body .stage .status-strip > div:nth-child(n) {
-  height: auto !important;
-  min-height: 56px;
-  box-sizing: border-box;
-  margin: 0 !important;
-  padding: var(--sp-2) var(--sp-1) !important;
-  clip-path: none;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 2px;
-  transition:
-    background-color var(--motion-ui) ease,
-    border-color var(--motion-ui) ease,
-    box-shadow var(--motion-ui) ease;
-}
-@media (hover: hover) {
-  html body .stage .status-strip > div:hover {
-    border-color: color-mix(in srgb, var(--accent-hi) 60%, transparent) !important;
-    box-shadow:
-      var(--hair),
-      0 4px 16px rgba(0, 0, 0, 0.35);
-  }
-}
 /* 18-espacamento */
 /* ===== Padronização de espaçamentos ===== */
 header {
@@ -2653,9 +2490,9 @@ html body .stage .main-tabs {
   display: flex;
   align-items: stretch;
   gap: 0;
-  height: 44px;
+  height: var(--h-action);
   padding: 3px;
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   border-radius: var(--r-md);
   background: var(--row);
   box-shadow: var(--hair);
@@ -2670,7 +2507,7 @@ html body .stage .main-tabs .mt-ind {
   left: calc(3px + (100% - 6px) / var(--tab-count) * var(--i, 0));
   border-radius: var(--r-sm);
   background: var(--tab-active-bg);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--hair);
   pointer-events: none;
 }
 html body .stage .sub-tabs.sub-tabs-sk > button,
@@ -2704,39 +2541,36 @@ html body .stage .main-tabs > button.on {
 /* Alinhamento: a barra da coluna direita (Combate / Habilidades / Rituais / Anotações)
    fica exatamente na mesma altura, com a mesma altura e a mesma largura da barra
    "Todas as perícias / Apenas treinadas". As duas já usam o mesmo --tab-top. */
-/* Defesa | NEX | PE/turno | Deslocamento: uma única faixa unida, com divisórias entre os campos */
-html body .stage .status-strip,
-html body .stage .col-left .status-strip {
-  gap: 0 !important;
-  border: 1px solid var(--line-soft) !important;
-  border-radius: var(--r-md);
-  background: var(--row) !important;
+/* A faixa compartilha o acabamento das abas. O NEX só recebe foco ao interagir. */
+.stage .col-left .status-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0;
+  gap: 0;
+  border: var(--bd-soft);
+  border-radius: var(--r-panel);
+  background: var(--row);
   box-shadow: var(--hair);
-  box-sizing: border-box;
+  align-items: stretch;
 }
-html body .stage .status-strip > div,
-html body .stage .status-strip > div:nth-child(n) {
-  border: 0 !important;
-  border-radius: 0;
-  background: transparent !important;
-  box-shadow: none;
+.stage .status-strip > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+  transition: background-color var(--motion-ui);
+  -webkit-tap-highlight-color: transparent;
 }
-html body .stage .status-strip > div:nth-child(n + 2) {
-  border-left: 1px solid var(--line-soft) !important;
-}
-html body .stage .status-strip > div:first-child {
-  border-radius: var(--r-md) 0 0 var(--r-md);
-}
-html body .stage .status-strip > div:last-child {
-  border-radius: 0 var(--r-md) var(--r-md) 0;
+.stage .status-strip > div + div {
+  border-left: var(--bd-soft);
 }
 @media (hover: hover) {
-  html body .stage .status-strip > div:hover {
-    background: var(--accent-soft) !important;
-    box-shadow: none;
-  }
-  html body .stage .status-strip > div:nth-child(n + 2):hover {
-    border-left-color: var(--line-soft) !important;
+  .stage .status-strip > div:has(input, button):hover,
+  .stage .status-strip > div[data-a]:hover {
+    background: var(--accent-soft);
   }
 }
 
@@ -2796,13 +2630,10 @@ html body .stage .col-right > .main-tabs {
   box-sizing: border-box;
   padding: var(--sp-2) 10px;
   margin-top: 4px;
-  font:
-    600 13px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 13px var(--f-body);
   color: var(--text);
   background: var(--row);
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   border-radius: var(--r-ctrl);
   cursor: pointer;
   appearance: auto;
@@ -2826,7 +2657,7 @@ html body .stage .col-right > .main-tabs {
   box-sizing: border-box;
   min-height: 56px;
   padding: var(--sp-2, var(--sp-2)) var(--sp-3, var(--sp-3));
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   border-radius: var(--r-md, 8px);
   background: var(--row);
   box-shadow: var(--hair);
@@ -2850,10 +2681,7 @@ html body .stage .col-right > .main-tabs {
   border: 1px solid var(--accent-hi);
   background: var(--accent-soft);
   color: var(--text);
-  font:
-    800 16px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 800 16px/1 var(--f-body);
 }
 .criar-menu button span {
   display: flex;
@@ -2862,17 +2690,11 @@ html body .stage .col-right > .main-tabs {
   min-width: 0;
 }
 .criar-menu button b {
-  font:
-    700 12.5px/1.3 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 12.5px/1.3 var(--f-body);
   letter-spacing: 0.03em;
 }
 .criar-menu button small {
-  font:
-    400 11.5px/1.45 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 400 11.5px/1.45 var(--f-body);
   color: var(--muted);
 }
 .criar-menu button:hover {
@@ -3145,14 +2967,6 @@ html body .csel-attr .csel-btn::after {
   inset: -11px -2px;
 }
 /* ===== Botão fechar das janelas e opções do menu (NEX etc.) com área de toque adequada ===== */
-html body #dlg .dlg-x {
-  width: var(--h-ico);
-  height: var(--h-ico);
-  position: relative;
-}
-html body #dlg .dlg-head .dlg-x {
-  position: absolute;
-}
 html body #dlg .dlg-x::after {
   content: '';
   position: absolute;

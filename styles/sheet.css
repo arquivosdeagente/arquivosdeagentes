@@ -259,25 +259,20 @@
 /* Títulos, formulários, busca e mensagens */
 html body #dlg .dlg-head {
   margin: 0;
-  padding: var(--sp-3) 44px;
-  min-height: 54px;
+  padding: var(--sp-2) 52px;
+  min-height: var(--h-window-head);
 }
 html body #dlg .dlg-head h3 {
-  top: 0;
-  padding: 0 !important;
-  line-height: 1.25;
-  letter-spacing: 0.06em;
-}
-html body #dlg .dlg-head h3::before {
-  translate: none;
+  font: var(--font-dialog);
+  letter-spacing: var(--ls-window);
 }
 html body #dlg .dlg-head .dlg-x {
   display: grid;
   place-items: center;
   padding: 0;
-  right: 8px;
-  width: 36px;
-  height: 36px;
+  right: var(--sp-2);
+  width: var(--h-close);
+  height: var(--h-close);
   font: 400 16px/1 var(--f-body);
   border-radius: var(--r-ctrl);
 }
@@ -412,9 +407,6 @@ html body #app .sec-hd > span::after {
 #app .sk-dots {
   min-height: 0;
   gap: 2px;
-}
-#app .sk-head span {
-  font-size: 10px;
 }
 #app .sk-extra input {
   width: 100%;
@@ -670,8 +662,7 @@ html body .stage #app .col-left .status-strip {
 }
 html body .stage #app .col-left .status-strip > div:nth-child(n) {
   min-height: 52px;
-  padding: 7px 3px !important;
-  justify-content: flex-start !important;
+  padding: 7px 3px;
 }
 html body .stage #app .col-left .status-strip > div > :is(input, b, .csel) {
   display: flex;
@@ -901,12 +892,12 @@ html body .stage #app .col-left .status-strip > div > :is(input, b, .csel) {
   overflow-wrap: anywhere;
 }
 #app .sk-row .sk-name strong {
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.3;
 }
 #app .sk-head span {
-  font: 700 11px/1.2 var(--f-body);
-  letter-spacing: 0;
+  font: var(--font-kicker);
+  letter-spacing: .04em;
 }
 @container skills (max-width:380px) {
   #app .sk-head span {
@@ -1032,7 +1023,7 @@ html body #app .hab2-chips .hab2-chip {
   }
 }
 #dlg .form-grid-2 {
-  --field-height: 40px;
+  --field-height: var(--h-action);
 }
 #dlg
   .form-grid-2
@@ -1516,7 +1507,7 @@ html body #dlg.cat-dlg .cat-tile .cat-medal b {
   font-size: 14px;
 }
 html body #dlg.cat-dlg .cat-tile-pw .cat-medal {
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   width: 36px;
   height: 36px;
 }
@@ -1759,9 +1750,9 @@ html body #dlg.cat-dlg .cat-group i {
   padding: 14px;
   color: var(--text);
   background: var(--dlg-bg);
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   border-left: 3px solid var(--accent-hi);
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   box-shadow: 0 8px 32px #0006;
   pointer-events: none;
 }
@@ -1790,14 +1781,13 @@ html body #dlg.cat-dlg .cat-group i {
 }
 .sheet-title small {
   color: var(--accent-hi);
-  font: 700 11px/1.35 var(--f-body);
+  font: var(--font-kicker);
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 .sheet-title strong {
-  font-family: var(--f-title);
-  font-size: 18px;
-  line-height: 1.2;
+  font: var(--font-brand);
+  letter-spacing: normal;
 }
 .stage .hdr-tools {
   flex: none;
@@ -1817,22 +1807,22 @@ html body #dlg.cat-dlg .cat-group i {
     font-size: 14px;
   }
 }
-#app .sheet-empty {
+#app :is(.sheet-empty, .hab-empty, .cb-empty) {
   display: grid;
   justify-items: center;
   gap: var(--sp-2);
   text-align: center;
   padding: var(--sp-6) var(--sp-4);
   border: 1px dashed var(--line);
-  border-radius: 10px;
-  background: radial-gradient(ellipse at top, var(--accent-soft), transparent 80%), var(--bg-well);
+  border-radius: var(--r-panel);
+  background: var(--empty-face);
   color: var(--muted);
   font: 14px var(--f-body);
   line-height: 1.45;
 }
-.sheet-empty b {
+#app :is(.sheet-empty, .hab-empty, .cb-empty) b {
   color: var(--text);
-  font: 400 17px/1.4 var(--f-title);
+  font: 400 var(--fs-title-card)/1.4 var(--f-title);
 }
 .sheet-empty .arq-sym {
   width: 38px;
@@ -1903,9 +1893,8 @@ html body #app .xp-card .xp-head :is(.hab2-tit, .rit-body, .inv-card-title) {
 html body #app .xp-card .xp-head :is(h3, h4) {
   margin: 0 !important;
   padding: 0;
-  font-size: 15px;
+  font: 400 16px/1.3 var(--f-title);
   text-align: left;
-  line-height: 1.3;
   overflow-wrap: anywhere;
   white-space: normal;
 }
@@ -1963,8 +1952,8 @@ html body #app .xp-card .xp-pad,
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: 9px var(--card-inset) 11px;
-  border-top: 1px solid var(--line-soft);
+  padding: var(--sp-3) var(--card-inset);
+  border-top: var(--bd-soft);
   min-width: 0;
   text-align: left;
   overflow-wrap: anywhere;
@@ -2009,7 +1998,7 @@ html body #app .col-right .xp-pad :is(.inv-desc, .rit-desc, .hab2-desc),
   padding: 0;
   align-self: start;
   width: 100%;
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   border-radius: var(--r-ctrl);
   background: var(--row);
   overflow: hidden;

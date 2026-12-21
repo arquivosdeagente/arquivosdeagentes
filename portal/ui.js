@@ -1,5 +1,7 @@
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const paths = {
+  home: 'M3 10 12 2l9 8v11h-6v-7H9v7H3z',
+  news: 'M3 5h14v15H5a2 2 0 0 1-2-2zM17 9h4v9a2 2 0 0 1-2 2h-2M7 9h6M7 13h6M7 17h3',
   user: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2q0-5 8-5t8 5v2',
   close: 'M5 5l14 14M5 19 19 5',
   search: 'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',

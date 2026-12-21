@@ -53,6 +53,18 @@ async function run() {
       const size = await page.locator(selector).evaluate((el) => [el.clientWidth, el.scrollWidth]);
       assert(size[1] <= size[0] + 1, selector + ' ' + size);
     }
+    async function typography(selector) {
+      return page.locator(selector).first().evaluate((el) => {
+        const style = getComputedStyle(el);
+        return ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight'].map(k => style[k]);
+      });
+    }
+    async function windowStyle(selector) {
+      return page.locator(selector).evaluate((el) => {
+        const style = getComputedStyle(el);
+        return ['borderRadius', 'borderTopColor', 'borderTopWidth', 'backgroundColor'].map(k => style[k]);
+      });
+    }
     await page.goto(base);
     await page.getByText('Operacional', { exact: true }).waitFor();
     await page.evaluate(() => document.fonts.ready);
@@ -67,6 +79,7 @@ async function run() {
         .evaluateAll((xs) => xs.length === 5 && xs.every((x) => x.naturalWidth > 0)),
     );
     const sizes = [
+      [1920, 1080],
       [1440, 1200],
       [1280, 720],
       [1024, 768],
@@ -75,6 +88,7 @@ async function run() {
       [691, 600],
       [640, 360],
       [430, 932],
+      [412, 915],
       [390, 844],
       [360, 800],
       [320, 640],
@@ -97,8 +111,12 @@ async function run() {
     await page.waitForSelector('#op-account-dialog[open]');
     await fits('#op-account-dialog');
     await shot('login');
+    const loginWindow = await windowStyle('#op-account-dialog');
+    const loginTitle = await typography('#op-account-title');
     await page.keyboard.press('Escape');
     await page.click('.tile[data-route=books]');
+    assert.deepEqual(await windowStyle('#panel'), loginWindow);
+    assert.deepEqual(await typography('#panelTitle'), loginTitle);
     await page.selectOption('#panel select', 'Poderes');
     await page.fill('#panel input', 'absORver conhecimento');
     assert.equal(await page.locator('#results details').count(), 1);
@@ -120,10 +138,13 @@ async function run() {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#panel[open]');
     await shot('campanhas');
+    const titleStyle = await typography('#panelTitle');
+    const portalBrand = await typography('#portal header .brand strong');
     await page.keyboard.press('Escape');
     await page.click('.ctas [data-route=new]');
     await page.waitForSelector('.stage:not([inert])');
     await page.evaluate(() => document.fonts.ready);
+    assert.deepEqual(await typography('.sheet-title strong'), portalBrand);
     await shot('ficha');
     // Simula a barra do navegador recolhida com o body ainda na altura anterior.
     await page.setViewportSize({ width: 360, height: 628 });
@@ -150,9 +171,10 @@ async function run() {
     assert.equal(dimensions.length, 2);
     assert.equal(dimensions[0][0], dimensions[1][0]);
     assert(Math.abs(dimensions[0][1] - dimensions[1][1]) <= 1);
-    for (const tab of ['hab', 'anot', 'rit']) {
+    for (const tab of ['com', 'hab', 'anot', 'rit']) {
       await page.click(`.main-tabs [data-i="${tab}"]`);
-      if (tab !== 'rit') {
+      await shot({ com: 'combate', hab: 'habilidades', rit: 'rituais', anot: 'anotacoes' }[tab]);
+      if (tab === 'hab' || tab === 'anot') {
         assert.equal((await page.locator('#app .sec-add:visible').first().textContent()).trim(), 'Adicionar');
       }
     }
@@ -160,6 +182,8 @@ async function run() {
       el.offsetHeight === parseFloat(getComputedStyle(el).getPropertyValue('--h-search')),
     ));
     await page.click('[data-a=cfg]:visible');
+    await shot('configuracoes');
+    assert.deepEqual(await typography('#dialogTitle'), titleStyle);
     await page.click('[data-a=settheme][data-i=carmesim]');
     await page.click('[data-a=cfgtab][data-i=tela]');
     await page.click('[data-a=bgpreset][data-i=floresta]');
@@ -186,6 +210,7 @@ async function run() {
     assert.equal(await page.locator('.agent-entry').count(), 1);
     await page.fill('#agentSearch', '');
     await page.locator('#agentSearch').blur();
+    assert.deepEqual(await typography('#archiveTitle'), portalBrand);
     await shot('arquivo');
     await page.setViewportSize({ width: 360, height: 800 });
     await fits('#archive');

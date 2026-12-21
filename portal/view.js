@@ -11,7 +11,7 @@ const brand =
   '<span class="arq-sym" aria-hidden="true"></span><span><small>Ordem Paranormal</small><strong>Arquivos de Agentes</strong></span>';
 export const nav = ['home', 'files', 'games', 'books', 'news', 'settings']
   .map((k, i) =>
-    btn(k, ['Início', 'Minhas Fichas', 'Campanhas', 'Biblioteca', 'Atualizações', 'Configurações'][i]),
+    btn(k, icon(k) + ['Início', 'Minhas Fichas', 'Campanhas', 'Biblioteca', 'Atualizações', 'Configurações'][i]),
   )
   .join('');
 

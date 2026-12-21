@@ -9,10 +9,8 @@
   background:
     repeating-linear-gradient(0deg, #ffffff03 0 1px, transparent 1px 4px),
     radial-gradient(ellipse at top, var(--accent-soft), transparent 65%), #09090a;
-  color: #eee;
-  font:
-    16px/1.55 'Courier Prime',
-    monospace;
+  color: var(--text);
+  font: 16px/1.55 var(--f-body);
 }
 #op-maintenance {
   position: fixed;
@@ -28,8 +26,9 @@
   overflow-wrap: anywhere;
 }
 .op-seal {
-  background: #eee;
-  mask: url('./dev/ordem.png') center/contain no-repeat;
+  background: var(--accent-hi);
+  -webkit-mask: var(--icone-ordem) center/contain no-repeat;
+  mask: var(--icone-ordem) center/contain no-repeat;
   display: block;
   width: 94px;
   height: 94px;
@@ -48,14 +47,12 @@
   letter-spacing: 0.1em;
 }
 .op-pause small {
-  color: #c1bbbb;
+  color: var(--muted);
   margin: 10px auto;
-  font: 12px/1.5 monospace;
+  font: var(--font-label);
 }
 .op-pause h1 {
-  font:
-    clamp(26px, 5vw, 42px)/1.2 'Special Elite',
-    monospace;
+  font: clamp(26px, 5vw, 42px)/1.2 var(--f-title);
   margin: 32px 0 14px;
 }
 .op-pause p,
@@ -65,7 +62,7 @@
   line-height: 1.5;
 }
 .op-reason {
-  color: #ccc;
+  color: var(--muted);
   font-size: 14px;
 }
 .op-pause progress {
@@ -76,7 +73,7 @@
 }
 .op-pause time {
   display: block;
-  font: 28px/1.4 monospace;
+  font: 28px/1.4 var(--f-body);
   letter-spacing: 0.16em;
 }
 #op-maintenance .op-actions {
@@ -90,7 +87,7 @@
 }
 #op-maintenance button:last-child {
   background: transparent;
-  color: #ccc;
+  color: var(--muted);
   border: 0;
 }
 .op-messages {
@@ -109,23 +106,21 @@
   pointer-events: auto;
   overflow-wrap: anywhere;
   background: var(--dlg-bg);
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   border-left: 4px solid var(--accent-hi);
-  border-radius: 8px;
-  box-shadow: 0 10px 35px #0008;
+  border-radius: var(--r-panel);
+  box-shadow: var(--dialog-shadow);
   padding: 16px;
   color: var(--text);
-  font:
-    15px/1.45 'Courier Prime',
-    monospace;
+  font: 15px/1.45 var(--f-body);
 }
 .op-message button {
   font: inherit;
   cursor: pointer;
   color: inherit;
   background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: var(--bd-ctrl);
+  border-radius: var(--r-ctrl);
   padding: 8px 14px;
 }
 .op-banner {
@@ -148,7 +143,7 @@ dialog.op-bulletin {
   overflow: auto;
 }
 .op-bulletin::backdrop {
-  background: #000c;
+  background: var(--backdrop);
 }
 @media (prefers-reduced-motion: reduce) {
   .op-seal {

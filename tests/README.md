@@ -20,6 +20,7 @@ O teste visual abre o servidor local em uma porta livre, usa um banco em memóri
 
 ## Organização
 
+- `styles/system.css` reúne fontes, medidas, cores e estilos compartilhados. As três páginas carregam esse arquivo antes dos estilos específicos. O teste visual compara a tipografia dos cabeçalhos e o acabamento das janelas no navegador.
 - `index.html` contém a estrutura da página, do arquivo e da ficha.
 - `portal/` reúne a apresentação da página inicial e a busca na biblioteca. `home.js` coordena a navegação, as preferências e o estado da conta.
 - `sheet/main.js` coordena a ficha e expõe `archiveAPI`. Os catálogos, o pentagrama, os temas e a persistência estão em módulos próprios.

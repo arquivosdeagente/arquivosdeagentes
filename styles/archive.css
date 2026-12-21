@@ -74,19 +74,22 @@ html.switch-agent * {
 }
 #archive .archive-kicker {
   color: var(--accent-hi);
-  font: 700 10px/1.6 var(--f-title);
+  font: var(--font-kicker);
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 #archiveTitle {
   margin: 0;
-  font: 700 18px/1.25 var(--f-title);
+  font: var(--font-brand);
+  letter-spacing: normal;
 }
 #archive .archive-panel {
   min-width: 0;
 }
 #archive .archive-heading {
-  font: 700 14px/1.35 var(--f-title);
+  font: var(--font-section);
+  margin: 0;
+  min-width: 0;
   text-transform: uppercase;
   letter-spacing: var(--ls-section);
   display: flex;
@@ -98,9 +101,13 @@ html.switch-agent * {
   align-content: start;
   gap: var(--sp-3);
 }
-#archive .archive-heading {
-  margin: 0;
-  min-width: 0;
+#archive .archive-heading::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background: var(--accent-hi);
+  -webkit-mask: var(--emblem) center/contain no-repeat;
+  mask: var(--emblem) center/contain no-repeat;
 }
 #archive .archive-heading-bar,
 .archive-search {
@@ -119,12 +126,12 @@ html.switch-agent * {
   gap: var(--sp-2);
 }
 #archive :is(.archive-action, .archive-search, .agent-record) svg {
-  width: 17px;
-  height: 17px;
+  width: var(--icon-action);
+  height: var(--icon-action);
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -162,25 +169,25 @@ html.switch-agent * {
   width: 100%;
   min-width: 0;
   border: var(--bd-ctrl);
-  height: 44px;
+  height: var(--h-action);
   padding: 0 var(--pad-field-x) 0 38px;
   background: var(--bg-field);
   color: var(--text);
   border-radius: var(--r-ctrl);
-  font: 400 16px/1.2 var(--f-body);
+  font: var(--field-font);
 }
 #archive .archive-search input::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 #archiveSort {
-  height: 44px;
-  font: 14px/1.3 var(--f-body);
+  height: var(--h-action);
+  font: 14px/1.35 var(--f-body);
   color: var(--text);
 
   border: var(--bd-ctrl);
   border-radius: var(--r-ctrl);
-  background: var(--bg-well);
+  background: var(--bg-field);
   padding: var(--sp-2);
   max-width: 100%;
 }
@@ -204,10 +211,11 @@ html.switch-agent * {
 #archive .archive-empty {
   grid-column: 1/-1;
   margin: 0;
-  padding: var(--sp-4);
-  border: var(--bd-soft);
+  padding: var(--sp-6);
+  text-align: center;
+  border: 1px dashed var(--line);
   border-radius: var(--r-panel);
-  background: var(--bg-card);
+  background: var(--empty-face);
   color: var(--muted);
   font: 400 13px/1.5 var(--f-body);
 }
@@ -230,11 +238,11 @@ html.switch-agent * {
 }
 #dlg .dlg-foot button,
 #dlg .slot-action-card {
-  min-height: 44px;
+  min-height: var(--h-action);
   padding: 10px var(--sp-4);
 }
 #archive .mini-btn {
-  min-height: 44px;
+  min-height: var(--h-action);
   min-width: 0;
   cursor: pointer;
 }
@@ -248,6 +256,7 @@ html.switch-agent * {
   border: var(--bd-ctrl);
   border-radius: var(--r-panel);
   background: var(--record-face);
+  box-shadow: var(--surface-line);
   transition: border-color var(--motion-ui);
 }
 #archive .agent-entry:hover,
@@ -259,6 +268,8 @@ html.switch-agent * {
   justify-content: space-between;
   align-items: center;
   color: var(--muted);
+  border-top: var(--bd-soft);
+  padding-top: var(--sp-2);
   font: 12px/1.4 var(--f-body);
 }
 #archive .agent-stamp strong {
@@ -289,12 +300,13 @@ html.switch-agent * {
 }
 #archive .agent-details > * {
   border-bottom: var(--bd-ctrl);
-  padding: 5px 4px;
+  padding: 5px var(--sp-1);
   background: var(--bg-field);
   font: 14px/1.25 var(--f-body);
 }
 #archive .agent-details b {
-  font: 400 18px/1.25 var(--f-title);
+  font: 400 var(--fs-title-card)/1.25 var(--f-title);
+  color: var(--accent-hi);
 }
 #archive .agent-details small {
   text-transform: none;
@@ -316,29 +328,27 @@ html.switch-agent * {
   position: static;
   flex: 1;
   gap: var(--sp-2);
-  color: var(--accent-hi);
-  background: var(--accent-soft);
+  color: var(--tab-active-fg);
+  background: var(--tab-active-bg);
+  border-color: var(--tab-active-bg);
 }
 #archive .agent-record:hover {
   border-color: var(--accent-hi);
-  filter: none;
+  filter: brightness(1.06);
 }
-#archive .record-bars {
-  gap: var(--sp-1);
-}
-#archive .record-bars .res-ico {
+.record-bars .res-ico {
   width: 40px;
 }
-#archive .meter-face {
+.record-bars .meter-face {
   padding-inline: var(--sp-3);
   color: #fff;
 }
-#archive .meter-face > * {
+.record-bars .meter-face > :is(b, strong) {
   position: relative;
   font-size: 14px;
   text-shadow: 0 1px 2px #0009;
 }
-#archive .meter-face strong {
+.record-bars .meter-face strong {
   font: 700 12px/1 var(--f-title);
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -349,41 +359,25 @@ html.switch-agent * {
 }
 .record-bars {
   display: grid;
-  gap: var(--sp-2);
+  gap: var(--sp-1);
   font: 700 12px/1.25 var(--f-body);
+  font-variant-numeric: tabular-nums;
   color: var(--text);
 }
-#recent .record-bars label {
-  display: grid;
-  grid-template-columns: 12ch minmax(0, 1fr) max-content;
-  align-items: center;
-  gap: var(--sp-2);
-}
-#recent .record-bars span {
-  text-align: right;
-  min-width: 8ch;
-  font-variant-numeric: tabular-nums;
-}
 .record-bars progress {
-  appearance: none;
-  width: 100%;
-  height: 8px;
-  border: 0;
-  border-radius: 2px;
-  background: var(--bg-ctrl);
-  accent-color: var(--meter);
-  overflow: hidden;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
-.record-bars progress::-webkit-progress-bar {
-  background: transparent;
+@media (max-width: 355px) {
+  .record-bars .res-ico {
+    width: 32px;
+  }
+  .record-bars .meter-face {
+    padding-inline: var(--sp-2);
+  }
 }
-.record-bars progress::-webkit-progress-value {
-  background: var(--meter);
-}
-.record-bars progress::-moz-progress-bar {
-  background: var(--meter);
-}
-
 #archive button:not(.agent-record):hover,
 #dlg :is(.dlg-foot, .criar-menu) button:hover,
 #app :is(.mini-btn, .sec-add):enabled:hover {
@@ -489,7 +483,7 @@ html.switch-agent * {
 #dlg .agent-menu svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
   flex: none;
@@ -514,9 +508,9 @@ html.switch-agent * {
   display: grid;
   place-items: center;
   width: 44px;
-  height: 44px;
+  height: var(--h-action);
   border-radius: 50%;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   background: var(--avatar-bg) center/cover;
   color: white;
   font: 400 21px/1 var(--f-title);
@@ -561,14 +555,14 @@ html.switch-agent * {
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   border-radius: var(--r-ctrl);
   color: var(--accent-hi);
   background: var(--panel);
 }
 #dlg .agent-menu-list .agent-action-icon svg {
-  width: 17px;
-  height: 17px;
+  width: var(--icon-action);
+  height: var(--icon-action);
 }
 #dlg .agent-menu-list .agent-action-next {
   width: 15px;
@@ -608,9 +602,7 @@ html.switch-agent * {
   border-radius: var(--r-panel);
 }
 #dlg .cloud-code-value {
-  font:
-    700 clamp(1.25rem, 6vw, 1.65rem)/1.35 'Courier Prime',
-    monospace;
+  font: 700 clamp(1.25rem, 6vw, 1.65rem)/1.35 var(--f-body);
   letter-spacing: 0.12em;
   user-select: all;
   overflow-wrap: anywhere;
@@ -634,7 +626,7 @@ html.switch-agent * {
   justify-content: space-between;
   gap: var(--sp-2);
   list-style: none;
-  min-height: 44px;
+  min-height: var(--h-action);
   padding: var(--sp-2) var(--sp-3);
   cursor: pointer;
   font: var(--fw-strong) var(--fs-sm) var(--f-body);
@@ -659,7 +651,7 @@ html.switch-agent * {
   display: grid;
   gap: var(--sp-3);
   padding: var(--sp-3);
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 #dlg .cloud-option {
   display: grid;
@@ -668,7 +660,7 @@ html.switch-agent * {
 }
 #dlg .cloud-option + .cloud-option {
   padding-top: var(--sp-3);
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 #dlg .cloud-buttons {
   display: grid;

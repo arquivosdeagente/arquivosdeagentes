@@ -1,0 +1,277 @@
+/* Padrões comuns da ficha, do arquivo, do portal e da Central DEV. */
+@font-face {
+  font-family: 'Courier Prime';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../dev/font0.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Courier Prime';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../dev/font1.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Special Elite';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../dev/font2.woff2) format('woff2');
+}
+:root {
+  --motion-fast: 140ms;
+  --motion-ui: 160ms;
+  --icon-sm: 16px;
+  --icon-stroke: 1.8;
+  --fs-copy: 13px;
+  --leading-copy: 1.5;
+  --h-search: 41px;
+  --btn-font: 700 var(--fs-ctrl)/1.25 var(--f-body);
+  --field-font: 400 16px/1.35 var(--f-body);
+  --focus-ring: 2px solid var(--accent-hi);
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --icone-d20: url('../assets/d20.png');
+  --icone-pin: url('../assets/pin.png');
+  --icone-pv: url('../assets/pv.png');
+  --icone-pe: url('../assets/pe.png');
+  --icone-san: url('../assets/san.png');
+  --icone-vida: url('../assets/vida.png');
+  --icone-sanidade: url('../assets/sanidade.png');
+  --icone-esforco: url('../assets/esforco.png');
+  --icone-ordem: url('../dev/ordem.png');
+  color-scheme: dark;
+  color-scheme: only dark;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  --bg: #050505;
+  --panel: rgba(16, 16, 16, 0.86);
+  --dlg-bg: #111111;
+  --row: rgba(255, 255, 255, 0.048);
+  --line: rgba(255, 255, 255, 0.18);
+  --line-soft: rgba(255, 255, 255, 0.09);
+  --text: #f4f4f4;
+  --muted: #b9b8bc;
+  --accent: #9e1d3c;
+  --accent-hi: #ff9eb5;
+  --accent-soft: rgba(158, 29, 60, 0.28);
+  --accent-bar: linear-gradient(180deg, #6e1329 0%, #9e1d3c 50%, #5e1023 100%);
+  --glow-1: rgba(124, 20, 56, 0.34);
+  --glow-2: rgba(118, 16, 52, 0.42);
+  --glow-3: rgba(27, 27, 27, 0.45);
+  --avatar-bg: #5c1122;
+  --tab-active-bg: #ffffff;
+  --tab-active-fg: #101010;
+  --bar-pv-1: #871a26;
+  --bar-pv-2: #b02433;
+  --bar-san-1: #641b73;
+  --bar-san-2: #862699;
+  --bar-pe-1: #b35c09;
+  --bar-pe-2: #db7612;
+  --custom-bg: none;
+  /* tipografia */
+  --f-title: 'Special Elite', 'Courier New', ui-monospace, monospace;
+  --f-body: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --fs-ctrl: 13px;
+  --fs-title-window: 15px;
+  --fs-title-card: 18px;
+  --fs-title-section: 13px;
+  --fw-ctrl: 600;
+  --fw-strong: 700;
+  --fs-tab: 12px;
+  --ls-section: 0.1em;
+  --ls-tab: 0.06em;
+  --ls-window: 0.07em;
+  /* raios */
+  --r-ctrl: 5px; /* botões, campos, abas, linhas */
+  --r-panel: 8px; /* painéis, cartões, janelas */
+  --r-pill: 999px;
+  /* alturas */
+  --h-ctrl: 38px; /* botões de ação e campos */
+  --h-tab: 36px; /* abas e segmentados dentro de janelas */
+  --h-ico: 34px; /* botões de ícone */
+  /* bordas */
+  --bw: 1px;
+  --bd-ctrl: var(--bw) solid var(--line);
+  --bd-soft: var(--bw) solid var(--line-soft);
+  /* fundos */
+  --bg-ctrl: rgba(255, 255, 255, 0.07);
+  --bg-field: rgba(0, 0, 0, 0.32);
+  --bg-card: rgba(255, 255, 255, 0.047);
+  --bg-well: rgba(0, 0, 0, 0.3);
+  --bg-panel: var(--panel);
+  /* espaçamentos (escala única) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --page-width: min(92%, 1240px);
+  --page-gap: clamp(12px, 1.4vw, 20px);
+  --record-face: linear-gradient(128deg, var(--row), transparent 75%), var(--panel);
+  --pad-ctrl-x: 12px;
+  --pad-field-x: 10px;
+  --pad-panel: 12px;
+  --r-sm: var(--r-ctrl);
+  --r-md: var(--r-panel);
+  --r-lg: 12px;
+  --fs-xs: 10.5px;
+  --fs-sm: 12px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 10px 32px rgba(0, 0, 0, 0.55);
+  --hair: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --f-ordem: var(--f-title);
+  --f-nav: var(--f-title);
+  --f-num: var(--f-title);
+  --f-name: var(--f-title);
+  --emblem: var(--icone-ordem);
+  --anim-ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --h-action: 44px;
+  --h-close: 38px;
+  --h-window-head: 60px;
+  --font-brand: 700 18px/1.25 var(--f-title);
+  --font-kicker: 700 11px/1.35 var(--f-body);
+  --font-section: 700 14px/1.35 var(--f-title);
+  --font-dialog: 700 var(--fs-title-window)/1.3 var(--f-title);
+  --font-label: 700 13px/1.35 var(--f-body);
+  --font-tab: 700 var(--fs-tab)/1.1 var(--f-title);
+  --font-copy: 400 15px/var(--leading-copy) var(--f-body);
+  --dialog-pad: clamp(16px, 2vw, 20px);
+  --dialog-shadow: 0 16px 48px #0009;
+  --backdrop: rgba(3, 3, 6, .77);
+  --empty-face: radial-gradient(ellipse at top, var(--row), transparent 80%), var(--bg-well);
+  --surface-line: inset 0 1px 0 #ffffff0a;
+  --focus-offset: 2px;
+  --icon-action: 18px;
+  --frame-accent: 2px solid var(--accent-hi);
+}
+@media (max-width: 520px) {
+  :root {
+    --font-kicker: 700 9px/1.35 var(--f-body);
+    --fs-title-window: 14px;
+    --h-close: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-ui: 0s;
+    --motion-fast: 0s;
+  }
+}
+
+::selection {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+}
+
+/* Janela comum do portal e da conta. A ficha mantém o cabeçalho fora da rolagem. */
+:is(#portal #panel, #op-account-dialog) {
+  margin: auto;
+  inset: 0;
+  background: var(--dlg-bg);
+  color: var(--text);
+  border: var(--bd-ctrl);
+  border-top: var(--frame-accent);
+  border-radius: var(--r-panel);
+  box-shadow: var(--dialog-shadow);
+  font: var(--font-copy);
+  padding: 0 var(--dialog-pad) var(--dialog-pad);
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: var(--h-window-head);
+}
+:is(#portal #panel, #op-account-dialog)::backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(4px);
+}
+:is(#portal #panel, #op-account-dialog) .window-heading {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-2) 52px;
+  min-height: var(--h-window-head);
+  margin: 0 calc(-1 * var(--dialog-pad)) var(--sp-4);
+  background: var(--dlg-bg);
+  border-bottom: var(--bd-soft);
+}
+:is(#portal #panel, #op-account-dialog) .window-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: var(--ls-window);
+  font: var(--font-dialog);
+  margin: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+:is(#portal #panel, #op-account-dialog) .window-heading h2::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: var(--accent-hi);
+  -webkit-mask: var(--emblem) center/contain no-repeat;
+  mask: var(--emblem) center/contain no-repeat;
+}
+:is(#portal #panel, #op-account-dialog) .window-heading button {
+  position: absolute;
+  right: var(--sp-2);
+  display: grid;
+  place-items: center;
+  width: var(--h-close);
+  height: var(--h-close);
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  color: var(--text);
+  background: var(--bg-ctrl);
+  border: var(--bd-ctrl);
+  border-radius: var(--r-ctrl);
+  font: 400 16px/1 var(--f-body);
+}
+:is(#portal #panel, #op-account-dialog) .window-heading button:hover {
+  border-color: var(--accent-hi);
+  background: var(--accent-soft);
+}
+:is(#portal #panel, #op-account-dialog) :where(input:not([type=checkbox],[type=radio],[type=range]), textarea, select) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: var(--h-action);
+  border: var(--bd-ctrl);
+  border-inline-start: var(--frame-accent);
+  border-inline-start-color: var(--accent);
+  border-radius: var(--r-ctrl);
+  margin: 0;
+  padding: var(--sp-2) var(--pad-field-x);
+  background: var(--bg-field);
+  color: var(--text);
+  font: var(--field-font);
+}
+:is(#portal #panel, #op-account-dialog) :is(input, textarea, select):focus {
+  border-color: var(--accent-hi);
+  box-shadow: none;
+}
+:is(#portal #panel, #op-account-dialog) form {
+  display: grid;
+  gap: var(--sp-4);
+}
+:is(#portal #panel, #op-account-dialog) form label:not(:has(input[type=checkbox])) {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  font: var(--font-label);
+  color: var(--text);
+}

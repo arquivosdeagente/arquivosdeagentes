@@ -35,7 +35,7 @@
   margin: 0 0 0 auto;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   background: transparent;
   color: var(--accent-hi);
   cursor: pointer;
@@ -81,7 +81,7 @@
 }
 .rit-card .rit-drawer .xp-pad {
   padding: 10px var(--sp-3) var(--sp-3);
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 .rit-card .rit-chev {
   cursor: pointer;

@@ -30,7 +30,7 @@ small,
 .id-fields .csel-btn,
 .sk-extra input {
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--bd-ctrl);
   border-radius: 0;
   padding: 5px 2px;
   transition:
@@ -78,7 +78,7 @@ dialog {
   padding: var(--sp-4);
 }
 dialog h3 {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: var(--f-title);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -96,7 +96,7 @@ dialog label {
 }
 .dlg-row {
   padding: var(--sp-2) 0;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: var(--bd-soft);
 }
 .dlg-stat {
   padding: var(--sp-3);
@@ -204,24 +204,15 @@ dialog label {
 .cb-stat small,
 .cb-load-n small,
 .cb-pat small {
-  font:
-    600 var(--fs-xs) 'Special Elite',
-    'Courier New',
-    monospace;
+  font: 600 var(--fs-xs) var(--f-title);
   letter-spacing: 0.06em;
 }
 .cb-stat strong {
-  font:
-    700 24px/1.1 'Special Elite',
-    'Courier New',
-    monospace;
+  font: 700 24px/1.1 var(--f-title);
   font-variant-numeric: tabular-nums;
 }
 .cb-stat em {
-  font:
-    500 var(--fs-xs) 'Special Elite',
-    'Courier New',
-    monospace;
+  font: 500 var(--fs-xs) var(--f-title);
   letter-spacing: 0;
 }
 .cb-load {
@@ -230,10 +221,7 @@ dialog label {
   margin-bottom: var(--sp-2);
 }
 .cb .cb-load-n strong {
-  font:
-    700 20px/1 'Special Elite',
-    'Courier New',
-    monospace;
+  font: 700 20px/1 var(--f-title);
 }
 .cb-bar,
 .cb-bar div {
@@ -251,16 +239,10 @@ dialog label {
   padding: var(--sp-2);
 }
 .cb-cat b {
-  font:
-    700 13px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 13px var(--f-body);
 }
 .cb-cat em {
-  font:
-    700 12px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 12px var(--f-body);
 }
 /* Armas e itens = item-card (mesmo cartão dos Rituais/Habilidades) */
 .cb-w,
@@ -281,7 +263,7 @@ dialog label {
 .cb-w h4,
 .cb-i-main h4,
 .cb .cb-i .item-top h4 {
-  font: 700 18.5px/1.2 var(--f-name, 'Special Elite', 'Courier New', monospace);
+  font: 700 18.5px/1.2 var(--f-name, var(--f-title));
   letter-spacing: 0.2px;
   text-transform: none;
   color: var(--text);
@@ -293,16 +275,13 @@ dialog label {
 .cb-tag,
 .cb-i-cat,
 .badge {
-  font:
-    700 var(--fs-xs) 'Special Elite',
-    'Courier New',
-    monospace;
+  font: 700 var(--fs-xs) var(--f-title);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 2px var(--sp-2);
   border-radius: 999px;
   background: var(--row);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   color: var(--muted);
 }
 .cb-i-esp {
@@ -341,17 +320,11 @@ dialog label {
     transform 0.12s var(--ease);
 }
 .cb-roll b {
-  font:
-    700 15px/1.1 'Special Elite',
-    'Courier New',
-    monospace;
+  font: 700 15px/1.1 var(--f-title);
   letter-spacing: 0.02em;
 }
 .cb-roll i {
-  font:
-    600 9px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 9px/1 var(--f-body);
   letter-spacing: 0.1em;
 }
 .cb-roll:hover {
@@ -360,10 +333,7 @@ dialog label {
 }
 /* Descrição e ações iguais às dos Rituais */
 .cb-desc {
-  font:
-    400 13px/1.5 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 400 13px/1.5 var(--f-body);
   letter-spacing: 0;
   color: #e8e4ec;
 }
@@ -395,15 +365,12 @@ dialog label {
   color: var(--accent-hi);
 }
 .cb .fav-note {
-  font:
-    600 var(--fs-xs) 'Special Elite',
-    'Courier New',
-    monospace;
+  font: 600 var(--fs-xs) var(--f-title);
   letter-spacing: 0.02em;
 }
 .cb-add {
   border-radius: var(--r-sm);
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   min-height: 30px;
   font-size: var(--fs-sm);
   font-weight: 700;
@@ -420,12 +387,12 @@ dialog label {
 .inv-item,
 .inv-cell {
   border-radius: var(--r-md);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   background: var(--panel);
 }
 .inv-titulo,
 .inv-head {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: var(--f-title);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-hi);
@@ -565,7 +532,7 @@ dialog h3::after {
   position: relative;
   padding: var(--sp-3) 14px 10px 17px;
   margin-bottom: 10px;
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   overflow: hidden;
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
 }
@@ -587,7 +554,7 @@ dialog h3::after {
   gap: 10px;
   padding-bottom: 8px;
   margin-bottom: 8px;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: var(--bd-soft);
 }
 .hab-card .item-top h4,
 .trail-card .item-top h4 {
@@ -597,10 +564,7 @@ dialog h3::after {
 }
 .hab-card .rit-desc,
 .trail-card .rit-desc {
-  font:
-    400 13px/1.55 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 400 13px/1.55 var(--f-body);
   color: #e4e0e8;
 }
 .hab-card .rit-actions {
@@ -608,7 +572,7 @@ dialog h3::after {
   align-items: center;
   gap: var(--sp-2);
   padding-top: 8px;
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 .hab-card .mini-btn[data-a='cast'],
 .trail-card .mini-btn[data-a='cast-old'] {
@@ -651,15 +615,12 @@ dialog h3::after {
   gap: var(--sp-1);
   padding: 22px var(--sp-4);
   border: 1px dashed var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   background: transparent;
 }
 .hab-empty b {
   color: var(--text);
-  font:
-    700 13px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 13px var(--f-body);
 }
 .hab-empty span {
   font-size: 12px;
@@ -713,7 +674,7 @@ dialog h3::after {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
 }
 .cat-info {
   display: flex;
@@ -740,7 +701,7 @@ dialog h3::after {
   margin: -14px -16px 10px;
   padding: var(--sp-3) var(--sp-4) 10px;
   background: var(--dlg-bg);
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: var(--bd-soft);
 }
 .cat-tabs {
   display: flex !important;
@@ -767,7 +728,7 @@ dialog h3::after {
 .cat-row {
   align-items: flex-start;
   padding: 10px var(--sp-3);
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent 70%);
   border-left: 3px solid var(--accent);
 }
@@ -775,16 +736,10 @@ dialog h3::after {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  font:
-    700 14px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 14px var(--f-body);
 }
 .cat-info .own {
-  font:
-    700 10px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 10px var(--f-body);
   font-style: normal;
   padding: 2px 7px;
   border-radius: 999px;
@@ -799,14 +754,11 @@ dialog h3::after {
   margin-top: 5px;
 }
 .chip {
-  font:
-    600 10.5px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 10.5px var(--f-body);
   padding: 2px var(--sp-2);
   border-radius: var(--r-ctrl);
   background: rgba(255, 255, 255, 0.07);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   color: #ddd;
 }
 .cat-info small {
@@ -842,10 +794,7 @@ dialog h3::after {
 .qm-step b {
   min-width: 24px;
   text-align: center;
-  font:
-    700 13px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 13px var(--f-body);
 }
 .qm-step .mini-btn {
   width: 28px;
@@ -904,9 +853,9 @@ button,
   overflow: hidden;
   padding: var(--sp-3) 14px 14px 17px;
   margin: 0 0 var(--sp-3);
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   box-shadow: var(--hair);
 }
 .com-inv .inv-load::before {
@@ -919,7 +868,7 @@ button,
   background: var(--accent-bar);
 }
 .com-inv .inv-load-top {
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: var(--bd-soft);
 }
 .com-inv .inv-load-n {
   display: flex;
@@ -951,10 +900,7 @@ button,
 .com-inv .inv-status {
   margin-left: auto;
   align-self: center;
-  font:
-    700 10px/1.2 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 10px/1.2 var(--f-body);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-align: center;
@@ -1075,9 +1021,9 @@ button,
   gap: 0;
   padding: var(--sp-3) 14px 10px 17px;
   margin: 0 0 10px;
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   background: linear-gradient(135deg, color-mix(in srgb, var(--c) 13%, transparent) 0%, var(--panel) 62%);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   box-shadow: var(--hair);
   clip-path: none;
 }
@@ -1111,7 +1057,7 @@ button,
   flex: none;
   width: 42px;
   height: 42px;
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1156,16 +1102,13 @@ button,
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font:
-    600 10.5px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 10.5px/1 var(--f-body);
   letter-spacing: 0.02em;
   color: var(--muted);
   padding: 3px var(--sp-2);
   border-radius: 999px;
   background: var(--row);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   white-space: nowrap;
 }
 .com-inv .inv-chip.qty {
@@ -1177,11 +1120,8 @@ button,
   padding: 0;
   margin: 10px 0 0 !important;
   padding-top: 10px;
-  border-top: 1px solid var(--line-soft);
-  font:
-    400 13px/1.55 'Courier Prime',
-    'Courier New',
-    monospace;
+  border-top: var(--bd-soft);
+  font: 400 13px/1.55 var(--f-body);
   color: #e4e0e8;
 }
 .com-inv .inv-card-act {
@@ -1190,7 +1130,7 @@ button,
   gap: var(--sp-2);
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 .com-inv .inv-card-act .mini-btn {
   min-width: 72px;
@@ -1247,10 +1187,7 @@ button,
   gap: var(--sp-1) var(--sp-3);
   margin: -5px 0 10px;
   color: var(--muted);
-  font:
-    600 10px/1.3 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 10px/1.3 var(--f-body);
 }
 .com-inv .inv-load-meta b {
   color: var(--text);
@@ -1280,7 +1217,7 @@ button,
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: var(--r-panel);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1307,19 +1244,13 @@ button,
   flex: 1;
 }
 .cat-tile-n {
-  font:
-    600 13px/1.2 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 13px/1.2 var(--f-body);
   color: var(--text);
   overflow-wrap: anywhere;
 }
 .cat-tile-txt small {
   color: var(--muted);
-  font:
-    500 11px/1.3 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 500 11px/1.3 var(--f-body);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -1327,10 +1258,7 @@ button,
   position: absolute;
   top: 5px;
   right: 6px;
-  font:
-    700 9px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 9px/1 var(--f-body);
   font-style: normal;
   letter-spacing: 0.03em;
   padding: 2px 6px;
@@ -1395,9 +1323,9 @@ body,
   flex-direction: column;
   padding: var(--sp-3) 14px 10px 17px;
   margin: 0 0 10px;
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   box-shadow: var(--hair);
 }
 .com-inv .wp-card::before {
@@ -1418,7 +1346,7 @@ body,
   gap: var(--sp-3);
   padding-bottom: 10px;
   margin-bottom: 10px;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: var(--bd-soft);
 }
 .com-inv .wp-top .inv-medal {
   --c: var(--accent-hi);
@@ -1441,9 +1369,9 @@ body,
 .com-inv .wp-card .cb-roll {
   margin: 0;
   min-height: 46px;
-  border-radius: 8px;
+  border-radius: var(--r-panel);
   background: rgba(0, 0, 0, 0.32);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
 }
 .com-inv .wp-card .cb-roll:hover {
   background: var(--tab-active-bg);
@@ -1459,16 +1387,13 @@ body,
   gap: var(--sp-2);
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 .com-inv .wp-card footer .mini-btn {
   min-width: 72px;
 }
 .com-inv .wp-card .fav-note {
-  font:
-    600 11px 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 11px var(--f-body);
   color: var(--accent-hi);
 }
 .com-inv .wp-card footer:not(:has(*)) {
@@ -1538,15 +1463,12 @@ body,
 }
 .ct-stats b,
 .ct-stats i {
-  font:
-    600 10.5px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 10.5px/1 var(--f-body);
   font-style: normal;
   padding: 3px 7px;
   border-radius: 999px;
   background: var(--row);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1603,9 +1525,9 @@ body,
   flex-direction: column;
   padding: var(--sp-3) 14px var(--sp-3) 17px;
   margin: 0 0 10px;
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   box-shadow: var(--hair);
 }
 .com-inv .wp-card::before,
@@ -1625,7 +1547,7 @@ body,
   gap: var(--sp-3);
   margin: 0;
   padding: 0 0 10px;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: var(--bd-soft);
 }
 .com-inv .wp-card .cb-rolls {
   margin-top: 10px;
@@ -1635,17 +1557,14 @@ body,
   padding: 0;
   border: 0;
   background: none;
-  font:
-    400 13px/1.55 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 400 13px/1.55 var(--f-body);
   color: #e4e0e8;
 }
 /* ===== Controles de conjuração ===== */
 /* ===== Menu de escolhas (seletores) no padrão do site ===== */
 .csel-menu {
   background: var(--dlg-bg);
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   border-radius: var(--r-md);
   padding: var(--sp-1);
   box-shadow: var(--shadow-2);
@@ -1665,10 +1584,7 @@ body,
   border-radius: var(--r-sm);
   background: transparent;
   color: var(--text);
-  font:
-    700 13px/1.1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 13px/1.1 var(--f-body);
   letter-spacing: 1px;
   text-transform: uppercase;
   cursor: pointer;
@@ -1695,10 +1611,7 @@ body,
   font-weight: 800;
 }
 .csel-opt > span:last-child:not(:first-child) {
-  font:
-    700 12px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 12px/1 var(--f-body);
   letter-spacing: 0;
 }
 /* ===== Filtros de rituais (elemento e círculo) ===== */
@@ -1710,7 +1623,7 @@ body,
   margin: 0 0 10px;
   padding: 10px 10px var(--sp-3);
   border-radius: var(--r-md);
-  border: 1px solid var(--line-soft);
+  border: var(--bd-soft);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.18));
 }
 .rf-row {
@@ -1722,10 +1635,7 @@ body,
   display: flex;
   align-items: center;
   gap: 10px;
-  font:
-    700 10.5px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 10.5px/1 var(--f-body);
   letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--muted);
@@ -1771,20 +1681,14 @@ body,
   transition: filter var(--motion-ui);
 }
 .rf-chip b {
-  font:
-    700 18px/1 'Special Elite',
-    'Courier New',
-    monospace;
+  font: 700 18px/1 var(--f-title);
 }
 .rf-chip small {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font:
-    700 10px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 10px/1 var(--f-body);
   letter-spacing: 1px;
   text-transform: uppercase;
   opacity: 0.75;
@@ -1807,10 +1711,7 @@ body,
   border: 0;
   background: transparent;
   color: var(--muted);
-  font:
-    600 11.5px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 11.5px/1 var(--f-body);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -1854,10 +1755,7 @@ body,
   border: 0;
   background: transparent;
   color: var(--accent-hi);
-  font:
-    700 12px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 12px/1 var(--f-body);
   letter-spacing: 0.3px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1887,10 +1785,7 @@ body,
   border-radius: var(--r-sm);
   background: linear-gradient(180deg, var(--accent-soft), rgba(0, 0, 0, 0.38));
   color: var(--text);
-  font:
-    700 13px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 13px/1 var(--f-body);
   letter-spacing: 1.4px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1947,16 +1842,13 @@ body,
   background: var(--line-soft);
 }
 .sec-hd i {
-  font:
-    700 11px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 11px/1 var(--f-body);
   font-style: normal;
   color: var(--accent-hi);
 }
 .sec-add {
   flex: none;
-  border: 1px solid var(--line);
+  border: var(--bd-ctrl);
   background: transparent;
   color: var(--text);
   cursor: pointer;
@@ -1975,39 +1867,10 @@ body,
     border-color: var(--accent-hi);
   }
 }
-.panel-scroll .hab-empty,
-.panel-scroll .cb-empty,
-.cb .cb-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: 22px var(--sp-4);
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  background: transparent;
-  text-align: center;
-  color: var(--muted);
-  font:
-    400 12px/1.45 'Courier Prime',
-    'Courier New',
-    monospace;
-}
-.panel-scroll .hab-empty b,
-.panel-scroll .cb-empty b {
-  color: var(--text);
-  font:
-    700 13px 'Courier Prime',
-    'Courier New',
-    monospace;
-}
 .panel-scroll .hab-empty span {
   max-width: 32ch;
 }
 /* ===== Símbolo do emblema no lugar dos losangos ===== */
-:root {
-  --emblem: url(../assets/emblem.png);
-}
 .cb .cb-head span::before,
 .panel-scroll > .cfg-sec-title::before,
 .sec-hd span::before,
@@ -2034,17 +1897,14 @@ dialog h3::after {
 .rit-cast {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--bd-soft);
 }
 .rit-cast-title {
   display: flex;
   align-items: center;
   gap: 10px;
   margin: 0 0 9px;
-  font:
-    700 11px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 11px/1 var(--f-body);
   letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--muted);
@@ -2082,18 +1942,12 @@ dialog h3::after {
   -webkit-tap-highlight-color: transparent;
 }
 .cast-btn b {
-  font:
-    700 12.5px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 700 12.5px/1 var(--f-body);
   letter-spacing: 1.4px;
   text-transform: uppercase;
 }
 .cast-btn em {
-  font:
-    600 11px/1 'Courier Prime',
-    'Courier New',
-    monospace;
+  font: 600 11px/1 var(--f-body);
   font-style: normal;
   letter-spacing: 0.3px;
   color: var(--accent-hi);
@@ -2150,22 +2004,6 @@ dialog h3::after {
   background: #11161d;
 }
 /* ===== Padronização: fonte Ordem + numeração ao lado do nome ===== */
-:root {
-  --f-ordem: 'Special Elite', 'Courier New', ui-monospace, monospace;
-  --f-nav: var(--f-ordem);
-  --f-num: var(--f-ordem);
-  --f-name: var(--f-ordem);
-}
-html,
-body,
-input,
-textarea,
-select,
-button,
-dialog,
-.csel-btn {
-  font-family: var(--f-ordem);
-}
 .rit-title {
   display: flex;
   align-items: center;
@@ -2223,9 +2061,6 @@ dialog,
   padding: 0;
 }
 /* ===== Fonte: títulos em Special Elite, texto em Courier Prime ===== */
-:root {
-  --f-body: 'Courier Prime', 'Courier New', ui-monospace, monospace;
-}
 html {
   font-synthesis: weight;
 }
@@ -2237,10 +2072,6 @@ select,
 button,
 .csel-btn {
   font-family: var(--f-body);
-}
-body {
-  font-size: 14px;
-  line-height: 1.4;
 }
 .rit-desc,
 .inv-desc,
@@ -2266,7 +2097,7 @@ dialog h3,
 .roll-col strong,
 .cb-stat strong,
 .attr-node b {
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: var(--f-title);
   font-weight: 400;
 }
 b,
@@ -2318,7 +2149,7 @@ th {
   bottom: 3px;
   left: 3px;
   width: calc((100% - 6px) / 3);
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   background: var(--tab-active-bg);
   transform: translateX(calc(var(--i) * 100%));
   transition: transform 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -2334,12 +2165,12 @@ th {
   margin: 0 !important;
   padding: 3px 2px 2px !important;
   border: 0 !important;
-  border-radius: 10px;
+  border-radius: var(--r-panel);
   clip-path: none;
   background: transparent !important;
   box-shadow: none;
   color: var(--muted);
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: var(--f-title);
   font-size: clamp(9px, 2.7vw, 11px);
   line-height: 1.1;
   transition:
@@ -2381,7 +2212,7 @@ th {
 #dlg .dlg-head h3 {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--sp-2);
 }
 #dlg .dlg-head h3::before {
   content: '';
@@ -2405,13 +2236,13 @@ th {
 /* título da janela no centro exato, sem o ✕ empurrar */
 #dlg .dlg-head {
   position: relative;
-  justify-content: center !important;
+  justify-content: center;
 }
 #dlg .dlg-head h3 {
   flex: 1;
-  justify-content: center !important;
-  margin: 0 !important;
-  padding: 0 36px !important;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
   text-align: center;
 }
 #dlg .dlg-head .dlg-x {
@@ -2434,7 +2265,7 @@ th {
   text-align: center;
 }
 .com-inv .inv-load-top > .inv-pat {
-  border-left: 1px solid var(--line-soft);
+  border-left: var(--bd-soft);
 }
 /* sem espaço reservado só de um lado para a barra de rolagem */
 #dlg .dlg-body {

@@ -352,11 +352,15 @@ async function start(db) {
   function draw() {
     if (actor || !settings.signup || maintenance) createMode = false;
     dialog.replaceChildren();
-    const close = action('Fechar', () => dialog.close());
+    const close = action('✕', () => dialog.close());
+    close.setAttribute('aria-label', 'Fechar');
     close.className = 'op-close';
     const title = node('h2', actor ? 'Minha conta' : createMode ? 'Criar conta' : 'Entrar na conta');
     title.id = 'op-account-title';
-    dialog.append(title, close);
+    const heading = node('div');
+    heading.className = 'window-heading';
+    heading.append(title, close);
+    dialog.append(heading);
     const content = node('section');
     const status = node('p', message);
     status.setAttribute('role', 'status');

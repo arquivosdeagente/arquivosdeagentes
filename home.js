@@ -52,7 +52,7 @@ sound();
 function show(title, content) {
   panel.className = title === 'Menu' ? 'side' : '';
   panel.scrollTop = 0;
-  panel.innerHTML = `<div class="panelHeading"><h2 id="panelTitle">${title}</h2>${btn('close', icon('close') + '<span>Fechar</span>')}</div>${content}<p role="alert"></p>`;
+  panel.innerHTML = `<div class="panelHeading window-heading"><h2 id="panelTitle">${title}</h2>${btn('close', icon('close') + '<span>Fechar</span>')}</div>${content}<p role="alert"></p>`;
   if (!panel.open) panel.showModal();
 }
 function recent() {
@@ -76,7 +76,7 @@ function recent() {
       '</h2><div class="tiles">' +
       (list
         .map((a) => {
-          return `<article>${String(a.avatar).startsWith('data:image/') ? `<img loading="lazy" alt="" src="${h(a.avatar)}">` : ''}<strong>${h(a.personagem || 'Agente sem nome')}</strong>${h(a.classe)}${a.trilha ? ' · ' + h(a.trilha) : ''} · ${h(api.progressLabel(a))}
+          return `<article>${String(a.avatar).startsWith('data:image/') ? `<img loading="lazy" alt="" src="${h(a.avatar)}">` : ''}<strong>${h(a.personagem || 'Agente sem nome')}</strong>${h(api.classSummary(a))} · ${h(api.progressLabel(a))}
  ${api.resourceSummary(a)}
  ${a.ts ? 'Alterada em ' + new Date(a.ts).toLocaleString('pt-BR') : ''}
  ${btn('agent:' + h(a.id), 'Continuar', 'primary')}</article>`;
