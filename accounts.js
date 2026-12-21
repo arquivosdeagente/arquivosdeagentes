@@ -20,7 +20,13 @@ async function start(db) {
   dialog.id='op-account-dialog'; dialog.setAttribute('aria-labelledby','op-account-title');
   const block=document.createElement('div');
   block.id='op-maintenance'; block.hidden=true;
-  block.innerHTML='<h1>Site em manutenção</h1><p>Tente novamente mais tarde. Suas fichas continuam guardadas.</p><button type="button">Entrar na conta</button>';
+  block.innerHTML=`<div class="op-notice">
+    <b>ARQUIVOS DE AGENTES</b>
+    <h1>Site em manutenção</h1>
+    <p>O acesso às fichas está temporariamente pausado. Esta tela fecha automaticamente quando o site voltar.</p>
+    <div class="op-actions"><button type="button">Entrar na conta</button></div>
+    <small role="status">Verificação automática a cada 30 segundos</small>
+  </div>`;
   document.querySelector('#archive .archive-tools .archive-heading-bar').append(button);
   document.body.append(block,dialog);
 
@@ -86,6 +92,8 @@ async function start(db) {
     const data=await rpc('status');
     admin=data?.admin===true; maintenance=data?.maintenance===true;
     paint();
+    block.querySelector('button:last-child').textContent=actor?'Minha conta':'Entrar na conta';
+    if(!admin && tab==='admin'){tab='account';draw();}
   }
   function readDraft(id) {
     try { const d=JSON.parse(localStorage.getItem(key(id)));
@@ -145,7 +153,7 @@ async function start(db) {
       scope=null; pending=null; conflict=false; version=0;
       archive.switchTo(null,guest); guest=null;
     }
-    actor=next; tab='account'; page=0;
+    actor=next; tab='account'; page=0; admin=false; message=''; if(dialog.open) draw();
     await refresh();
     if(mark!==epoch) return;
     if(actor && (!maintenance||admin)) {
@@ -166,9 +174,10 @@ async function start(db) {
   }
 
   function draw() {
+    dialog.classList.toggle('op-dev',tab==='admin'&&admin);
     dialog.replaceChildren();
     const close=action('Fechar',()=>dialog.close());close.className='op-close';
-    const title=node('h2',tab==='admin'?'Painel do proprietário':actor?'Minha conta':'Entrar na conta');title.id='op-account-title';
+    const title=node('h2',tab==='admin'?'Painel Dev':actor?'Minha conta':'Entrar na conta');title.id='op-account-title';
     dialog.append(title,close);
     const content=node('section');
     const status=node('p',message);status.setAttribute('role','status');
@@ -205,12 +214,13 @@ async function start(db) {
     }
     if(tab==='admin'&&admin) {
       content.append(action('Voltar à conta',()=>{tab='account';draw();}));
-      const results=node('section');content.append(results);
-      showAdmin(results).catch(e=>say(errorText(e)));
+      content.append(action('Atualizar painel',draw));
+      const results=node('section','Carregando contas…');content.append(results);
+      showAdmin(results).catch(e=>{if(results.isConnected)results.textContent=errorText(e);});
       return;
     }
     content.append(node('p',actor.email||'Conta autenticada'));
-    if(admin) content.append(action('Abrir painel do proprietário',()=>{tab='admin';page=0;draw();}));
+    if(admin) content.append(action('Abrir painel Dev',()=>{tab='admin';page=0;draw();}));
     if(scope) {
       content.append(action('Copiar fichas deste navegador para a conta',()=>{
         if(!guest) return;
@@ -238,26 +248,59 @@ async function start(db) {
   async function showAdmin(target) {
     const data=await rpc('admin',{page_offset:page});
     if(!target.isConnected) return;
-    target.append(node('p',`${data.accounts} contas confirmadas · ${data.signed_in} já fizeram login`));
-    target.append(node('p',data.maintenance?'Estado: em manutenção':'Estado: disponível'));
-    target.append(action(data.maintenance?'Reabrir site':'Colocar site em manutenção',async()=>{
-      const next=!data.maintenance;
-      if(next&&!confirm('Colocar o site em manutenção para os visitantes? Sua conta poderá reabrir o site.'))return;
-      await rpc('maintenance',{new_state:next});await refresh();draw();
-    }));
-    const list=node('ul');
-    for(const user of data.users) {
-      const li=node('li',user.email||'Sem e-mail');
-      const date=user.last_sign_in_at?new Date(user.last_sign_in_at).toLocaleString('pt-BR'):'Nunca';
-      li.append(node('small','Último acesso: '+date));list.append(li);
+    target.replaceChildren();
+    const stats=node('div');stats.className='op-grid';
+    for(const [label,value] of [['Confirmadas',data.accounts],['Com login',data.signed_in],['Sem login',data.accounts-data.signed_in]]) {
+      const card=node('div');card.append(node('strong',String(value)),node('small',label));stats.append(card);
     }
-    target.append(list);
-    if(page>0) target.append(action('Página anterior',()=>{page-=30;draw();}));
-    if(data.accounts>page+30) target.append(action('Próxima página',()=>{page+=30;draw();}));
+    const state=node('div');state.className='op-state';
+    state.append(node('strong',data.maintenance?'● Em manutenção':'● Site disponível'),
+      node('p',data.maintenance?'Somente contas Dev podem acessar as fichas.':'Visitantes podem acessar o site.'));
+    const controls=node('div');controls.className='op-actions';
+    const toggle=action(data.maintenance?'Reabrir site':'Ativar manutenção',async()=>{
+      const next=!data.maintenance;
+      if(!confirm(next?'Bloquear o acesso dos visitantes até a reabertura?':'Liberar o site para todos?'))return;
+      await rpc('maintenance',{new_state:next});
+      await refresh();draw();say(maintenance?'Manutenção ativada.':'Site reaberto.');
+    });
+    const preview=action('Ver prévia',()=>{
+      const sample=block.firstElementChild.cloneNode(true);
+      sample.querySelector('.op-actions').remove();
+      sample.querySelector('small').textContent='Prévia • nenhuma alteração no site';
+      sample.append(action('Voltar ao painel',draw));
+      target.replaceChildren(sample);
+    });
+    controls.append(toggle,preview);state.append(controls);
+    const search=Object.assign(node('input'),{type:'search',placeholder:'Buscar por e-mail nesta página'});
+    search.setAttribute('aria-label',search.placeholder);
+    const filter=node('select');filter.setAttribute('aria-label','Histórico de login');
+    ['Todos os acessos','Já entraram','Nunca entraram'].forEach(t=>filter.add(new Option(t)));
+    const list=node('ul'),count=node('small');
+    function render(){
+      list.replaceChildren();
+      for(const user of data.users) {
+        if(!(user.email||'').toLowerCase().includes(search.value.trim().toLowerCase()))continue;
+        if(filter.selectedIndex && !!user.last_sign_in_at!==(filter.selectedIndex===1))continue;
+        const li=node('li',user.email||'Sem e-mail');
+        li.append(node('small',user.last_sign_in_at?'Último login em '+new Date(user.last_sign_in_at).toLocaleString('pt-BR'):'Nenhum login registrado'));list.append(li);
+      }
+      count.textContent=list.children.length?list.children.length+' de '+data.users.length+' nesta página':'Nenhuma conta encontrada nesta página.';
+    }
+    search.oninput=filter.onchange=render;render();
+    const nav=node('div');nav.className='op-actions';
+    if(page>0)nav.append(action('Anterior',()=>{page-=30;draw();}));
+    if(data.accounts>page+30)nav.append(action('Próxima',()=>{page+=30;draw();}));
+    target.append(stats,state,node('h3','Contas • Página '+(page/30+1)),search,filter,count,list,nav);
   }
   const open=()=>{tab='account';draw();if(!dialog.open) dialog.showModal();};
   button.addEventListener('click',open);
   block.querySelector('button').addEventListener('click',open);
+  block.querySelector('.op-actions').prepend(action('Verificar agora',async()=>{
+    const status=block.querySelector('small');
+    status.textContent='Verificando…';
+    try {await recheck();status.textContent='Ainda em manutenção • '+new Date().toLocaleTimeString('pt-BR');}
+    catch {status.textContent='Falha na conexão. Tente novamente.';}
+  }));
   // Supabase's callback is synchronous; defer RPC calls until the auth lock is released.
   db.auth.onAuthStateChange((event,session)=>{
     if(['INITIAL_SESSION','SIGNED_OUT','SIGNED_IN','USER_UPDATED'].includes(event))
@@ -277,3 +320,4 @@ async function start(db) {
     else if(scope){ archive.flush();sync(); }
   });
 }
+
