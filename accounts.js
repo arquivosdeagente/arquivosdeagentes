@@ -3,7 +3,7 @@ import { authConfig } from './account-config.js';
 const archive = window.OP_ACCOUNT_ARCHIVE;
 if (archive && authConfig.key) {
   const css=document.createElement('link');
-  css.rel='stylesheet'; css.href='./accounts.css'; document.head.append(css);
+  css.rel='stylesheet'; css.href='./accounts.css?v=41ce101d'; document.head.append(css);
   const sdk=document.createElement('script');
   sdk.src='./vendor/supabase.min.js';
   sdk.addEventListener('load', () => start(window.supabase.createClient(authConfig.url,authConfig.key,{
