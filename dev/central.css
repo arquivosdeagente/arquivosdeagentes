@@ -679,6 +679,36 @@ dd {
   background: white;
   padding: 8px;
 }
+
+.mfa-manual {
+  min-width: 0;
+  line-height: 1.45;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.mfa-manual summary {
+  color: var(--accent-hi);
+  cursor: pointer;
+  padding-block: 5px;
+}
+.mfa-manual p {
+  margin: 8px 0;
+}
+.mfa-manual [role='status']:empty {
+  display: none;
+}
+#manual-mfa-key:not([hidden]) {
+  display: grid;
+  margin-top: 10px;
+  gap: 5px;
+  text-align: left;
+}
+#manual-mfa-key input {
+  width: 100%;
+  min-width: 0;
+  font-family: monospace;
+}
 #feedback:not(:empty) {
   pointer-events: none;
   position: fixed;

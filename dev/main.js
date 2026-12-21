@@ -61,20 +61,62 @@ async function auth() {
       issuer: 'Arquivos de Agentes',
     });
     if (error) throw Error('Não foi possível iniciar a configuração.');
-    verify([factor], factor.totp.qr_code);
+    verify([factor], factor.totp);
   });
 }
-function verify(factors, qr) {
+function verify(factors, totp) {
+  const qr = totp?.qr_code;
+  const secret = typeof totp?.secret === 'string' && /^[A-Z2-7]{16,128}={0,6}$/i.test(totp.secret)
+    ? totp.secret
+    : '';
+  const manual = secret ? `<details class="mfa-manual">
+    <summary>Configurar no mesmo celular</summary>
+    <p>No Google Authenticator, toque em <b>+</b>, escolha <b>Inserir chave de configuração</b>
+    e adicione a chave como <b>Baseada no tempo</b>. Não compartilhe a chave.</p>
+    <button id="copy-mfa-key" type="button">Copiar chave de configuração</button>
+    <label id="manual-mfa-key" hidden>Chave para copiar
+      <input readonly autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <p id="mfa-copy-status" role="status"></p>
+  </details>` : '';
+
   gate(
     qr
-      ? 'Digitalize o QR no seu autenticador e confirme o código. Não compartilhe esta imagem.'
+      ? 'Escaneie o QR no autenticador ou use a opção para configurar no mesmo celular.'
       : 'Confirme sua identidade com o aplicativo autenticador.',
-    `<form>${qr ? '<img alt="QR de configuração do autenticador">' : ''}
+    `<form>${qr ? '<img alt="QR de configuração do autenticador">' : ''}${manual}
  ${factors.length > 1 ? '<select name="factor">' + factors.map((f) => `<option value="${escape(f.id)}">${escape(f.friendly_name)}</option>`).join('') + '</select>' : ''}
  ${field('Código de 6 dígitos', 'code', '', 'text', 'inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required')}
  <button class="primary">Verificar acesso</button></form>`,
   );
   if (qr) $('#gate img').src = qr;
+  if (secret) {
+    const details = $('.mfa-manual');
+    const fallback = $('#manual-mfa-key');
+    const value = fallback.querySelector('input');
+    const status = $('#mfa-copy-status');
+    details.addEventListener('toggle', () => {
+      if (details.open) return;
+      value.value = '';
+      fallback.hidden = true;
+      status.textContent = '';
+    });
+    $('#copy-mfa-key').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(secret);
+        value.value = '';
+        fallback.hidden = true;
+        status.textContent = 'Chave copiada. Cole no autenticador e volte para confirmar o código.';
+      } catch {
+        if (!details.open) return;
+        fallback.hidden = false;
+        value.value = secret;
+        value.focus();
+        value.select();
+        status.textContent = 'A cópia automática não está disponível. Toque e segure a chave para copiar.';
+      }
+    });
+  }
   bind($('#gate form'), 'submit', async ({ target }) => {
     const { error } = await db.auth.mfa.challengeAndVerify({
       factorId: target.factor?.value || factors[0].id,
