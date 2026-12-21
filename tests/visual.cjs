@@ -267,8 +267,16 @@ async function run() {
         .evaluate((el) => getComputedStyle(el, '::before').backgroundImage.includes('dev/ordem.png')),
     );
     assert(!requests.has('assets/dossie.webp'));
+    const entries = page.locator('.agent-entry');
+    const neighbor = entries.nth(1).locator('.agent-summary');
+    const originalHeight = (await neighbor.boundingBox()).height;
+    await entries.first().locator('summary').click();
+    assert.equal((await neighbor.boundingBox()).height, originalHeight);
+    await entries.first().locator('summary').click();
     await shot('arquivo');
     for (const [width, height] of [
+      [1100, 800],
+      [768, 1024],
       [320, 800],
       [390, 844],
       [412, 915],
@@ -281,6 +289,13 @@ async function run() {
       await page.setViewportSize({ width, height });
       await fits('#archive');
       const first = page.locator('.agent-entry').first();
+      const meters = first.locator('.meter-face');
+      assert.equal(await meters.count(), 3);
+      assert(await meters.evaluateAll((bars) => bars.every((bar) => {
+        const progress = bar.previousElementSibling;
+        const fill = parseFloat(bar.style.getPropertyValue('--fill'));
+        return progress instanceof HTMLProgressElement && Math.abs(fill - progress.position * 100) < .01;
+      })));
       const expand = first.locator('summary');
       const open = first.locator('.agent-record');
       const a = await expand.boundingBox();

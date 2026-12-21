@@ -3401,8 +3401,11 @@ $('#dlg').addEventListener('close', () => {
   if (!$('#dlg').open) finishSettings(false);
   if (!$('#archive').hidden && !$('#dlg').open && refreshArchive()) archiveCards();
 });
+function progressParts(sheet) {
+  return sheet.classe === 'Sobrevivente' ? ['Estágio', lvl(sheet)] : ['NEX', sheet.nex + '%'];
+}
 function progressLabel(sheet) {
-  return sheet.classe === 'Sobrevivente' ? 'Estágio ' + lvl(sheet) : 'NEX ' + sheet.nex + '%';
+  return progressParts(sheet).join(' ');
 }
 function classSummary(sheet) {
   const track = sheet.nex >= 10 && sheet.classe !== 'Mundano' &&
@@ -3410,7 +3413,7 @@ function classSummary(sheet) {
   return [sheet.classe, track].filter(Boolean).join(' · ');
 }
 
-function resourceSummary(sheet) {
+function resourceSummary(sheet, { detailed = false } = {}) {
   const limits = max(sheet);
   const colors = baseBars(sheet.theme, getActiveColors(sheet).accent, sheet.customColors);
   const rows = sheet.noSan
@@ -3421,9 +3424,21 @@ function resourceSummary(sheet) {
     const current = Number(sheet.cur[key] ?? total) || 0;
     const color = sheet.customBars?.[key];
     const tint = /^#[0-9a-f]{6}$/i.test(color) ? color : colors[key];
+    const progress = `<progress aria-label="${label}" aria-valuetext="${current} de ${total}" max="${Math.max(1, total)}" value="${total ? Math.max(0, current) : 0}"></progress>`;
+    if (detailed) {
+      const fill = total > 0 ? Math.max(0, Math.min(100, current / total * 100)) : 0;
+      return `<label class="res-row${fill ? '' : ' is-zero'}"
+        style="--meter:${esc(tint)};--bar-${key}-2:var(--meter);--bar-${key}-1:${shadeHex(tint, -32)}">
+        <span class="res-ico" aria-hidden="true">${BAR_SVG[key]}</span>
+        ${progress}
+        <span aria-hidden="true" class="meter-face res-${key}" style="--fill:${fill}%">
+          <span>${label}</span><b>${current} / ${total}</b>
+        </span>
+      </label>`;
+    }
     return `<label style="--meter:${esc(tint)}">
       <span>${label}</span>
-      <progress aria-label="${label}" max="${Math.max(1, total)}" value="${total ? Math.max(0, current) : 0}"></progress>
+      ${progress}
       <b>${current} / ${total}</b>
     </label>`;
   }).join('') + '</div>';
@@ -3466,42 +3481,44 @@ function archiveCards() {
   if(order==='name') slots.sort((a,b)=>String(a.personagem||'').localeCompare(b.personagem||'','pt-BR'));
   if(order==='changed') slots.sort((a,b)=>b.ts-a.ts);
   if(order==='nex') slots.sort((a,b)=>b.nex-a.nex);
-  $('#archiveCount').textContent = query
-    ? `${slots.length} de ${Store.slots.length} fichas`
-    : `${slots.length} ${slots.length === 1 ? 'ficha' : 'fichas'}`;
+  const totalLabel = Store.slots.length === 1 ? '1 ficha' : `${Store.slots.length} fichas`;
+  $('#archiveCount').textContent = query ? `${slots.length} de ${totalLabel}` : totalLabel;
   $('#archiveGrid').innerHTML =
     slots
       .map((a, index) => {
         const name = String(a.personagem || '').trim() || 'Agente sem nome';
         const avatar = bgImg(a.avatar);
         const date = new Date(a.ts);
+        const [level, value] = progressParts(a);
         return `<article class="agent-entry">
       <div class="agent-identity">
         <span class="avatar portrait" aria-hidden="true" ${avatar}>${avatar ? '' : '<span class="arq-sym"></span>'}</span>
         <div class="agent-details">
           <b>${esc(name)}</b>
-          <span class="agent-level">${esc(progressLabel(a))}</span>
           <em>${esc(classSummary(a))}</em>
           ${a.jogador ? `<small>Jogador · ${esc(a.jogador)}</small>` : ''}
         </div>
+        <span class="agent-level"><span>${esc(level)}</span> <b>${esc(value)}</b></span>
       </div>
-      ${resourceSummary(a)}
-      <div class="agent-stamp">
-        ${a.ts && Number.isFinite(date.getTime()) ? `<time datetime="${date.toISOString()}">Editada em ${date.toLocaleDateString('pt-BR')}</time>` : ''}
-        <details class="attribute-preview">
-          <summary><span class="wide-title">Atributos</span><span class="compact-title">Detalhes</span>${arrowIcon}</summary>
-          <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
-            ${pentagramSVG(false, {index, attr: a.attr})}
+      <div class="agent-summary">
+        ${resourceSummary(a, { detailed: true })}
+        <div class="agent-footer">
+          <details class="attribute-preview">
+            <summary>Atributos ${arrowIcon}</summary>
+            <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
+              ${pentagramSVG(false, {index, attr: a.attr})}
+            </div>
+            ${a.ts && Number.isFinite(date.getTime()) ? `<time datetime="${date.toISOString()}">Editada em ${date.toLocaleDateString('pt-BR')}</time>` : ''}
+          </details>
+          <div class="agent-actions">
+            <button type="button" class="agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">Abrir ficha
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+            </button>
+            <button type="button" class="agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" title="Opções" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>
+            </button>
           </div>
-        </details>
-      </div>
-      <div class="agent-actions">
-        <button type="button" class="agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">Abrir ficha
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-        </button>
-        <button type="button" class="agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" title="Opções" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>
-        </button>
+        </div>
       </div>
     </article>`;
       })

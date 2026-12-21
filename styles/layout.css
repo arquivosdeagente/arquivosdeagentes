@@ -1162,8 +1162,8 @@ body.org-dragging * {
 .res-list {
   gap: var(--sp-1) !important;
 }
-.res-row {
-  height: 40px !important;
+.res-list .res-row {
+  height: 40px;
 }
 /* Abas do topo: rótulo numa linha só, centralizado com o ícone */
 #pnav button {
