@@ -1,0 +1,53 @@
+/* 22-controles */
+/* Os controles se adaptam à largura do cartão, inclusive em colunas estreitas. */
+html body #app .use-grid,
+html body #app .hab2 .use-grid,
+html body #app .hab2 .hab2-foot .use-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  gap: 6px;
+}
+html body #app .hab2 .hab2-foot {
+  flex-wrap: wrap;
+}
+html body #app .hab2 .hab2-foot .use-grid {
+  flex: 1 1 116px;
+  margin: 0;
+}
+html body #app .use-grid .use-btn,
+html body #app .hab2 .use-grid .use-btn {
+  flex: 1 1 108px;
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: 6px;
+}
+html body #app .hab2 .use-grid .use-btn {
+  flex-wrap: wrap;
+}
+html body #app .use-grid .use-btn :is(b, em) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  line-height: 1.15;
+}
+html body #app .wp-ammo {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html body #app .wp-ammo .wp-am-line {
+  flex: 3 1 84px;
+  margin-block: 8px;
+}
+html body #app .wp-ammo .use-btn.sm {
+  flex: 1 1 auto;
+  max-width: 100%;
+  min-width: 0;
+}
+html body #app .wp-ammo .use-btn.sm b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

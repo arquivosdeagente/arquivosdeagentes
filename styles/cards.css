@@ -1,0 +1,271 @@
+/* 20-cartoes */
+/* ===== Painéis expansíveis + espaçamento padronizado ===== */
+.xp-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
+    opacity 0.2s ease,
+    visibility 0s linear 0.28s;
+}
+.xp-open > .xp-body,
+.xp-open > .xp-body.xp-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
+    opacity 0.24s ease 0.04s,
+    visibility 0s;
+}
+.xp-in {
+  min-height: 0;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* botão de seta */
+.xp-chev {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--accent-hi);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+.xp-chev svg,
+.rit-chev svg {
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+.xp-chev.xp-on svg {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .xp-chev:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-hi);
+  }
+}
+.xp-chev:focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 2px;
+}
+.xp-head {
+  cursor: pointer;
+}
+
+/* rituais: gaveta nativa vira painel animado */
+.rit-card .rit-drawer.xp-body {
+  display: grid !important;
+  padding: 0 !important;
+  border-top: 0 !important;
+}
+.rit-card .rit-drawer .xp-pad {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.rit-card .rit-chev {
+  cursor: pointer;
+}
+.rit-card .rit-main {
+  cursor: pointer;
+}
+.rit-card .rit-main :is(button, a, input) {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-body,
+  .xp-open > .xp-body,
+  .xp-chev,
+  .xp-chev svg,
+  #app .xp-card > * {
+    transition: none !important;
+  }
+}
+/* seta sempre no canto; o X só aparece ao segurar o cartão pressionado */
+#app .xp-card > :is(.wp-top, .inv-card-top, .hab2-top) {
+  padding-right: 32px;
+}
+#app .xp-card > :is(.wp-top, .inv-card-top, .hab2-top) .xp-chev {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  z-index: 2;
+  border: 0;
+  background: transparent;
+}
+#app .rit-chev svg,
+#app .xp-card > :is(.wp-top, .inv-card-top, .hab2-top) .xp-chev svg {
+  width: 15px;
+  height: 15px;
+}
+#app .xp-card > :is(.wp-top, .inv-card-top, .hab2-top) .xp-chev,
+#app .rit-card .rit-chev {
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
+    background-color 0.18s ease;
+}
+#app .xp-card > .org-x {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease;
+}
+#app .xp-card.xp-xshow > .org-x {
+  opacity: 0.9 !important;
+  visibility: visible;
+  pointer-events: auto !important;
+}
+#app .xp-card.xp-xshow > :is(.wp-top, .inv-card-top, .hab2-top) .xp-chev,
+#app .rit-card.xp-xshow .rit-chev {
+  opacity: 0;
+  pointer-events: none;
+}
+/* rituais: sem círculo/contorno ao pressionar */
+#app .rit-card,
+#app .rit-card * {
+  -webkit-tap-highlight-color: transparent;
+}
+#app .rit-card,
+#app .rit-card :is(.rit-main, .rit-chev, .rit-sigil, .roll-col, .rit-body):focus,
+#app .rit-card :is(.rit-main, .rit-chev, .rit-sigil, .roll-col, .rit-body):focus-visible,
+#app .rit-card :is(.rit-chev, .rit-main):active {
+  outline: none !important;
+  box-shadow: none !important;
+}
+#app .rit-card .rit-chev,
+#app .rit-card .rit-chev:hover,
+#app .rit-card .rit-chev:active,
+#app .rit-card .rit-chev:focus {
+  background: transparent !important;
+  border: 0 !important;
+}
+#app .rit-card.org-ph,
+#app .rit-card[data-org].org-ph {
+  outline: none !important;
+}
+/* área de toque da seta maior */
+.xp-chev {
+  position: relative;
+  touch-action: none;
+}
+.xp-chev::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+/* rituais: seta com área de toque maior e sem rolagem ao segurar */
+#app .rit-card .rit-chev {
+  touch-action: none;
+}
+#app .rit-card .rit-chev::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+html body #app .rit-card[data-org] > .rit-main {
+  margin-top: 0 !important;
+}
+html body #app .rit-card .rit-chev {
+  top: var(--rit-chev-top) !important;
+  right: 10px !important;
+  width: 22px;
+  height: 22px;
+  font-size: 16px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  z-index: 2;
+}
+html body #app .rit-card {
+  --rit-chev-top: 23px;
+}
+@container actions (max-width:395px) {
+  html body #app .rit-card {
+    --rit-chev-top: 20px;
+  }
+}
+html body #app .xp-card > .org-x {
+  width: 22px;
+  height: 22px;
+  right: 10px;
+  top: var(--rit-chev-top, 9px);
+}
+html body #app .rit-card .rit-main {
+  align-items: center;
+}
+/* armas / inventário: sem espaço sobrando quando não há itens */
+#app .com-inv .org-grid:empty {
+  display: none;
+}
+#app .com-inv .combat-grip {
+  margin-top: 0;
+  min-height: 36px;
+  cursor: grab;
+  touch-action: none;
+}
+#app .com-inv .combat-part:has(> .org-grid:empty) > .combat-grip {
+  margin-bottom: 0;
+}
+#app .com-inv .combat-group > .mg-grp {
+  gap: 0;
+}
+#app .com-inv .combat-group [data-org] .inv-card-title h4 {
+  cursor: grab;
+  touch-action: none;
+}
+#app .com-inv .mg-grp.blk-drag {
+  z-index: 20;
+  touch-action: none;
+  cursor: grabbing;
+}
+/* Os gestos movem os blocos sem realçar o alvo ou desenhar um contorno. */
+#app :is([data-ord='cbOrder'], [data-ord='habOrder']) {
+  -webkit-tap-highlight-color: transparent;
+}
+#app :is([data-ord='cbOrder'], [data-ord='habOrder']) :is(.sec-hd, .mg-grp) {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#app :is([data-ord='cbOrder'], [data-ord='habOrder']) .blk-drag {
+  filter: none;
+  opacity: 1;
+}
+#app :is([data-ord='cbOrder'], [data-ord='habOrder']) .org-ghost {
+  outline: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+html body #app :is([data-ord='cbOrder'], [data-ord='habOrder']) [data-org].org-ph {
+  opacity: 0 !important;
+}
+#app :is([data-ord='cbOrder'], [data-ord='habOrder']) .org-dropped {
+  animation: none !important;
+}
