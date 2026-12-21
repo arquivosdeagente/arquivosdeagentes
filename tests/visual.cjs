@@ -125,6 +125,23 @@ async function run() {
     await page.waitForSelector('.stage:not([inert])');
     await page.evaluate(() => document.fonts.ready);
     await shot('ficha');
+    // Simula a barra do navegador recolhida com o body ainda na altura anterior.
+    await page.setViewportSize({ width: 360, height: 628 });
+    const oldHeight = await page.addStyleTag({ content: 'html, body { height: 628px; }' });
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.waitForFunction(() => document.querySelector('.stage').offsetHeight === 740);
+    // Medir apenas a altura não detecta o corte causado por um ancestral.
+    assert(await page.locator('.res-list .res-row').evaluateAll(rows =>
+      rows.length === 3 && rows.every(row => {
+        const box = row.getBoundingClientRect();
+        return box.bottom <= innerHeight &&
+          row.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 5));
+      }),
+    ));
+    await shot('recursos-celular');
+    await oldHeight.evaluate(el => el.remove());
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await page.waitForSelector('.stage[data-view="triple"]');
     // Detectar regressões de geometria mesmo quando a página oculta o excesso.
     assert(await page.locator('.nex-chip').evaluate(el => el.scrollWidth <= el.clientWidth));
     const dimensions = await page.locator('.sub-tabs-sk button').evaluateAll(buttons =>

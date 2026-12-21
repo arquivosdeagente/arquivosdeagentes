@@ -990,15 +990,21 @@ const sheetViewport = window.visualViewport;
 let sheetViewportFrame;
 function syncSheetViewport() {
   const stage = $('.stage');
-  if (!stage || !sheetViewport || Math.abs(sheetViewport.scale - 1) > 0.01) return;
-  const height = Math.floor(sheetViewport.height);
-  if (height > 0) stage.style.setProperty('--sheet-visible-height', height + 'px');
+  if (!stage) return;
+  // Durante o zoom, deixe o navegador ampliar a ficha sem recalcular o layout.
+  if (!sheetViewport || Math.abs(sheetViewport.scale - 1) > 0.01 || sheetViewport.height < 1) {
+    stage.style.removeProperty('--sheet-visible-height');
+    return;
+  }
+  stage.style.setProperty('--sheet-visible-height', Math.floor(sheetViewport.height) + 'px');
 }
 function queueSheetViewport() {
   cancelAnimationFrame(sheetViewportFrame);
   sheetViewportFrame = requestAnimationFrame(syncSheetViewport);
 }
 sheetViewport?.addEventListener('resize', queueSheetViewport);
+sheetViewport?.addEventListener('scroll', queueSheetViewport);
+window.addEventListener('orientationchange', queueSheetViewport);
 document.addEventListener('fullscreenchange', queueSheetViewport);
 document.addEventListener('webkitfullscreenchange', queueSheetViewport);
 window.addEventListener('pageshow', queueSheetViewport);

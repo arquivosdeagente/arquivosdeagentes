@@ -256,16 +256,21 @@ body {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   width: min(100%, 1720px);
-  height: 100vh;
-  height: 100dvh;
-  /* Some in-app browsers report toolbar/keyboard space only in VisualViewport. */
-  max-height: var(--sheet-visible-height, none);
+  --sheet-fallback: 100vh;
+  /* A barra do navegador pode recolher antes de o body atualizar sua altura. */
+  height: var(--sheet-visible-height, var(--sheet-fallback));
+  position: fixed;
+  inset: 0 0 auto;
   padding: max(10px, env(safe-area-inset-top)) max(var(--inset), env(safe-area-inset-right))
     max(10px, env(safe-area-inset-bottom)) max(var(--inset), env(safe-area-inset-left));
   gap: var(--space);
   margin: 0 auto;
-  position: relative;
   z-index: 1;
+}
+@supports (height: 100dvh) {
+  .stage {
+    --sheet-fallback: 100dvh;
+  }
 }
 .stage > header {
   border-bottom: var(--bd-soft);
