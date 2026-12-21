@@ -161,6 +161,7 @@ async function start(db) {
     const redraw =
       maintenance !== data.maintenance ||
       admin !== data.admin ||
+      bypass !== (data.bypass ?? data.admin) ||
       settings.signup !== data.settings?.signup ||
       settings.reports !== data.settings?.reports;
     admin = !!data.admin;
@@ -391,6 +392,19 @@ async function start(db) {
     }
     content.append(node('p', actor.email || 'Conta autenticada'));
     if (settings.version) content.append(node('small', 'Versão ' + settings.version));
+    if (admin && maintenance) {
+      if (!bypass) {
+        content.append(node('p', 'Para reabrir o site, entre na Central DEV e confirme o segundo fator.'));
+      } else {
+        content.append(action('Reabrir site', async () => {
+          if (!confirm('Encerrar a manutenção e liberar o acesso para todos?')) return;
+          const { data, error } = await db.rpc('op_dev', { op: 'reopen', p: {} });
+          if (error || !data?.ok) return say(data?.error || 'Não foi possível reabrir. Confira a permissão de manutenção e o segundo fator na Central DEV.');
+          await recheck();
+          say(maintenance ? 'A manutenção continua ativa. Verifique a Central DEV.' : 'Site reaberto para todos.');
+        }));
+      }
+    }
     if (admin)
       content.append(
         action('Abrir central DEV', async () => {
@@ -404,7 +418,7 @@ async function start(db) {
               JSON.stringify(['--accent', '--accent-hi'].map((name) => style.getPropertyValue(name).trim())),
             );
           } catch {}
-          location.assign('./dev.html');
+          location.assign(maintenance ? './dev.html#plan' : './dev.html');
         }),
       );
     if (settings.reports && !maintenance)
@@ -499,6 +513,7 @@ async function start(db) {
     if (!dialog.open) dialog.showModal();
   };
   button.addEventListener('click', open);
+  if (location.hash === '#conta') open();
   controls.append(
     action('Verificar disponibilidade', async () => {
       connection.textContent = 'Verificando…';

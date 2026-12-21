@@ -83,6 +83,16 @@ async function run() {
     expires_in: 3600,
     token_type: 'bearer',
   });
+  await db.exec('update agentes_contas_private.site set maintenance=true, starts=null, ends=null');
+  await page.goto('http://localhost/#conta');
+  await page.getByRole('button',{name:'Reabrir site'}).click();
+  await page.getByText('Site reaberto para todos.').waitFor();
+  assert.equal((await sql('select public.op_account_status() data')).maintenance,false);
+  await db.exec('update agentes_contas_private.site set maintenance=true');
+  await page.goto('http://localhost/dev.html#plan');
+  await page.click('#stop');
+  await page.getByText('Manutenção desativada.').waitFor();
+  assert.equal((await sql('select public.op_account_status() data')).maintenance,false);
   await page.goto('http://localhost/');
   await page.getByRole('button', { name: 'Minha conta' }).click();
   await page.getByText('Abrir central DEV').click();
@@ -197,6 +207,8 @@ async function run() {
     }
     console.log(width, 'x', height, 'OK');
   }
+  await page.waitForSelector('#view input[name=version]');
+  await page.goto('about:blank');
   await login(4);
   await page.goto('http://localhost/dev.html');
   await page.getByText('Sua sessão não tem acesso administrativo.').waitFor();

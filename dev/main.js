@@ -30,7 +30,7 @@ async function auth() {
   const {
     data: { session },
   } = await db.auth.getSession();
-  if (!session) return gate('Entre com sua conta administrativa no site para continuar.');
+  if (!session) return gate('Entre com sua conta administrativa para continuar.', '<a href="./#conta">Entrar na conta</a>');
   sessionId = session.user.id;
   const { data: status, error } = await db.rpc('op_account_status');
   if (error) throw Error('Falha ao verificar sessão. Confira a conexão e a instalação da central.');
