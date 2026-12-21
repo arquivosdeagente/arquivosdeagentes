@@ -12,6 +12,13 @@ const mutate = async (op, p) => {
 const when = (min) => new Date(Date.now() + min * 60000).toISOString();
 async function suite() {
   await setup();
+  // O PGlite não carrega a extensão safeupdate do PostgREST hospedado.
+  const writes = await sql(`select array_agg(m[1]) data from pg_proc
+    cross join lateral regexp_matches(prosrc, '(update site set [^;]+);', 'gi') m
+    where oid in ('agentes_contas_private.publish(text,jsonb)'::regprocedure,
+      'public.op_dev(text,jsonb)'::regprocedure)`);
+  assert.equal(writes.length, 3);
+  for (const statement of writes) assert.match(statement, /where singleton$/i);
   await login(7);
   const legacy = await sql('select public.op_account_read() data');
   assert.equal(legacy.version, 7);
