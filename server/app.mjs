@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import {randomInt, randomUUID, randomBytes, createHash, timingSafeEqual} from 'node:crypto';
 import {gzipSync,gunzipSync} from 'node:zlib';
-import {readFileSync, mkdirSync} from 'node:fs';
+import {readFileSync, readdirSync, mkdirSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import valid from '../backup-schema.js';
@@ -49,16 +49,18 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
     );`);
   const byCode=db.prepare('SELECT * FROM fichas WHERE codigo=?');
   const resources = new Map([
+    ...['assets','sheet','portal','styles'].flatMap(dir =>
+      readdirSync(new URL('../'+dir+'/',import.meta.url),{withFileTypes:true})
+        .filter(f => f.isFile() && /^[a-z0-9_-]+\.(png|webp|css|js)$/.test(f.name))
+        .map(f => dir+'/'+f.name)),
     'home.js','home.css','index.html','backup-schema.js','backup-config.js','accounts.js','account-config.js','accounts.css',
     'vendor/supabase.min.js','public-state.js','public-state.css','dev.html','recuperar.html',
     'dev/central.css','dev/main.js','dev/transition.js','dev/ui.js','dev/lists.js','dev/controls.js','dev/overview.js',
     'dev/recovery.js','dev/font0.woff2','dev/font1.woff2','dev/font2.woff2','dev/ordem.png',
   ].map(f=>
     ['/'+f,readFileSync(new URL('../'+f,import.meta.url))]));
-  const scriptHashes=Array.from(resources.get('/index.html').toString().matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi),
-    ([,source])=>"'sha256-"+createHash('sha256').update(source.replace(/\r\n/g,'\n')).digest('base64')+"'");
-  const policy="default-src 'self'; script-src 'self' "+scriptHashes.join(' ')+
-    "; connect-src 'self' https://odwnsrppcdyedcbivdcy.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
+  const etags = new Map(Array.from(resources, ([file,data])=>[file,'"'+createHash('sha256').update(data).digest('hex')+'"']));
+  const policy="default-src 'self'; script-src 'self'; connect-src 'self' https://odwnsrppcdyedcbivdcy.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
   function transaction(fn) {
     db.exec('BEGIN IMMEDIATE');
     try {const result=fn();db.exec('COMMIT');return result;}
@@ -122,10 +124,18 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
     try {
       const path=req.url.split('?')[0], method=req.method;
       if(method==='GET' && path==='/healthz') return send(200,{ok:true});
-      const asset=resources.get(path==='/'?'/index.html':path);
+      const resource=path==='/'?'/index.html':path;
+      const asset=resources.get(resource);
       if(method==='GET' && asset){
         res.setHeader('Content-Security-Policy',policy);
-        const types={js:'text/javascript',css:'text/css',png:'image/png',woff2:'font/woff2'};
+        const tag=etags.get(resource);
+        res.setHeader('ETag',tag);
+        res.setHeader('Cache-Control','public, max-age=0, must-revalidate');
+        if(req.headers['if-none-match']===tag){
+          res.writeHead(304);
+          return res.end();
+        }
+        const types={webp:'image/webp',js:'text/javascript',css:'text/css',png:'image/png',woff2:'font/woff2'};
         res.setHeader('Content-Type',types[path.split('.').pop()]||'text/html; charset=utf-8');
         return res.end(asset);
       }

@@ -1,11 +1,11 @@
+import { archiveAPI as archive } from './sheet/main.js';
 import { maintenanceView, notices } from './public-state.js';
 import { authConfig } from './account-config.js';
 
-const archive = window.OP_ACCOUNT_ARCHIVE;
-if (archive && authConfig.key) {
+if (authConfig.key) {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = './accounts.css?v=central-1';
+  css.href = './accounts.css?v=refino';
   document.head.append(css);
   const sdk = document.createElement('script');
   sdk.src = './vendor/supabase.min.js';
@@ -125,7 +125,11 @@ async function start(db) {
       block.hidden = false;
     }
     // Keep the public sheet controls inaccessible to keyboard/AT while paused.
-    for (const el of [document.getElementById("portal"), document.getElementById('archive'), document.querySelector('.stage')]) {
+    for (const el of [
+      document.getElementById('portal'),
+      document.getElementById('archive'),
+      document.querySelector('.stage'),
+    ]) {
       if (!el) continue;
       if (!block.hidden) {
         if (!el.hasAttribute('data-op-was-inert')) el.setAttribute('data-op-was-inert', String(el.inert));
@@ -137,15 +141,28 @@ async function start(db) {
     }
     button.textContent = actor ? 'Minha conta' : 'Entrar';
     button.hidden = !block.hidden;
-    window.dispatchEvent(new CustomEvent('portal-state', { detail: {
-      user: actor, scope, blocked: !block.hidden, status: siteStatus, db
-    }}));
+    window.dispatchEvent(
+      new CustomEvent('portal-state', {
+        detail: {
+          user: actor,
+          scope,
+          blocked: !block.hidden,
+          status: siteStatus,
+          db,
+        },
+      }),
+    );
   }
-  let refreshId = 0, siteStatus;
+  let refreshId = 0,
+    siteStatus;
   async function refresh() {
-    const ticket = ++refreshId, started = performance.now();
-    const data = await rpc('status').catch(error => {
-      if(ticket === refreshId){ siteStatus = null; paint(); }
+    const ticket = ++refreshId,
+      started = performance.now();
+    const data = await rpc('status').catch((error) => {
+      if (ticket === refreshId) {
+        siteStatus = null;
+        paint();
+      }
       throw error;
     });
     if (ticket !== refreshId) return;
@@ -331,11 +348,13 @@ async function start(db) {
     if (dialog.open) draw();
   }
 
+  let createMode = false;
   function draw() {
+    if (actor || !settings.signup || maintenance) createMode = false;
     dialog.replaceChildren();
     const close = action('Fechar', () => dialog.close());
     close.className = 'op-close';
-    const title = node('h2', actor ? 'Minha conta' : 'Entrar na conta');
+    const title = node('h2', actor ? 'Minha conta' : createMode ? 'Criar conta' : 'Entrar na conta');
     title.id = 'op-account-title';
     dialog.append(title, close);
     const content = node('section');
@@ -353,47 +372,55 @@ async function start(db) {
       const pass = Object.assign(node('input'), {
         type: 'password',
         required: true,
-        autocomplete: 'current-password',
+        autocomplete: createMode ? 'new-password' : 'current-password',
+        minLength: createMode ? 12 : 1,
         maxLength: 128,
       });
       const labelE = node('label', 'E-mail');
       labelE.append(email);
       const labelP = node('label', 'Senha');
       labelP.append(pass);
-      const submit = node('button', 'Entrar');
+      const submit = node('button', createMode ? 'Criar conta' : 'Entrar');
+      if (createMode)
+        labelP.append(node('small', 'Use pelo menos 12 caracteres. Você receberá um link por e-mail.'));
       submit.type = 'submit';
       form.append(labelE, labelP, submit);
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         submit.disabled = true;
-        say('Entrando…');
+        const registering = createMode;
+        const credentials = { email: email.value.trim(), password: pass.value };
+        say(registering ? 'Solicitando cadastro…' : 'Entrando…');
         try {
-          const { error, data } = await db.auth.signInWithPassword({
-            email: email.value.trim(),
-            password: pass.value,
-          });
-          pass.value = '';
-          if (error) throw error;
-          await enqueue(data.session);
+          if (registering) {
+            const { error } = await db.auth.signUp({
+              ...credentials,
+              options: { emailRedirectTo: new URL('./', location.href).href },
+            });
+            if (error) throw error;
+            say('Se o endereço puder ser cadastrado, você receberá um link para confirmar.');
+          } else {
+            const { error, data } = await db.auth.signInWithPassword(credentials);
+            if (error) throw error;
+            await enqueue(data.session);
+          }
         } catch (err) {
           say(errorText(err));
         } finally {
+          pass.value = '';
           submit.disabled = false;
         }
       });
       if (settings.signup && !maintenance) {
         form.append(
-          action('Criar conta', async () => {
-            if (!form.reportValidity()) return;
-            if (pass.value.length < 12) return say('Crie uma senha com pelo menos 12 caracteres.');
-            const { error } = await db.auth.signUp({
-              email: email.value.trim(),
-              password: pass.value,
-              options: { emailRedirectTo: new URL('./', location.href).href },
-            });
-            pass.value = '';
-            if (error) throw error;
-            say('Se o endereço puder ser cadastrado, você receberá um link para confirmar.');
+          action(createMode ? 'Já tenho uma conta' : 'Criar conta', () => {
+            if (submit.disabled) return;
+            createMode = !createMode;
+            message = '';
+            draw();
+            const field = dialog.querySelector('input[type=email]');
+            field.value = email.value;
+            field.focus();
           }),
         );
       }
@@ -406,13 +433,23 @@ async function start(db) {
       if (!bypass) {
         content.append(node('p', 'Para reabrir o site, entre na Central DEV e confirme o segundo fator.'));
       } else {
-        content.append(action('Reabrir site', async () => {
-          if (!confirm('Encerrar a manutenção e liberar o acesso para todos?')) return;
-          const { data, error } = await db.rpc('op_dev', { op: 'reopen', p: {} });
-          if (error || !data?.ok) return say(data?.error || 'Não foi possível reabrir. Confira a permissão de manutenção e o segundo fator na Central DEV.');
-          await recheck();
-          say(maintenance ? 'A manutenção continua ativa. Verifique a Central DEV.' : 'Site reaberto para todos.');
-        }));
+        content.append(
+          action('Reabrir site', async () => {
+            if (!confirm('Encerrar a manutenção e liberar o acesso para todos?')) return;
+            const { data, error } = await db.rpc('op_dev', { op: 'reopen', p: {} });
+            if (error || !data?.ok)
+              return say(
+                data?.error ||
+                  'Não foi possível reabrir. Confira a permissão de manutenção e o segundo fator na Central DEV.',
+              );
+            await recheck();
+            say(
+              maintenance
+                ? 'A manutenção continua ativa. Verifique a Central DEV.'
+                : 'Site reaberto para todos.',
+            );
+          }),
+        );
       }
     }
     if (admin)
@@ -522,6 +559,14 @@ async function start(db) {
     draw();
     if (!dialog.open) dialog.showModal();
   };
+  dialog.addEventListener('close', () => {
+    createMode = false;
+  });
+  window.addEventListener('account-open', (event) => {
+    event.preventDefault();
+    createMode = event.detail?.signup === true;
+    open();
+  });
   button.addEventListener('click', open);
   if (location.hash === '#conta') open();
   controls.append(

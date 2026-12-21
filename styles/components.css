@@ -1,0 +1,2478 @@
+/* 11-componentes */
+/* ===== Padronização geral do site ===== */
+/* Escala de texto única para rótulos e valores */
+small,
+.stat-card span,
+.dlg-stat span,
+.dt-box span,
+.bonus-3 small,
+.sk-head {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.stat-card strong,
+.dlg-stat strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.stat-grid-3,
+.dlg-stats {
+  gap: var(--sp-2);
+}
+.stat-grid-3 {
+  margin-bottom: var(--sp-3);
+}
+/* Agente: identificação e atributos */
+.id-fields input,
+.id-fields .csel-btn,
+.sk-extra input {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 5px 2px;
+  transition:
+    border-color var(--motion-ui),
+    background var(--motion-ui);
+}
+.id-fields input:focus,
+.sk-extra input:focus {
+  border-bottom-color: var(--accent-hi);
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+.attr-node {
+  border-radius: 50%;
+}
+.attr-node input {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.attr-node button {
+  transition:
+    color var(--motion-ui),
+    transform var(--motion-ui) var(--ease);
+}
+/* Perícias */
+.sk-head {
+  padding: 0 var(--sp-2) var(--sp-1);
+}
+.sk-row {
+  padding: var(--sp-1) var(--sp-2);
+  gap: var(--sp-2);
+  align-items: center;
+}
+.sk-row input {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sk-die-ico {
+  transition:
+    transform var(--motion-ui) var(--ease),
+    opacity var(--motion-ui);
+}
+/* Diálogos: cabeçalho, seções, linhas e rodapé */
+dialog {
+  padding: var(--sp-4);
+}
+dialog h3 {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+dialog label {
+  margin-bottom: var(--sp-3);
+}
+.dlg-section-title {
+  color: var(--accent-hi);
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+.dlg-hint {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.dlg-row {
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.dlg-stat {
+  padding: var(--sp-3);
+  text-align: center;
+}
+.dlg-foot {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  display: flex;
+  justify-content: flex-end;
+}
+.dlg-foot button {
+  min-width: 92px;
+}
+/* Configurações, temas e cores */
+.cfg-tabs {
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--row);
+  border-radius: var(--r-md);
+}
+.cfg-tab-btn {
+  transition:
+    background var(--motion-ui),
+    color var(--motion-ui);
+}
+.cfg-tab-btn.on {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+}
+.theme-grid {
+  gap: var(--sp-2);
+}
+.theme-pill {
+  padding: var(--sp-2) var(--sp-3);
+  cursor: pointer;
+}
+.cp-item {
+  padding: var(--sp-2) var(--sp-3);
+  gap: var(--sp-3);
+}
+.cp-sw {
+  border-radius: var(--r-md);
+}
+.color-custom-grid {
+  gap: var(--sp-2);
+}
+/* Agentes salvos */
+.slots-toolbar,
+.slots-actions-row {
+  gap: var(--sp-2);
+}
+/* Menu suspenso (seletores) */
+.csel-btn {
+  border-radius: var(--r-sm);
+}
+/* ===== Combate e Inventário: mesmo estilo de Rituais/Habilidades ===== */
+.cb {
+  gap: var(--sp-3);
+}
+/* Cabeçalhos de seção */
+.cb .cb-head {
+  margin: var(--sp-4) 0 var(--sp-2);
+  padding: 0;
+  gap: var(--sp-2);
+}
+.cb .cb-head span {
+  color: var(--accent-hi) !important;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: 1;
+}
+.cb .cb-head span::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  background: var(--accent-hi);
+  flex: none;
+}
+.cb .cb-head span::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+}
+/* Painel de defesa/atributos = cartões de estatística */
+.cb-hud {
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+.cb-stat {
+  clip-path: none;
+  box-shadow: var(--hair);
+}
+.cb-load,
+.cb-cat {
+  clip-path: none;
+  border-radius: var(--r-md);
+  background: var(--panel);
+  border: 1px solid var(--line-soft) !important;
+  box-shadow: var(--hair);
+}
+.cb-stat small,
+.cb-load-n small,
+.cb-pat small {
+  font:
+    600 var(--fs-xs) 'Special Elite',
+    'Courier New',
+    monospace;
+  letter-spacing: 0.06em;
+}
+.cb-stat strong {
+  font:
+    700 24px/1.1 'Special Elite',
+    'Courier New',
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+.cb-stat em {
+  font:
+    500 var(--fs-xs) 'Special Elite',
+    'Courier New',
+    monospace;
+  letter-spacing: 0;
+}
+.cb-load {
+  padding: var(--sp-3) var(--sp-4);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+.cb .cb-load-n strong {
+  font:
+    700 20px/1 'Special Elite',
+    'Courier New',
+    monospace;
+}
+.cb-bar,
+.cb-bar div {
+  clip-path: none;
+  border-radius: 999px;
+}
+.cb-meter {
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cb-cats {
+  gap: var(--sp-2);
+}
+.cb-cat {
+  padding: var(--sp-2);
+}
+.cb-cat b {
+  font:
+    700 13px 'Courier Prime',
+    'Courier New',
+    monospace;
+}
+.cb-cat em {
+  font:
+    700 12px 'Courier Prime',
+    'Courier New',
+    monospace;
+}
+/* Armas e itens = item-card (mesmo cartão dos Rituais/Habilidades) */
+.cb-w,
+.cb-i {
+  border: 1px solid var(--line-soft) !important;
+  border-left: 3px solid var(--line) !important;
+  border-radius: var(--r-md);
+  background: var(--panel);
+  box-shadow: var(--hair);
+  padding: var(--sp-3) var(--sp-4) !important;
+  margin-bottom: var(--sp-3) !important;
+  gap: var(--sp-3);
+}
+.cb-w.fav {
+  border-left-color: var(--accent-hi) !important;
+  background: linear-gradient(135deg, var(--accent-soft), var(--panel) 70%);
+}
+.cb-w h4,
+.cb-i-main h4,
+.cb .cb-i .item-top h4 {
+  font: 700 18.5px/1.2 var(--f-name, 'Special Elite', 'Courier New', monospace);
+  letter-spacing: 0.2px;
+  text-transform: none;
+  color: var(--text);
+  margin: 0;
+}
+.cb-w header {
+  margin: 0;
+}
+.cb-tag,
+.cb-i-cat,
+.badge {
+  font:
+    700 var(--fs-xs) 'Special Elite',
+    'Courier New',
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px var(--sp-2);
+  border-radius: 999px;
+  background: var(--row);
+  border: 1px solid var(--line-soft);
+  color: var(--muted);
+}
+.cb-i-esp {
+  flex-direction: row;
+  gap: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-weight: 600;
+}
+.cb-i-tags {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+/* Botões de rolagem = mesmas "pílulas" dos rituais */
+.cb-rolls {
+  gap: var(--sp-1);
+}
+.cb-roll,
+.cb-roll:first-child,
+.cb-roll:last-child {
+  clip-path: none;
+  margin: 0 !important;
+  border-radius: var(--r-sm);
+  background: rgba(0, 0, 0, 0.3) !important;
+  border: 0 !important;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition:
+    background var(--motion-ui),
+    color var(--motion-ui),
+    transform 0.12s var(--ease);
+}
+.cb-roll b {
+  font:
+    700 15px/1.1 'Special Elite',
+    'Courier New',
+    monospace;
+  letter-spacing: 0.02em;
+}
+.cb-roll i {
+  font:
+    600 9px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 0.1em;
+}
+.cb-roll:hover {
+  background: var(--tab-active-bg) !important;
+  color: var(--tab-active-fg);
+}
+/* Descrição e ações iguais às dos Rituais */
+.cb-desc {
+  font:
+    400 13px/1.5 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 0;
+  color: #e8e4ec;
+}
+.cb-w footer,
+.cb-i-act {
+  gap: var(--sp-2);
+  justify-content: flex-end;
+}
+.cb .mini-btn,
+.cb .mini-btn.on {
+  border: 1px solid var(--line) !important;
+  background: rgba(255, 255, 255, 0.07);
+  min-width: 72px;
+  box-shadow: none;
+}
+.cb .mini-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-hi) !important;
+  box-shadow: none;
+  color: var(--text);
+}
+.cb .mini-btn.danger:hover {
+  background: rgba(200, 30, 50, 0.38);
+  border-color: #ff6b7d !important;
+  box-shadow: none;
+  color: #fff;
+}
+.cb .mini-btn.on {
+  color: var(--accent-hi);
+}
+.cb .fav-note {
+  font:
+    600 var(--fs-xs) 'Special Elite',
+    'Courier New',
+    monospace;
+  letter-spacing: 0.02em;
+}
+.cb-add {
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  min-height: 30px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.cb-empty {
+  padding: var(--sp-4);
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+}
+/* Inventário (grade antiga), se presente */
+.inv-item,
+.inv-cell {
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-soft);
+  background: var(--panel);
+}
+.inv-titulo,
+.inv-head {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+}
+.inv-cap-bar,
+.inv-cap-fill {
+  border-radius: 999px;
+  clip-path: none;
+}
+/* ===== Paisagem: abas das colunas do meio e da direita simétricas (mesma altura, topo, fonte e espaçamento) ===== */
+/* ===== Listra de baixo das abas: não passa mais das pontas recortadas ===== */
+.portrait-nav,
+.sub-tabs,
+.main-tabs,
+.status-strip {
+  background:
+    linear-gradient(var(--strip-line, var(--tab-active-bg)), var(--strip-line, var(--tab-active-bg))) 16px
+      89% / calc(100% - 32px) 2px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)),
+    var(--seg, var(--dlg-bg, #111));
+}
+/* ===== Losango do tema -> emblema (sem fundo, assume a cor de cada tema) ===== */
+.theme-swatch {
+  width: 24px !important;
+  height: 24px !important;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none !important;
+  flex: none;
+  -webkit-mask: var(--icone-ordem) center/contain no-repeat;
+  mask: var(--icone-ordem) center/contain no-repeat;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.55));
+}
+/* ===== Títulos das janelas (Armas, Inventário, etc.): losango -> emblema na cor do tema ===== */
+dialog h3::before,
+dialog h3::after {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font-size: 0;
+  background-color: var(--accent-hi);
+  -webkit-mask: var(--icone-ordem) center/contain no-repeat;
+  mask: var(--icone-ordem) center/contain no-repeat;
+}
+/* ===== Losango antes dos títulos de seção (Armas, Inventário, etc.) -> emblema na cor do tema ===== */
+.cb .cb-head span::before,
+.panel-scroll > .cfg-sec-title::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  rotate: none;
+  flex: none;
+  background: var(--accent-hi);
+  -webkit-mask: var(--icone-ordem) center/contain no-repeat;
+  mask: var(--icone-ordem) center/contain no-repeat;
+}
+.panel-scroll > .cfg-sec-title::before {
+  margin-right: 6px;
+}
+/* ===== Meus temas (salvos pelo usuário) ===== */
+.sv-theme-new {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  margin-bottom: 10px;
+}
+.sv-theme-new input {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+}
+.sv-theme-new .mini-btn {
+  white-space: nowrap;
+}
+.sv-theme-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+.sv-theme-row {
+  display: flex;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.sv-theme-pill {
+  flex: 1;
+  min-width: 0;
+}
+.sv-theme-pill span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sv-theme-del {
+  width: 30px;
+  min-width: 30px !important;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+.sv-theme-empty {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+/* ===== Símbolos dos elementos: mesma caixa, mesmo centro, mesmo peso visual ===== */
+.rit-card .rit-sigil {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.rit-card .rit-sigil img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+}
+/* Aba Habilidades */
+.panel-scroll .item-card.hab-card,
+.panel-scroll .item-card.trail-card {
+  position: relative;
+  padding: var(--sp-3) 14px 10px 17px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
+}
+.panel-scroll .item-card.hab-card::before,
+.panel-scroll .item-card.trail-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent-bar);
+}
+.hab-card .item-top,
+.trail-card .item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.hab-card .item-top h4,
+.trail-card .item-top h4 {
+  font-size: 15.5px;
+  letter-spacing: 0.2px;
+  line-height: 1.25;
+}
+.hab-card .rit-desc,
+.trail-card .rit-desc {
+  font:
+    400 13px/1.55 'Courier Prime',
+    'Courier New',
+    monospace;
+  color: #e4e0e8;
+}
+.hab-card .rit-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+.hab-card .mini-btn[data-a='cast'],
+.trail-card .mini-btn[data-a='cast-old'] {
+  background: var(--accent);
+  border: 1px solid var(--accent-hi);
+  color: #fff;
+  white-space: nowrap;
+}
+.hab-card .mini-btn[data-a='cast']:hover,
+.trail-card .mini-btn[data-a='cast-old']:hover:not(:disabled) {
+  filter: brightness(1.2);
+}
+.trail-card .mini-btn[data-a='cast-old']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.trail-card .badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-hi);
+  color: var(--accent-hi);
+  white-space: nowrap;
+}
+.hab-card .mini-btn.danger {
+  color: #ff8da1;
+  border-color: rgba(255, 141, 161, 0.35);
+}
+.hab-card .mini-btn.danger:hover {
+  background: rgba(255, 80, 110, 0.16);
+  border-color: #ff8da1;
+}
+.item-card.hab-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 22px var(--sp-4);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: transparent;
+}
+.hab-empty b {
+  color: var(--text);
+  font:
+    700 13px 'Courier Prime',
+    'Courier New',
+    monospace;
+}
+.hab-empty span {
+  font-size: 12px;
+  line-height: 1.45;
+  max-width: 30ch;
+  text-align: center;
+}
+.btn-outline[data-l='hab'] {
+  width: 100%;
+  margin-top: 4px;
+  border-style: dashed;
+  transition:
+    background var(--motion-ui),
+    border-color var(--motion-ui);
+}
+.btn-outline[data-l='hab']:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-hi);
+  border-style: solid;
+}
+.hab-card .rit-desc,
+.trail-card .rit-desc {
+  margin-bottom: 0;
+}
+.trail-card .rit-actions {
+  margin-top: 10px;
+}
+/* Catálogo e munição */
+.cat-tabs {
+  margin-bottom: 10px;
+}
+.cat-tabs .mini-btn.on {
+  background: var(--accent);
+  border-color: var(--accent-hi);
+  color: #fff;
+}
+.cat-row .mini-btn.on {
+  background: var(--accent);
+  border-color: var(--accent-hi);
+  color: #fff;
+}
+.cat-q {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.cat-list {
+  display: flex;
+  flex-direction: column;
+}
+.cat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--line-soft);
+}
+.cat-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cat-info b {
+  font-size: 13px;
+}
+.cat-info small {
+  color: var(--muted);
+}
+.cat-row .mini-btn {
+  flex: none;
+  white-space: nowrap;
+}
+#dlg.cat-dlg {
+  width: min(660px, 94vw);
+}
+.cat-top {
+  position: sticky;
+  top: -14px;
+  z-index: 3;
+  margin: -14px -16px 10px;
+  padding: var(--sp-3) var(--sp-4) 10px;
+  background: var(--dlg-bg);
+  border-bottom: 1px solid var(--line-soft);
+}
+.cat-tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.cat-tabs::-webkit-scrollbar {
+  display: none;
+}
+.cat-tabs .mini-btn {
+  flex: none;
+}
+.cat-q {
+  margin: 0 !important;
+}
+.cat-list {
+  max-height: none !important;
+  overflow: visible !important;
+  gap: var(--sp-2);
+}
+.cat-row {
+  align-items: flex-start;
+  padding: 10px var(--sp-3);
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent 70%);
+  border-left: 3px solid var(--accent);
+}
+.cat-info b {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font:
+    700 14px 'Courier Prime',
+    'Courier New',
+    monospace;
+}
+.cat-info .own {
+  font:
+    700 10px 'Courier Prime',
+    'Courier New',
+    monospace;
+  font-style: normal;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-hi);
+  border: 1px solid var(--accent-hi);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-top: 5px;
+}
+.chip {
+  font:
+    600 10.5px 'Courier Prime',
+    'Courier New',
+    monospace;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-ctrl);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line-soft);
+  color: #ddd;
+}
+.cat-info small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.cat-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+}
+.cat-btns .mini-btn.add {
+  background: var(--accent);
+  border: 1px solid var(--accent-hi);
+  color: #fff;
+}
+.cat-btns .mini-btn.add.on {
+  background: #1f5c36;
+  border-color: #5fd68a;
+}
+/* pips de munição */
+.qm-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+}
+.qm-step b {
+  min-width: 24px;
+  text-align: center;
+  font:
+    700 13px 'Courier Prime',
+    'Courier New',
+    monospace;
+}
+.qm-step .mini-btn {
+  width: 28px;
+  padding: var(--sp-1) 0;
+  text-align: center;
+}
+.cb-empty b {
+  color: var(--accent-hi);
+}
+@media (max-width: 560px) {
+  .cat-row {
+    flex-direction: column;
+  }
+  .cat-btns {
+    flex-direction: row;
+    width: 100%;
+  }
+  .cat-btns .mini-btn {
+    flex: 1;
+  }
+}
+/* Contagem de munição v3 (limpa) */
+/* Padronização global */
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+button,
+[data-a] {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* ===== INVENTÁRIO v2 — painel de carga + cartões de item (mesma anatomia de Habilidades/Rituais) ===== */
+.com-inv {
+  --cat-0: var(--accent-hi);
+  --cat-I: var(--accent-hi);
+  --cat-II: var(--accent-hi);
+  --cat-III: var(--accent-hi);
+  --cat-IV: var(--accent-hi);
+  --ok: #5fd68a;
+  --warn: #f0a040;
+  --bad: #ff5b6e;
+}
+/* --- painel de carga --- */
+.com-inv .inv-load {
+  position: relative;
+  overflow: hidden;
+  padding: var(--sp-3) 14px 14px 17px;
+  margin: 0 0 var(--sp-3);
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--hair);
+}
+.com-inv .inv-load::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent-bar);
+}
+.com-inv .inv-load-top {
+  border-bottom: 1px solid var(--line-soft);
+}
+.com-inv .inv-load-n {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.com-inv .inv-load small,
+.com-inv .inv-pat small {
+  font: 700 10px/1 var(--f-nav);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.com-inv .inv-load-n strong {
+  font: 600 30px/1 var(--f-num);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.com-inv .inv-load-n strong i {
+  font: 500 15px var(--f-num);
+  font-style: normal;
+  color: var(--muted);
+  margin-left: 3px;
+}
+.com-inv .inv-load-n strong.over {
+  color: var(--bad);
+}
+.com-inv .inv-status {
+  margin-left: auto;
+  align-self: center;
+  font:
+    700 10px/1.2 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: var(--sp-1) 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.com-inv .inv-status.ok {
+  color: var(--ok);
+}
+.com-inv .inv-status.warn {
+  color: var(--warn);
+}
+.com-inv .inv-status.bad {
+  color: var(--bad);
+}
+.com-inv .inv-pat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  flex: none;
+}
+.com-inv .inv-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.com-inv .inv-bar div {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-hi));
+  transition: width var(--motion-ui) var(--ease);
+}
+.com-inv .inv-bar div.over {
+  background: linear-gradient(90deg, #c2283f, var(--bad));
+}
+.com-inv .inv-cats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-top: 12px;
+}
+.com-inv .inv-cat {
+  --c: var(--cat-0);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 6px var(--sp-2);
+  padding: 7px var(--sp-2) var(--sp-2);
+}
+.com-inv .inv-cat:nth-child(1) {
+  --c: var(--cat-I);
+}
+.com-inv .inv-cat:nth-child(2) {
+  --c: var(--cat-II);
+}
+.com-inv .inv-cat:nth-child(3) {
+  --c: var(--cat-III);
+}
+.com-inv .inv-cat:nth-child(4) {
+  --c: var(--cat-IV);
+}
+.com-inv .inv-cat-n {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font: 700 14px/1 var(--f-num);
+  color: var(--c);
+}
+.com-inv .inv-cat-n small {
+  font: 700 7.5px/1 var(--f-nav);
+  letter-spacing: 1px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.com-inv .inv-cat em {
+  font: 600 15px/1 var(--f-num);
+  font-style: normal;
+  color: var(--text);
+  text-align: right;
+}
+.com-inv .inv-cat em i {
+  font: 500 11px var(--f-num);
+  font-style: normal;
+  color: var(--muted);
+}
+.com-inv .inv-cat-meter {
+  grid-column: 1/-1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.com-inv .inv-cat-meter div {
+  height: 100%;
+  background: var(--c);
+  border-radius: 2px;
+}
+.com-inv .inv-cat.over .inv-cat-meter div {
+  background: var(--bad);
+}
+.com-inv .inv-cat.off {
+  opacity: 0.5;
+}
+/* --- cartão de item --- */
+.com-inv .inv-card {
+  --c: var(--cat-0);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: var(--sp-3) 14px 10px 17px;
+  margin: 0 0 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 13%, transparent) 0%, var(--panel) 62%);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--hair);
+  clip-path: none;
+}
+.com-inv .inv-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--c);
+}
+.com-inv .inv-card[data-cat='I'] {
+  --c: var(--cat-I);
+}
+.com-inv .inv-card[data-cat='II'] {
+  --c: var(--cat-II);
+}
+.com-inv .inv-card[data-cat='III'] {
+  --c: var(--cat-III);
+}
+.com-inv .inv-card[data-cat='IV'] {
+  --c: var(--cat-IV);
+}
+.com-inv .inv-card-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.com-inv .inv-medal {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: color-mix(in srgb, var(--c) 16%, rgba(0, 0, 0, 0.35));
+  border: 1px solid color-mix(in srgb, var(--c) 65%, transparent);
+}
+.com-inv .inv-medal small {
+  font: 700 7.5px/1 var(--f-nav);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.com-inv .inv-medal b {
+  font: 700 17px/1 var(--f-num);
+  color: var(--c);
+}
+.com-inv .inv-card-title {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.com-inv .inv-card-title h4 {
+  margin: 0;
+  line-height: 1.15;
+  font-family: var(--f-name);
+  font-weight: 700;
+  font-size: 18.5px;
+  letter-spacing: 0.2px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.com-inv .inv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.com-inv .inv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font:
+    600 10.5px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  padding: 3px var(--sp-2);
+  border-radius: 999px;
+  background: var(--row);
+  border: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+.com-inv .inv-chip.qty {
+  color: var(--accent-hi);
+  border-color: var(--accent-hi);
+  background: var(--accent-soft);
+}
+.com-inv .inv-card .inv-desc {
+  padding: 0;
+  margin: 10px 0 0 !important;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+  font:
+    400 13px/1.55 'Courier Prime',
+    'Courier New',
+    monospace;
+  color: #e4e0e8;
+}
+.com-inv .inv-card-act {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+.com-inv .inv-card-act .mini-btn {
+  min-width: 72px;
+}
+.com-inv .inv-card:hover {
+  border-color: var(--line);
+}
+.com-inv .cb-empty-inv {
+  margin-bottom: 10px;
+}
+@media (max-width: 360px) {
+  .com-inv .inv-load-top {
+    flex-wrap: wrap;
+  }
+  .com-inv .inv-status {
+    margin-left: 0;
+    order: 3;
+  }
+}
+/* ===== Inventário v3: patente centralizada + catálogo no estilo do Grimório de Rituais ===== */
+.com-inv .inv-load-top {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+.com-inv .inv-load-n,
+.com-inv .inv-pat {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+}
+.com-inv .inv-pat .csel-btn {
+  font: 600 18px/1.1 var(--f-num);
+  gap: 6px;
+}
+.com-inv .inv-status-row {
+  display: flex;
+  justify-content: center;
+  margin: -2px 0 10px;
+}
+.com-inv .inv-status {
+  margin: 0;
+}
+.com-inv .inv-load-n strong.warn {
+  color: var(--warn);
+}
+.com-inv .inv-bar div.warn {
+  background: linear-gradient(90deg, #b36a24, var(--warn));
+}
+.com-inv .inv-load-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-1) var(--sp-3);
+  margin: -5px 0 10px;
+  color: var(--muted);
+  font:
+    600 10px/1.3 'Courier Prime',
+    'Courier New',
+    monospace;
+}
+.com-inv .inv-load-meta b {
+  color: var(--text);
+  font-weight: 700;
+}
+.com-inv .inv-status-row {
+  gap: var(--sp-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cat-dlg .cat-grid {
+  gap: 7px;
+  max-height: none !important;
+}
+.cat-tile {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: var(--sp-2) 10px !important;
+  position: relative;
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+}
+.cat-tile .cat-medal {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-hi);
+}
+.cat-tile .cat-medal small {
+  font: 700 6.5px/1 var(--f-nav);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cat-tile .cat-medal b {
+  font: 700 14px/1 var(--f-num);
+  color: var(--accent-hi);
+}
+.cat-tile-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.cat-tile-n {
+  font:
+    600 13px/1.2 'Courier Prime',
+    'Courier New',
+    monospace;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.cat-tile-txt small {
+  color: var(--muted);
+  font:
+    500 11px/1.3 'Courier Prime',
+    'Courier New',
+    monospace;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.cat-tile-tag {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font:
+    700 9px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  font-style: normal;
+  letter-spacing: 0.03em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-hi);
+  border: 1px solid var(--accent-hi);
+}
+.cat-tile-tag.ok {
+  background: #1f5c36;
+  border-color: #5fd68a;
+  color: #d7ffe6;
+}
+.cat-tile.on {
+  border-color: var(--accent-hi) !important;
+}
+@media (max-width: 560px) {
+  .cat-dlg .cat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* ===== Patente ao lado da carga + tela travada na horizontal ===== */
+.com-inv .inv-load-top {
+  align-items: center;
+  justify-content: space-between;
+}
+.com-inv .inv-load-n {
+  align-items: flex-start;
+  text-align: left;
+}
+.com-inv .inv-pat {
+  border-left: 0;
+  align-items: flex-end;
+  text-align: right;
+}
+.com-inv .inv-pat .csel,
+.com-inv .inv-pat .csel-btn {
+  justify-content: flex-end;
+  text-align: right;
+}
+html,
+body {
+  overflow-x: hidden !important;
+  overscroll-behavior-x: none;
+  max-width: 100vw;
+}
+html,
+body,
+#app,
+.panel-scroll {
+  touch-action: pan-y;
+}
+.cat-tabs,
+.cat-tabs * {
+  touch-action: pan-x pan-y;
+}
+/* ===== Armas v2: cartão + contagem de munição no estilo das barras de Vida/Sanidade/Esforço ===== */
+.com-inv .wp-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-3) 14px 10px 17px;
+  margin: 0 0 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--hair);
+}
+.com-inv .wp-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent-bar);
+}
+.com-inv .wp-card.fav {
+  border-color: var(--accent-hi);
+}
+.com-inv .wp-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.com-inv .wp-top .inv-medal {
+  --c: var(--accent-hi);
+}
+.com-inv .wp-card h4 {
+  margin: 0;
+  line-height: 1.15;
+  font-family: var(--f-name);
+  font-weight: 700;
+  font-size: 18.5px;
+  letter-spacing: 0.2px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.com-inv .wp-card .cb-rolls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.com-inv .wp-card .cb-roll {
+  margin: 0;
+  min-height: 46px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--line-soft);
+}
+.com-inv .wp-card .cb-roll:hover {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+  border-color: var(--tab-active-bg);
+}
+.com-inv .wp-card .cb-roll:hover i {
+  color: inherit;
+}
+.com-inv .wp-card footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+.com-inv .wp-card footer .mini-btn {
+  min-width: 72px;
+}
+.com-inv .wp-card .fav-note {
+  font:
+    600 11px 'Courier Prime',
+    'Courier New',
+    monospace;
+  color: var(--accent-hi);
+}
+.com-inv .wp-card footer:not(:has(*)) {
+  display: none;
+}
+.com-inv .wp-card footer:has(> span:only-child) {
+  display: none;
+}
+/* ===== Catálogo de armas v2 ===== */
+.cat-subs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+/* 12-disposicao */
+.cat-subs .mini-btn {
+  flex: 1;
+}
+.cat-subs .mini-btn.on {
+  background: var(--accent-soft);
+  border-color: var(--accent-hi);
+  color: var(--text);
+}
+.cat-group {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 0;
+  font: 700 11px/1 var(--f-nav);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+}
+.cat-group:first-child {
+  margin-top: 0;
+}
+.cat-group::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+  order: 1;
+}
+.cat-group i {
+  font-style: normal;
+  color: var(--muted);
+  order: 2;
+}
+.cat-tile-arm {
+  align-items: flex-start !important;
+  padding: 10px !important;
+}
+.cat-tile-arm .cat-medal {
+  width: 38px;
+  height: 38px;
+  margin-top: 1px;
+}
+.cat-tile-arm .cat-tile-txt {
+  gap: 5px;
+}
+.ct-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+.ct-stats b,
+.ct-stats i {
+  font:
+    600 10.5px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  font-style: normal;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--row);
+  border: 1px solid var(--line-soft);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ct-stats b {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-color: var(--accent-hi);
+  font-family: var(--f-num);
+  font-size: 11.5px;
+  letter-spacing: 0.3px;
+}
+.cat-tile-arm .cat-tile-tag {
+  top: 6px;
+  right: 6px;
+}
+.cat-tile-arm .cat-tile-n {
+  padding-right: 62px;
+}
+/* ===== Barra de munição v3 ===== */
+.wp-ammo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.wp-am-line {
+  flex: 1;
+  height: 5px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+}
+.wp-am-line i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width var(--motion-ui);
+}
+.wp-ammo .mini-btn {
+  flex: none;
+  min-width: 80px;
+}
+.wp-ammo .mini-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* ===== Cartões padronizados (armas e inventário) ===== */
+.com-inv .wp-card,
+.com-inv .inv-card.item-card[data-cat] {
+  --c: var(--accent-hi);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-3) 14px var(--sp-3) 17px;
+  margin: 0 0 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--hair);
+}
+.com-inv .wp-card::before,
+.com-inv .inv-card.item-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent-bar);
+}
+.com-inv .wp-card .wp-top,
+.com-inv .item-card .inv-card-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.com-inv .wp-card .cb-rolls {
+  margin-top: 10px;
+}
+.com-inv .item-card .inv-desc {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font:
+    400 13px/1.55 'Courier Prime',
+    'Courier New',
+    monospace;
+  color: #e4e0e8;
+}
+/* ===== Controles de conjuração ===== */
+/* ===== Menu de escolhas (seletores) no padrão do site ===== */
+.csel-menu {
+  background: var(--dlg-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-1);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.csel-menu.show {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.csel-opt {
+  position: relative;
+  min-height: 36px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font:
+    700 13px/1.1 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.csel-opt:hover {
+  padding-left: 12px;
+  border: 0;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.csel-opt:active {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+}
+.csel-opt.sel,
+.csel-opt.sel:hover {
+  border: 0;
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+  font-weight: 800;
+}
+.csel-opt > span:last-child:not(:first-child) {
+  font:
+    700 12px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 0;
+}
+/* ===== Filtros de rituais (elemento e círculo) ===== */
+.rit-fil {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: none;
+  margin: 0 0 10px;
+  padding: 10px 10px var(--sp-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.18));
+}
+.rf-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rf-lbl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    700 10.5px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rf-lbl::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+}
+.rf-grid {
+  display: grid;
+  gap: 6px;
+}
+.rf-el {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.rf-ci {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rf-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 2px;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--motion-ui),
+    color var(--motion-ui),
+    border-color var(--motion-ui),
+    transform 0.1s;
+}
+.rf-chip img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+  transition: filter var(--motion-ui);
+}
+.rf-chip b {
+  font:
+    700 18px/1 'Special Elite',
+    'Courier New',
+    monospace;
+}
+.rf-chip small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    700 10px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.rf-chip:active {
+  transform: scale(0.96);
+}
+.rf-chip.on {
+  color: var(--tab-active-fg);
+}
+.rf-chip.on img {
+  filter: brightness(0);
+}
+.rf-chip.on small {
+  opacity: 1;
+}
+.rf-clear {
+  align-self: center;
+  padding: var(--sp-1) 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font:
+    600 11.5px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.rf-clear:hover {
+  color: var(--text);
+}
+/* ===== Anotações (padronizadas com Habilidades) ===== */
+.btn-outline[data-l='anot'] {
+  width: 100%;
+  margin-top: 4px;
+  border-style: dashed;
+  transition:
+    background var(--motion-ui),
+    border-color var(--motion-ui);
+}
+.btn-outline[data-l='anot']:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-hi);
+  border-style: solid;
+}
+.anot-card.pinned {
+  border-color: var(--accent-hi);
+}
+.anot-card .rit-desc {
+  margin-bottom: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.anot-card .anot-desc.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+}
+.anot-more {
+  display: block;
+  margin: 6px 0 0;
+  padding: var(--sp-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-hi);
+  font:
+    700 12px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.anot-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.anot-card .rit-actions {
+  margin-top: 10px;
+}
+.rit-top .rit-btns {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 36px;
+}
+.rit-top .rit-btns .rit-grim {
+  flex: 1;
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  border: 1px solid var(--accent-hi);
+  border-radius: var(--r-sm);
+  background: linear-gradient(180deg, var(--accent-soft), rgba(0, 0, 0, 0.38));
+  color: var(--text);
+  font:
+    700 13px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--motion-ui),
+    color var(--motion-ui),
+    transform 0.1s;
+}
+.rit-top .rit-btns .rit-grim:active {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+  transform: scale(0.98);
+}
+@media (hover: hover) {
+  .rit-top .rit-btns .rit-grim:hover {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+  }
+}
+/* ===== Rituais & Ações: cabeçalhos, botões e estados vazios padronizados ===== */
+.sec-hd {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+  margin: var(--sp-4) 0 var(--sp-2);
+  padding: 0;
+}
+.sec-hd:first-child {
+  margin-top: 2px;
+}
+.sec-hd span {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: 1;
+  min-width: 0;
+  color: var(--accent-hi);
+}
+.sec-hd span::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  background: var(--accent-hi);
+  flex: none;
+}
+.sec-hd span::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+}
+.sec-hd i {
+  font:
+    700 11px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  font-style: normal;
+  color: var(--accent-hi);
+}
+.sec-add {
+  flex: none;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--motion-ui),
+    border-color var(--motion-ui);
+}
+.sec-add:active {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+}
+@media (hover: hover) {
+  .sec-add:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-hi);
+  }
+}
+.panel-scroll .hab-empty,
+.panel-scroll .cb-empty,
+.cb .cb-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 22px var(--sp-4);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: transparent;
+  text-align: center;
+  color: var(--muted);
+  font:
+    400 12px/1.45 'Courier Prime',
+    'Courier New',
+    monospace;
+}
+.panel-scroll .hab-empty b,
+.panel-scroll .cb-empty b {
+  color: var(--text);
+  font:
+    700 13px 'Courier Prime',
+    'Courier New',
+    monospace;
+}
+.panel-scroll .hab-empty span {
+  max-width: 32ch;
+}
+/* ===== Símbolo do emblema no lugar dos losangos ===== */
+:root {
+  --emblem: url(../assets/emblem.png);
+}
+.cb .cb-head span::before,
+.panel-scroll > .cfg-sec-title::before,
+.sec-hd span::before,
+dialog h3::before,
+dialog h3::after {
+  content: '';
+  display: block;
+  width: 17px;
+  height: 17px;
+  rotate: none;
+  flex: none;
+  font-size: 0;
+  background: var(--accent-hi);
+  -webkit-mask: var(--emblem) center/contain no-repeat;
+  mask: var(--emblem) center/contain no-repeat;
+}
+/* ===== Conjurar (harmonizado) ===== */
+.rit-drawer {
+  padding: var(--sp-3) 14px 14px;
+}
+.rit-desc {
+  margin-bottom: 0;
+}
+.rit-cast {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.rit-cast-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 9px;
+  font:
+    700 11px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rit-cast-title::before,
+.rit-cast-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+}
+.cast-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 6px;
+}
+.cast-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 54px;
+  padding: 9px var(--sp-1);
+  border-radius: var(--r-ctrl);
+  border: 1px solid var(--accent-hi);
+  background: linear-gradient(180deg, var(--accent-soft), rgba(0, 0, 0, 0.38));
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background var(--motion-ui),
+    color var(--motion-ui),
+    transform 0.1s,
+    opacity var(--motion-ui);
+  -webkit-tap-highlight-color: transparent;
+}
+.cast-btn b {
+  font:
+    700 12.5px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.cast-btn em {
+  font:
+    600 11px/1 'Courier Prime',
+    'Courier New',
+    monospace;
+  font-style: normal;
+  letter-spacing: 0.3px;
+  color: var(--accent-hi);
+}
+.cast-btn:active {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+  transform: scale(0.97);
+}
+.cast-btn:active em {
+  color: inherit;
+}
+.cast-btn.low {
+  opacity: 0.5;
+}
+@media (hover: hover) {
+  .cast-btn:hover {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+  }
+  .cast-btn:hover em {
+    color: inherit;
+  }
+}
+.sub-tabs.rit-filter {
+  display: flex;
+  width: 100%;
+  margin: 0 0 var(--sp-2) !important;
+}
+.sub-tabs.rit-filter button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-1) !important;
+}
+.sub-tabs.el-row button img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.sub-tabs.el-row button.on img {
+  filter: brightness(0);
+}
+
+.rit-card:hover,
+.roll-col:hover,
+.ico-btn:hover {
+  transform: none !important;
+}
+.rit-card.el-Medo .rit-drawer {
+  background: #11161d;
+}
+/* ===== Padronização: fonte Ordem + numeração ao lado do nome ===== */
+:root {
+  --f-ordem: 'Special Elite', 'Courier New', ui-monospace, monospace;
+  --f-nav: var(--f-ordem);
+  --f-num: var(--f-ordem);
+  --f-name: var(--f-ordem);
+}
+html,
+body,
+input,
+textarea,
+select,
+button,
+dialog,
+.csel-btn {
+  font-family: var(--f-ordem);
+}
+.rit-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.rit-title h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rom,
+.rit-title .rom {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff;
+  font: 400 12px/1 var(--f-ordem);
+  letter-spacing: 0.5px;
+  opacity: 1;
+}
+.lib-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.lib-title .rom {
+  min-width: 26px;
+  height: 22px;
+  font-size: 11px;
+  border-color: var(--line);
+}
+.lib-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.portrait-nav button,
+.sub-tabs button,
+.main-tabs button,
+.tabs button {
+  letter-spacing: 0;
+  font-size: clamp(9px, 2.7vw, 12px);
+}
+.rit-title .rom,
+.lib-title .rom {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+}
+/* ===== Fonte: títulos em Special Elite, texto em Courier Prime ===== */
+:root {
+  --f-body: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+}
+html {
+  font-synthesis: weight;
+}
+html,
+body,
+input,
+textarea,
+select,
+button,
+.csel-btn {
+  font-family: var(--f-body);
+}
+body {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.rit-desc,
+.inv-desc,
+.anot-desc,
+.item-card p,
+.rit-meta,
+.inv-chip,
+.cb-tag,
+small,
+label,
+dialog,
+dialog button {
+  font-family: var(--f-body);
+}
+.item-top h4,
+.rit-title h3,
+.cb-w h4,
+.inv-card-title h4,
+h1,
+h2,
+h3,
+dialog h3,
+.roll-col strong,
+.cb-stat strong,
+.attr-node b {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-weight: 400;
+}
+b,
+strong,
+th {
+  font-weight: 700;
+}
+.rit-title h3,
+.item-top h4 {
+  font-weight: 400;
+}
+/* contador (0) ao lado do botão Catálogo */
+.cb .cb-head span {
+  order: 1;
+}
+.cb .cb-head::after {
+  display: none;
+}
+.cb .cb-head i {
+  order: 2;
+  margin-left: 2px;
+}
+.cb .cb-head .cb-add {
+  order: 3;
+  margin-left: 0;
+}
+/* ===== Barra de seções (retrato): ícones, destaque deslizante, fixa no topo ===== */
+#pnav {
+  --i: 0;
+  z-index: 25;
+  gap: 0 !important;
+  padding: 3px !important;
+  background: var(--plate, var(--dlg-bg, #111)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  clip-path: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+#pnav[data-sec='mid'] {
+  --i: 1;
+}
+#pnav[data-sec='right'] {
+  --i: 2;
+}
+#pnav::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 10px;
+  background: var(--tab-active-bg);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+#pnav button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0 !important;
+  padding: 3px 2px 2px !important;
+  border: 0 !important;
+  border-radius: 10px;
+  clip-path: none;
+  background: transparent !important;
+  box-shadow: none;
+  color: var(--muted);
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: clamp(9px, 2.7vw, 11px);
+  line-height: 1.1;
+  transition:
+    color var(--motion-ui),
+    background-color var(--motion-ui);
+}
+#pnav button svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#pnav button span {
+  max-width: 100%;
+}
+#pnav button.on {
+  color: var(--tab-active-fg);
+  background: transparent !important;
+}
+#pnav button:hover:not(.on) {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+#pnav button:active svg {
+  transform: scale(0.88);
+}
+#pnav button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+#app {
+  scroll-margin-top: 62px;
+}
+/* símbolo da Ordem antes do título das janelas */
+#dlg .dlg-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#dlg .dlg-head h3::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: var(--accent-hi);
+  -webkit-mask: var(--emblem) center/contain no-repeat;
+  mask: var(--emblem) center/contain no-repeat;
+}
+/* ===== Centralização ===== */
+/* abas internas: texto e destaque ficam dentro da faixa, acima do traço */
+.main-tabs button.main-tabs-x,
+.main-tabs button,
+.sub-tabs button {
+  margin: 6px 0 7px;
+  padding-top: 9px;
+  padding-bottom: 8px;
+}
+/* título da janela no centro exato, sem o ✕ empurrar */
+#dlg .dlg-head {
+  position: relative;
+  justify-content: center !important;
+}
+#dlg .dlg-head h3 {
+  flex: 1;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 36px !important;
+  text-align: center;
+}
+#dlg .dlg-head .dlg-x {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  margin: 0;
+}
+/* inventário: Carga e Patente, cada uma no meio da sua metade */
+.com-inv .inv-load-top {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 !important;
+}
+.com-inv .inv-load-top > .inv-load-n,
+.com-inv .inv-load-top > .inv-pat {
+  align-items: center !important;
+  justify-content: center;
+  text-align: center;
+}
+.com-inv .inv-load-top > .inv-pat {
+  border-left: 1px solid var(--line-soft);
+}
+/* sem espaço reservado só de um lado para a barra de rolagem */
+#dlg .dlg-body {
+  scrollbar-gutter: stable both-edges !important;
+}
+@media (orientation: portrait), (max-width: 559px) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pnav::before,
+  #pnav button {
+    transition: none;
+  }
+}
+/* ===== Habilidades de classe ===== */
+.cls-tiers {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 2px 0 6px;
+}
+.cls-tiers b {
+  color: var(--accent-hi);
+}
+.cls-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 2px 0 6px;
+}
+.cls-meta b {
+  color: var(--accent-hi);
+}
