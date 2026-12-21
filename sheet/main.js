@@ -87,10 +87,7 @@ function toggleDetails(card) {
     if (!card.isConnected || !card.classList.contains('xp-open')) return;
     const frame = panel.getBoundingClientRect(),
       rect = card.getBoundingClientRect();
-    const filters = card.closest('.dlg-body')?.querySelector('.cat-top');
-    const top = filters && getComputedStyle(filters).position === 'sticky'
-      ? filters.getBoundingClientRect().bottom : frame.top;
-    const offset = Math.min(rect.top - top - 4, rect.bottom - frame.bottom + 8);
+    const offset = Math.min(rect.top - frame.top - 4, rect.bottom - frame.bottom + 8);
     if (offset > 0)
       panel.scrollBy({ top: offset, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
   };
@@ -2179,7 +2176,7 @@ function previewCard({ name, badge = '', element = '', detail, action, i, group,
       ${blocked ? `<span class="preview-state">${esc(blocked)}</span>` : ''}
       ${action === 'catadd' ? `<span class="preview-count">${owned ? '×' + owned : ''}</span>` : ''}
     </button>${toggle}` : toggle + select;
-  return `<article class="preview-card${library ? ' hb-card' : ''}">
+  return `<article class="preview-card${library ? ' hb-card' : ''}${owned ? ' on' : ''}">
     <div class="preview-row">${row}</div>
     <div class="xp-body" id="${id}" inert><div class="xp-in"><div class="xp-pad">${detail}</div></div></div>
   </article>`;
@@ -2287,7 +2284,7 @@ function poderesParanormaisCatalogo() {
       <div class="cat-tabs" id="ppChips" role="group" aria-label="Filtrar por tipo">${ppChips()}</div>
       <input id="ppQ" class="cat-q" type="search" placeholder="Buscar poder…" value="${esc(pwQ)}" aria-label="Buscar poder ou paranormal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     </div>
-    <div class="cat-list" id="ppList">${ppLista()}</div>`;
+    <div class="cat-list cat-grid dlg-grid-2" id="ppList">${ppLista()}</div>`;
 }
 
 /* ===== Grimório: busca ===== */
@@ -2317,8 +2314,7 @@ function libEls() {
 function libChips() {
   return LIB_TABS.map(
     ([k, l]) =>
-      `<button type="button" class="mini-btn${libC === k ? ' on' : ''}" aria-pressed="${libC === k}" data-a="libtab" data-i="${k}"
-        aria-label="${l}">${k ? k + 'º<span> Círculo</span>' : l}</button>`,
+      `<button type="button" class="mini-btn${libC === k ? ' on' : ''}" aria-pressed="${libC === k}" data-a="libtab" data-i="${k}">${l}</button>`,
   ).join('');
 }
 function ritualPreview(r) {
@@ -2352,7 +2348,7 @@ function grimorioCatalogo() {
       <div class="cat-tabs lib-els" id="libEls" role="group" aria-label="Filtrar por elemento">${libEls()}</div>
       <input id="libQ" class="cat-q" type="search" placeholder="Buscar ritual…" value="${esc(libQ)}" aria-label="Buscar ritual no grimório" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     </div>
-    <div class="cat-list" id="libList">${libLista()}</div>`;
+    <div class="cat-list cat-grid dlg-grid-2" id="libList">${libLista()}</div>`;
 }
 
 function defTotal() {
@@ -3028,7 +3024,7 @@ function chooseWeapon(kit) {
         name: w.n, badge: catEf(w),
         detail: previewInfo(w.sk, 'Dano ' + w.dano, 'Crít ' + w.crit, w.alc,
           n ? n + (n === 1 ? ' melhoria' : ' melhorias') : 'Sem melhorias', ...(w.mods || [])),
-        select: `<button type="button" class="kit-select" data-weapon="${i}"
+        select: `<button type="button" class="preview-add kit-select" data-weapon="${i}"
           aria-label="Escolher ${esc(w.n)}">Escolher</button>`,
       });
     })
@@ -3382,13 +3378,10 @@ function resourceSummary(sheet) {
     const current = Number(sheet.cur[key] ?? total) || 0;
     const color = sheet.customBars?.[key];
     const tint = /^#[0-9a-f]{6}$/i.test(color) ? color : colors[key];
-    const fill = total > 0 ? Math.max(0, Math.min(100, current / total * 100)) : 0;
-    return `<label class="res-row" style="--meter:${esc(tint)};--bar-${key}-1:${shadeHex(tint, -32)};--bar-${key}-2:var(--meter)">
-      <span class="res-ico" aria-hidden="true">${BAR_SVG[key]}</span>
-      <span class="meter-face res-${key}" style="--fill:${fill}%">
-        <strong>${label}</strong><b>${current} / ${total}</b>
-        <progress aria-label="${label}" max="${Math.max(1, total)}" value="${Math.max(0, current)}"></progress>
-      </span>
+    return `<label style="--meter:${esc(tint)}">
+      <span>${label}</span>
+      <progress aria-label="${label}" max="${Math.max(1, total)}" value="${total ? Math.max(0, current) : 0}"></progress>
+      <b>${current} / ${total}</b>
     </label>`;
   }).join('') + '</div>';
 }
@@ -3401,7 +3394,9 @@ function archiveCards() {
   if(order==='name') slots.sort((a,b)=>String(a.personagem||'').localeCompare(b.personagem||'','pt-BR'));
   if(order==='changed') slots.sort((a,b)=>b.ts-a.ts);
   if(order==='nex') slots.sort((a,b)=>b.nex-a.nex);
-  $('#archiveCount').textContent = query ? slots.length + ' / ' + Store.slots.length : slots.length;
+  $('#archiveCount').textContent = query
+    ? `${slots.length} de ${Store.slots.length} fichas`
+    : `${slots.length} ${slots.length === 1 ? 'ficha' : 'fichas'}`;
   $('#archiveGrid').innerHTML =
     slots
       .map((a, index) => {
@@ -3413,26 +3408,29 @@ function archiveCards() {
         <span class="avatar portrait" aria-hidden="true" ${avatar}>${avatar ? '' : '<span class="arq-sym"></span>'}</span>
         <div class="agent-details">
           <b>${esc(name)}</b>
-          <small>${a.jogador ? 'Jogador · ' + esc(a.jogador) : 'Jogador não definido'}</small>
+          <span class="agent-level">${esc(progressLabel(a))}</span>
           <em>${esc(classSummary(a))}</em>
+          ${a.jogador ? `<small>Jogador · ${esc(a.jogador)}</small>` : ''}
         </div>
       </div>
-      <details class="attribute-preview">
-        <summary>Atributos ${arrowIcon}</summary>
-        <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
-        ${pentagramSVG(false, {index, attr: a.attr})}
-      </div>
-      </details>
-      <div class="agent-stamp">
-        <strong>${esc(progressLabel(a))}</strong>
-        ${a.ts && Number.isFinite(date.getTime()) ? `<time>Alterada em ${date.toLocaleDateString('pt-BR')}</time>` : ''}
-      </div>
       ${resourceSummary(a)}
+      <div class="agent-stamp">
+        ${a.ts && Number.isFinite(date.getTime()) ? `<time datetime="${date.toISOString()}">Editada em ${date.toLocaleDateString('pt-BR')}</time>` : ''}
+        <details class="attribute-preview">
+          <summary>Atributos ${arrowIcon}</summary>
+          <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
+            ${pentagramSVG(false, {index, attr: a.attr})}
+          </div>
+        </details>
+      </div>
       <div class="agent-actions">
-        <button type="button" class="mini-btn agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">Abrir ficha
+        <button type="button" class="agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">Abrir ficha
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
         </button>
-        <button type="button" class="mini-btn agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" aria-haspopup="dialog">Opções</button></div>
+        <button type="button" class="agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" title="Opções" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>
+        </button>
+      </div>
     </article>`;
       })
       .join('') ||
@@ -3440,6 +3438,20 @@ function archiveCards() {
       ? '<p class="archive-empty"><strong>Nenhum agente encontrado.</strong>Tente outro nome, classe ou palavra.</p>'
       : '<p class="archive-empty"><strong>Nenhuma ficha salva.</strong>Crie um agente ou importe uma ficha.</p>');
 }
+const toolsMenu = $('#archiveTools');
+document.addEventListener('click', event => {
+  if (toolsMenu.open && !event.target.closest('#archiveTools summary')) toolsMenu.open = false;
+});
+toolsMenu.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && toolsMenu.open) {
+    event.preventDefault();
+    toolsMenu.open = false;
+    toolsMenu.querySelector('summary').focus();
+  }
+});
+toolsMenu.addEventListener('focusout', event => {
+  if (event.relatedTarget && !toolsMenu.contains(event.relatedTarget)) toolsMenu.open = false;
+});
 $('#archiveGrid').addEventListener('click', (event) => {
   const identity = event.target.closest('.agent-identity');
   if (identity) identity.closest('.agent-entry').querySelector('.agent-record').click();
@@ -4650,22 +4662,23 @@ function openCatalog(g) {
     heading,
     `
     <div class="cat-top">
-      <div class="cat-search">
-        ${items ? `<select id="catGroup" aria-label="Filtrar por categoria">
-          ${CAT_TABS.filter(([k]) => mix || k !== 'arm').map(([k, l]) =>
-            `<option value="${k}"${k === catG ? ' selected' : ''}>${k === 'all' ? 'Todas as categorias' : l}</option>`
-          ).join('')}
-        </select>` : ''}
-        <input id="catQ" class="cat-q" type="search" placeholder="${items ? 'Buscar item…' : 'Buscar arma…'}" value="${esc(catQ)}" aria-label="Buscar no catálogo">
-      </div>
+      ${
+        items
+          ? `<div class="cat-tabs" role="group" aria-label="Categorias do catálogo">${CAT_TABS.filter(
+              ([k]) => mix || k !== 'arm',
+            )
+              .map(
+                ([k, l]) =>
+                  `<button type="button" class="mini-btn${k === catG ? ' on' : ''}" aria-pressed="${k === catG}" data-a="cattab" data-l="${k}">${l}</button>`,
+              )
+              .join('')}</div>`
+          : ''
+      }
       ${catG === 'arm' ? `<div class="cat-subs" role="group" aria-label="Tipos de arma">${CAT_SUBS.map(([k, l]) => `<button type="button" class="mini-btn${k === catSub ? ' on' : ''}" aria-pressed="${k === catSub}" data-a="catsub" data-l="${k}">${l}</button>`).join('')}</div>` : ''}
+      <input id="catQ" class="cat-q" type="search" placeholder="Buscar ${catG === 'all' ? 'no catálogo' : 'em ' + esc(CAT_TABS.find((t) => t[0] === catG)[1])}…" value="${esc(catQ)}" aria-label="Buscar no catálogo">
     </div>
-    <div class="cat-list" id="catList">${catListHtml()}</div>`,
+    <div class="cat-list cat-grid dlg-grid-2" id="catList">${catListHtml()}</div>`,
   );
-  $('#catGroup')?.addEventListener('change', e => {
-    openCatalog(e.target.value);
-    $('#catGroup').focus({ preventScroll: true });
-  });
 }
 
 /* 42-buscas */
@@ -6060,6 +6073,10 @@ Object.assign(ACTIONS, {
     catSub = '';
     openCatalog(g || 'all');
   },
+  cattab: (_, g) => {
+    openCatalog(g);
+    $('#dlg [data-a=cattab][aria-pressed=true]')?.focus({ preventScroll: true });
+  },
   catsub: (_, k) => {
     catSub = k || '';
     openCatalog('arm');
@@ -6101,6 +6118,7 @@ Object.assign(ACTIONS, {
     if (button) {
       // Atualize só a quantidade para preservar o foco, a rolagem e os detalhes abertos.
       const count = S[list].filter(item => item.n === entry.n).length;
+      button.closest('.preview-card').classList.add('on');
       button.querySelector('.preview-count').textContent = '×' + count;
       catalogFeedback(`${entry.n} · ${count} na ficha`);
     }
@@ -7625,7 +7643,7 @@ function hbListHtml() {
     (o) => !q || qNorm([o.n, hbMeta(hbSub, o), hbDesc(hbSub, o)].join(' ')).includes(q),
   );
   if (!all.length)
-    return `<div class="hb-empty">Nada criado em <b>${t.label}</b> ainda.<br>${esc(t.dica)}<br>Use <b>Criar</b> para montar o primeiro.</div>`;
+    return `<div class="hb-empty">Nada criado em <b>${t.label}</b> ainda.<br>${esc(t.dica)}<br>Use <b>Adicionar</b> para montar o primeiro.</div>`;
   if (!list.length) return `<div class="hb-empty">Nada encontrado para "<b>${esc(hbQ)}</b>".</div>`;
   return list
     .map(
@@ -7650,7 +7668,7 @@ function hbBodyHtml() {
     .join('');
   return `<div class="hb-subs">${subs}</div>
     <div class="hb-actions">
-      <button type="button" class="slot-action-card accent" data-a="hbnew" data-l="${hbSub}">Criar</button>
+      <button type="button" class="slot-action-card accent" data-a="hbnew" data-l="${hbSub}">Adicionar</button>
       <div class="search-box">
         <input id="hbSearch" placeholder="Buscar em ${esc(t.label)}…" value="${esc(hbQ)}" aria-label="Buscar na biblioteca">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>

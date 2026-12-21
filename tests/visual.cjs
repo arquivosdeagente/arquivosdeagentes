@@ -54,15 +54,18 @@ async function run() {
       assert(size[1] <= size[0] + 1, selector + ' ' + size);
     }
     async function typography(selector) {
-      return page.locator(selector).first().evaluate((el) => {
-        const style = getComputedStyle(el);
-        return ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight'].map(k => style[k]);
-      });
+      return page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const style = getComputedStyle(el);
+          return ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight'].map((k) => style[k]);
+        });
     }
     async function windowStyle(selector) {
       return page.locator(selector).evaluate((el) => {
         const style = getComputedStyle(el);
-        return ['borderRadius', 'borderTopColor', 'borderTopWidth', 'backgroundColor'].map(k => style[k]);
+        return ['borderRadius', 'borderTopColor', 'borderTopWidth', 'backgroundColor'].map((k) => style[k]);
       });
     }
     await page.goto(base);
@@ -75,9 +78,10 @@ async function run() {
     assert(![...requests].some((url) => url.startsWith('assets/bg-')));
     assert(
       await page
-        .locator('.sigil img')
-        .evaluateAll((xs) => xs.length === 5 && xs.every((x) => x.naturalWidth > 0)),
+        .locator('.hero')
+        .evaluate((el) => getComputedStyle(el, '::before').backgroundImage.includes('dossie.webp')),
     );
+    assert.equal(await page.locator('.shortcuts .tile').count(), 4);
     const sizes = [
       [1920, 1080],
       [1440, 1200],
@@ -152,22 +156,28 @@ async function run() {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.waitForFunction(() => document.querySelector('.stage').offsetHeight === 740);
     // Medir apenas a altura não detecta o corte causado por um ancestral.
-    assert(await page.locator('.res-list .res-row').evaluateAll(rows =>
-      rows.length === 3 && rows.every(row => {
-        const box = row.getBoundingClientRect();
-        return box.bottom <= innerHeight &&
-          row.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 5));
-      }),
-    ));
+    assert(
+      await page.locator('.res-list .res-row').evaluateAll(
+        (rows) =>
+          rows.length === 3 &&
+          rows.every((row) => {
+            const box = row.getBoundingClientRect();
+            return (
+              box.bottom <= innerHeight &&
+              row.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 5))
+            );
+          }),
+      ),
+    );
     await shot('recursos-celular');
-    await oldHeight.evaluate(el => el.remove());
+    await oldHeight.evaluate((el) => el.remove());
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.waitForSelector('.stage[data-view="triple"]');
     // Detectar regressões de geometria mesmo quando a página oculta o excesso.
-    assert(await page.locator('.nex-chip').evaluate(el => el.scrollWidth <= el.clientWidth));
-    const dimensions = await page.locator('.sub-tabs-sk button').evaluateAll(buttons =>
-      buttons.map(b => [b.offsetHeight, b.offsetWidth]),
-    );
+    assert(await page.locator('.nex-chip').evaluate((el) => el.scrollWidth <= el.clientWidth));
+    const dimensions = await page
+      .locator('.sub-tabs-sk button')
+      .evaluateAll((buttons) => buttons.map((b) => [b.offsetHeight, b.offsetWidth]));
     assert.equal(dimensions.length, 2);
     assert.equal(dimensions[0][0], dimensions[1][0]);
     assert(Math.abs(dimensions[0][1] - dimensions[1][1]) <= 1);
@@ -178,9 +188,14 @@ async function run() {
         assert.equal((await page.locator('#app .sec-add:visible').first().textContent()).trim(), 'Adicionar');
       }
     }
-    assert(await page.locator('#app .search-box:visible').first().evaluate(el =>
-      el.offsetHeight === parseFloat(getComputedStyle(el).getPropertyValue('--h-search')),
-    ));
+    assert(
+      await page
+        .locator('#app .search-box:visible')
+        .first()
+        .evaluate(
+          (el) => el.offsetHeight === parseFloat(getComputedStyle(el).getPropertyValue('--h-search')),
+        ),
+    );
     await page.click('[data-a=cfg]:visible');
     await shot('configuracoes');
     assert.deepEqual(await typography('#dialogTitle'), titleStyle);
@@ -210,7 +225,7 @@ async function run() {
     assert.equal(await page.locator('.agent-entry').count(), 1);
     await page.fill('#agentSearch', '');
     await page.locator('#agentSearch').blur();
-    assert.deepEqual(await typography('#archiveTitle'), portalBrand);
+    assert.deepEqual(await typography('.archive-brand strong'), portalBrand);
     await shot('arquivo');
     await page.setViewportSize({ width: 360, height: 800 });
     await fits('#archive');

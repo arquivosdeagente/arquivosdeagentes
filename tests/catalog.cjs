@@ -74,9 +74,9 @@ async function run() {
       await page.keyboard.press('Escape');
       await tap('[data-blk=itens] [data-a=cat]');
       await inspect('itens');
-      await page.selectOption('#catGroup', 'mun');
+      await tap('[data-a=cattab][data-l=mun]');
       assert.equal(await page.locator('#catList [data-l=ope]').count(), 0);
-      await page.selectOption('#catGroup', 'all');
+      await tap('[data-a=cattab][data-l=all]');
       await page.fill('#catQ', 'mochila militar');
       const backpack = page.locator('#catList .preview-item');
       await backpack.press('Enter');

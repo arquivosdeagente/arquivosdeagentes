@@ -34,66 +34,87 @@
     <section id="archive" aria-labelledby="archiveTitle" hidden>
       <div class="archive-shell">
         <div class="archive-masthead">
-          <div class="archive-seal" aria-hidden="true"><span class="arq-sym"></span></div>
-          <div>
-            <div class="archive-kicker">Ordem Paranormal</div>
-            <h1 id="archiveTitle" tabindex="-1">Minhas Fichas</h1>
+          <div class="archive-brand">
+            <span class="arq-sym" aria-hidden="true"></span>
+            <div><small>Ordem Paranormal</small><strong>Arquivos de Agentes</strong></div>
           </div>
-          <section class="archive-tools archive-panel" aria-label="Ações do arquivo">
-            <div class="archive-actions">
-              <button
-                type="button"
-                class="mini-btn archive-action archive-primary"
-                data-a="slotnew"
-                data-i="blank"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
-                ><span>Novo agente</span>
-              </button>
-              <button type="button" class="mini-btn archive-action" data-a="criar" aria-label="Criar" title="Criar conteúdo na ficha ativa ou na biblioteca" aria-haspopup="dialog">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="m9 11-5.8 5.8a2.1 2.1 0 0 0 0 3l1 1a2.1 2.1 0 0 0 3 0l5.8-5.8m-6-6 4-4a5.7 5.7 0 0 1 8 0l2 2-3 3-2-2-2 2 2 2-3 3z"
-                  /></svg
-                ><span>Criar conteúdo</span>
-              </button>
-              <button type="button" class="mini-btn archive-action" data-a="arqimportar" aria-label="Importar por código" title="Importar por código">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M10 13a4 4 0 005.7 0l3.3-3.3a4 4 0 00-5.7-5.7L11 6m2 5a4 4 0 00-5.7 0L4 14.3a4 4 0 005.7 5.7L12 18"
-                  /></svg
-                ><span>Importar por código</span>
-              </button>
-              <button type="button" class="mini-btn archive-action" data-a="slotimp" aria-label="Importar JSON" title="Importar JSON">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M13 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V9l-6-6zm0 0v6h6m-7 3v6m-2-2 2 2 2-2"
-                  /></svg
-                ><span>Importar JSON</span>
-              </button>
-              <button
-                type="button"
-                class="mini-btn archive-action"
-                data-a="bakall" aria-label="Exportar todos"
-                title="Baixar todos os agentes em um arquivo JSON"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" /></svg
-                ><span>Exportar todos</span>
-              </button>
-            </div>
-          </section>
           <div class="archive-tools-top">
             <button class="mini-btn" id="goHome" aria-label="Início">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z" /></svg>
               <span>Início</span>
             </button>
           </div>
         </div>
-        <section class="archive-library archive-panel" aria-labelledby="archiveLibraryTitle">
+        <div class="archive-cover">
+          <h1 id="archiveTitle" tabindex="-1">Minhas Fichas</h1>
+          <section class="archive-actions" aria-label="Ações do arquivo">
+            <button type="button" class="mini-btn archive-action archive-primary" data-a="slotnew" data-i="blank">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
+              ><span>Novo agente</span>
+            </button>
+            <details id="archiveTools">
+              <summary>
+                Ferramentas
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </summary>
+              <div class="archive-dropdown">
+                <button
+                  type="button"
+                  class="mini-btn archive-action"
+                  data-a="criar"
+                  aria-label="Criar"
+                  title="Criar conteúdo na ficha ativa ou na biblioteca"
+                  aria-haspopup="dialog"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="m9 11-5.8 5.8a2.1 2.1 0 0 0 0 3l1 1a2.1 2.1 0 0 0 3 0l5.8-5.8m-6-6 4-4a5.7 5.7 0 0 1 8 0l2 2-3 3-2-2-2 2 2 2-3 3z"
+                    /></svg
+                  ><span>Criar conteúdo</span>
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn archive-action"
+                  data-a="arqimportar"
+                  aria-label="Importar por código"
+                  title="Importar por código"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M10 13a4 4 0 005.7 0l3.3-3.3a4 4 0 00-5.7-5.7L11 6m2 5a4 4 0 00-5.7 0L4 14.3a4 4 0 005.7 5.7L12 18"
+                    /></svg
+                  ><span>Importar por código</span>
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn archive-action"
+                  data-a="slotimp"
+                  aria-label="Importar JSON"
+                  title="Importar JSON"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M13 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V9l-6-6zm0 0v6h6m-7 3v6m-2-2 2 2 2-2"
+                    /></svg
+                  ><span>Importar JSON</span>
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn archive-action"
+                  data-a="bakall"
+                  aria-label="Exportar todos"
+                  title="Baixar todos os agentes em um arquivo JSON"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" /></svg
+                  ><span>Exportar todos</span>
+                </button>
+              </div>
+            </details>
+          </section>
+        </div>
+        <section class="archive-library archive-panel" aria-label="Fichas salvas">
           <div class="archive-heading-bar">
-            <h2 class="archive-heading" id="archiveLibraryTitle">Fichas salvas</h2>
-            <span id="archiveCount" role="status"></span>
             <div class="archive-search">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M15.5 15.5 21 21M17 10a7 7 0 11-14 0 7 7 0 0114 0" />
@@ -103,10 +124,11 @@
                 aria-controls="archiveGrid"
                 type="search"
                 aria-label="Buscar agente"
-                placeholder="Buscar…"
+                placeholder="Buscar agente…"
                 title="Nome, jogador ou classe"
               />
             </div>
+            <span id="archiveCount" role="status" aria-label="Fichas encontradas"></span>
             <select id="archiveSort" aria-label="Ordenar fichas">
               <option value="default">Ordem original</option>
               <option value="changed">Última edição</option>

@@ -649,6 +649,104 @@ dialog h3::after {
   margin-top: 10px;
 }
 /* Catálogo e munição */
+.cat-tabs {
+  margin-bottom: 10px;
+}
+.cat-tabs .mini-btn.on {
+  background: var(--accent);
+  border-color: var(--accent-hi);
+  color: #fff;
+}
+.cat-row .mini-btn.on {
+  background: var(--accent);
+  border-color: var(--accent-hi);
+  color: #fff;
+}
+.cat-q {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.cat-list {
+  display: flex;
+  flex-direction: column;
+}
+.cat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border: var(--bd-soft);
+}
+.cat-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cat-info b {
+  font-size: 13px;
+}
+.cat-info small {
+  color: var(--muted);
+}
+.cat-row .mini-btn {
+  flex: none;
+  white-space: nowrap;
+}
+#dlg.cat-dlg {
+  width: min(660px, 94vw);
+}
+.cat-top {
+  position: sticky;
+  top: -14px;
+  z-index: 3;
+  margin: -14px -16px 10px;
+  padding: var(--sp-3) var(--sp-4) 10px;
+  background: var(--dlg-bg);
+  border-bottom: var(--bd-soft);
+}
+.cat-tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.cat-tabs::-webkit-scrollbar {
+  display: none;
+}
+.cat-tabs .mini-btn {
+  flex: none;
+}
+.cat-q {
+  margin: 0 !important;
+}
+.cat-list {
+  max-height: none !important;
+  overflow: visible !important;
+  gap: var(--sp-2);
+}
+.cat-row {
+  align-items: flex-start;
+  padding: 10px var(--sp-3);
+  border-radius: var(--r-panel);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent 70%);
+  border-left: 3px solid var(--accent);
+}
+.cat-info b {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font: 700 14px var(--f-body);
+}
+.cat-info .own {
+  font: 700 10px var(--f-body);
+  font-style: normal;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-hi);
+  border: 1px solid var(--accent-hi);
+}
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -1100,6 +1198,88 @@ button,
   align-items: center;
   flex-wrap: wrap;
 }
+.cat-dlg .cat-grid {
+  gap: 7px;
+  max-height: none !important;
+}
+.cat-tile {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: var(--sp-2) 10px !important;
+  position: relative;
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+}
+.cat-tile .cat-medal {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-hi);
+}
+.cat-tile .cat-medal small {
+  font: 700 6.5px/1 var(--f-nav);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cat-tile .cat-medal b {
+  font: 700 14px/1 var(--f-num);
+  color: var(--accent-hi);
+}
+.cat-tile-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.cat-tile-n {
+  font: 600 13px/1.2 var(--f-body);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.cat-tile-txt small {
+  color: var(--muted);
+  font: 500 11px/1.3 var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.cat-tile-tag {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font: 700 9px/1 var(--f-body);
+  font-style: normal;
+  letter-spacing: 0.03em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-hi);
+  border: 1px solid var(--accent-hi);
+}
+.cat-tile-tag.ok {
+  background: #1f5c36;
+  border-color: #5fd68a;
+  color: #d7ffe6;
+}
+.cat-tile.on {
+  border-color: var(--accent-hi) !important;
+}
+@media (max-width: 560px) {
+  .cat-dlg .cat-grid {
+    grid-template-columns: 1fr;
+  }
+}
 /* ===== Patente ao lado da carga + tela travada na horizontal ===== */
 .com-inv .inv-load-top {
   align-items: center;
@@ -1222,6 +1402,22 @@ body,
 .com-inv .wp-card footer:has(> span:only-child) {
   display: none;
 }
+/* ===== Catálogo de armas v2 ===== */
+.cat-subs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+/* 12-disposicao */
+.cat-subs .mini-btn {
+  flex: 1;
+}
+.cat-subs .mini-btn.on {
+  background: var(--accent-soft);
+  border-color: var(--accent-hi);
+  color: var(--text);
+}
 .cat-group {
   grid-column: 1/-1;
   display: flex;
@@ -1247,6 +1443,49 @@ body,
   font-style: normal;
   color: var(--muted);
   order: 2;
+}
+.cat-tile-arm {
+  align-items: flex-start !important;
+  padding: 10px !important;
+}
+.cat-tile-arm .cat-medal {
+  width: 38px;
+  height: 38px;
+  margin-top: 1px;
+}
+.cat-tile-arm .cat-tile-txt {
+  gap: 5px;
+}
+.ct-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+.ct-stats b,
+.ct-stats i {
+  font: 600 10.5px/1 var(--f-body);
+  font-style: normal;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--row);
+  border: var(--bd-soft);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ct-stats b {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-color: var(--accent-hi);
+  font-family: var(--f-num);
+  font-size: 11.5px;
+  letter-spacing: 0.3px;
+}
+.cat-tile-arm .cat-tile-tag {
+  top: 6px;
+  right: 6px;
+}
+.cat-tile-arm .cat-tile-n {
+  padding-right: 62px;
 }
 /* ===== Barra de munição v3 ===== */
 .wp-ammo {

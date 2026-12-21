@@ -2,11 +2,10 @@ import { h, btn, icon, replaceContent } from './portal/ui.js';
 import { landing, nav } from './portal/view.js';
 import { library } from './portal/library.js';
 import { archiveAPI as api } from './sheet/main.js';
-import { emblem } from './sheet/emblem.js';
 const $ = (s) => document.querySelector(s),
   home = $('#portal'),
   archive = $('#archive');
-home.innerHTML = landing(emblem());
+home.innerHTML = landing();
 const panel = $('#panel');
 let state = {},
   prefs = {},
@@ -121,7 +120,7 @@ function render() {
   $('#health').style.setProperty('--led', ['gray', '#6fbd87', '#dfc353', '#d78339', '#ce4343'][code]);
   $('.version').textContent = status?.settings.version
     ? 'Versão ' + status.settings.version
-    : 'Versão não informada';
+    : '';
   const kinds = {
     news: 'Novidade',
     fix: 'Correção',
@@ -268,7 +267,7 @@ home.onclick = (e) => {
     if (id === 'new') api.newAgent();
     if (id === 'slotimp') api.importFile();
     if (id === 'arqimportar') api.importCode();
-    if (id === 'files') $('#goHome').focus();
+    if (id === 'files') $('#archiveTitle').focus({ preventScroll: true });
   } else if (id === 'home') home.scrollTop = 0;
   else if (id === 'menu')
     show('Menu', nav + (!owner && state.status?.settings.signup ? btn('signup', 'Criar Conta') : ''));
