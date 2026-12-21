@@ -38,14 +38,6 @@
             <div class="archive-kicker">Ordem Paranormal</div>
             <h1 id="archiveTitle" tabindex="-1">Minhas Fichas</h1>
           </div>
-          <div class="archive-tools-top">
-            <button class="mini-btn" id="goHome" aria-label="Início">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg>
-              <span>Início</span>
-            </button>
-          </div>
-        </div>
-        <div class="archive-workspace">
           <section class="archive-tools archive-panel" aria-label="Ações do arquivo">
             <div class="archive-actions">
               <button
@@ -57,12 +49,12 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
                 ><span>Novo agente</span>
               </button>
-              <button type="button" class="mini-btn archive-action" data-a="criar" aria-label="Criar" title="Criar" aria-haspopup="dialog">
+              <button type="button" class="mini-btn archive-action" data-a="criar" aria-label="Criar" title="Criar conteúdo na ficha ativa ou na biblioteca" aria-haspopup="dialog">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="m9 11-5.8 5.8a2.1 2.1 0 0 0 0 3l1 1a2.1 2.1 0 0 0 3 0l5.8-5.8m-6-6 4-4a5.7 5.7 0 0 1 8 0l2 2-3 3-2-2-2 2 2 2-3 3z"
                   /></svg
-                ><span>Criar</span>
+                ><span>Criar conteúdo</span>
               </button>
               <button type="button" class="mini-btn archive-action" data-a="arqimportar" aria-label="Importar por código" title="Importar por código">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -90,10 +82,17 @@
               </button>
             </div>
           </section>
-          <section class="archive-library archive-panel" aria-labelledby="archiveLibraryTitle">
-            <div class="archive-heading-bar">
-              <h2 class="archive-heading" id="archiveLibraryTitle">Fichas salvas</h2>
-              <span id="archiveCount" role="status"></span>
+          <div class="archive-tools-top">
+            <button class="mini-btn" id="goHome" aria-label="Início">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg>
+              <span>Início</span>
+            </button>
+          </div>
+        </div>
+        <section class="archive-library archive-panel" aria-labelledby="archiveLibraryTitle">
+          <div class="archive-heading-bar">
+            <h2 class="archive-heading" id="archiveLibraryTitle">Fichas salvas</h2>
+            <span id="archiveCount" role="status"></span>
             <div class="archive-search">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M15.5 15.5 21 21M17 10a7 7 0 11-14 0 7 7 0 0114 0" />
@@ -103,20 +102,19 @@
                 aria-controls="archiveGrid"
                 type="search"
                 aria-label="Buscar agente"
-                placeholder="Buscar agente…"
+                placeholder="Buscar…"
                 title="Nome, jogador ou classe"
               />
             </div>
-              <select id="archiveSort" aria-label="Ordenar fichas">
-                <option value="default">Ordem original</option>
-                <option value="changed">Última edição</option>
-                <option value="name">Nome (A–Z)</option>
-                <option value="nex">Maior NEX</option>
-              </select>
-            </div>
-            <div id="archiveGrid"></div>
-          </section>
-        </div>
+            <select id="archiveSort" aria-label="Ordenar fichas">
+              <option value="default">Ordem original</option>
+              <option value="changed">Última edição</option>
+              <option value="name">Nome (A–Z)</option>
+              <option value="nex">Maior NEX</option>
+            </select>
+          </div>
+          <div id="archiveGrid"></div>
+        </section>
       </div>
     </section>
 

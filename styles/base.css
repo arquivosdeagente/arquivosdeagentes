@@ -828,7 +828,8 @@ body {
   height: 25px;
   fill: #fff;
 }
-.res-bar {
+.res-bar,
+.meter-face {
   flex: 1;
   position: relative;
   display: flex;
@@ -849,7 +850,8 @@ body {
   --sat: 1;
 }
 /* Preenchimento: encolhe e fica cinza conforme os pontos diminuem */
-.res-bar::before {
+.res-bar::before,
+.meter-face::before {
   content: '';
   position: absolute;
   top: 0;

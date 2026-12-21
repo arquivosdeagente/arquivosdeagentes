@@ -34,6 +34,7 @@ html.switch-agent * {
 }
 #archive .archive-shell {
   width: var(--page-width);
+  grid-template-columns: minmax(0, 1fr);
   margin: auto;
   padding-bottom: var(--page-gap);
   display: grid;
@@ -46,10 +47,12 @@ html.switch-agent * {
   gap: var(--sp-2);
 }
 #archive .archive-masthead {
+  flex-wrap: wrap;
   min-height: 74px;
   padding-block: var(--sp-3);
   border-bottom: var(--bd-ctrl);
 }
+#archive .archive-tools,
 #archive .archive-tools-top {
   margin-left: auto;
 }
@@ -90,11 +93,6 @@ html.switch-agent * {
   align-items: center;
   gap: var(--sp-2);
 }
-#archive .archive-workspace {
-  display: grid;
-  gap: var(--sp-4);
-  grid-template-columns: minmax(0, 1fr);
-}
 #archive .archive-library {
   display: grid;
   align-content: start;
@@ -116,7 +114,8 @@ html.switch-agent * {
 }
 #archive .archive-actions {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, auto);
+  justify-content: start;
   gap: var(--sp-2);
 }
 #archive :is(.archive-action, .archive-search, .agent-record) svg {
@@ -244,8 +243,8 @@ html.switch-agent * {
   flex-direction: column;
   position: relative;
   min-width: 0;
-  padding: var(--sp-4);
-  gap: var(--sp-4);
+  padding: var(--sp-3);
+  gap: var(--sp-2);
   border: var(--bd-ctrl);
   border-radius: var(--r-panel);
   background: var(--record-face);
@@ -260,65 +259,54 @@ html.switch-agent * {
   justify-content: space-between;
   align-items: center;
   color: var(--muted);
-  font: 12px/1.3 var(--f-body);
+  font: 12px/1.4 var(--f-body);
 }
 #archive .agent-stamp strong {
-  font: 700 14px/1.3 var(--f-title);
+  font: 700 16px/1.3 var(--f-title);
   color: var(--accent-hi);
 }
 #archive .agent-identity {
-  cursor: pointer;
   display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: var(--sp-4);
-  flex: 1;
-  align-content: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+  cursor: pointer;
 }
 #archive .portrait {
-  display: grid;
-  place-items: center;
-  position: relative;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-  background: var(--avatar-bg) center/cover;
-  color: white;
-  font: 36px/1 var(--f-title);
+  width: 80px;
+  height: 80px;
 }
-#archive .portrait::before,
-#archive .portrait::after {
-  content: '';
-  position: absolute;
-  inset: -7px;
-  border: 1px solid var(--accent-hi);
-  border-radius: 50%;
-  opacity: .58;
-}
-#archive .portrait::after {
-  inset: -11px;
-  border-style: dashed;
-  opacity: .3;
+#archive .portrait .arq-sym {
+  display: block;
+  width: 60%;
+  height: 60%;
+  opacity: .7;
 }
 #archive .agent-details {
   display: grid;
-  gap: var(--sp-1);
   min-width: 0;
   overflow-wrap: anywhere;
 }
+#archive .agent-details > * {
+  border-bottom: var(--bd-ctrl);
+  padding: 5px 4px;
+  background: var(--bg-field);
+  font: 14px/1.25 var(--f-body);
+}
 #archive .agent-details b {
-  font: 400 22px/1.25 var(--f-title);
+  font: 400 18px/1.25 var(--f-title);
 }
 #archive .agent-details small {
+  text-transform: none;
+  letter-spacing: normal;
   color: var(--muted);
-  font: 400 13px/1.35 var(--f-body);
+  font-size: 13px;
 }
-#archive .agent-details em {
-  font: 700 12px/1.4 var(--f-body);
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: var(--accent-hi);
+#archive .agent-attributes {
+  position: relative;
+  margin: auto;
+  width: min(100%, clamp(166px, 26vh, 240px));
+  aspect-ratio: 288 / 274;
 }
 #archive .agent-actions {
   display: flex;
@@ -336,8 +324,24 @@ html.switch-agent * {
   filter: none;
 }
 #archive .record-bars {
-  border-top: var(--bd-soft);
-  padding-top: var(--sp-4);
+  gap: var(--sp-1);
+}
+#archive .record-bars .res-ico {
+  width: 40px;
+}
+#archive .meter-face {
+  padding-inline: var(--sp-3);
+  color: #fff;
+}
+#archive .meter-face > * {
+  position: relative;
+  font-size: 14px;
+  text-shadow: 0 1px 2px #0009;
+}
+#archive .meter-face strong {
+  font: 700 12px/1 var(--f-title);
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
 #recent .record-bars {
   margin: var(--sp-3) 0;
@@ -349,13 +353,13 @@ html.switch-agent * {
   font: 700 12px/1.25 var(--f-body);
   color: var(--text);
 }
-.record-bars label {
+#recent .record-bars label {
   display: grid;
   grid-template-columns: 12ch minmax(0, 1fr) max-content;
   align-items: center;
   gap: var(--sp-2);
 }
-.record-bars span {
+#recent .record-bars span {
   text-align: right;
   min-width: 8ch;
   font-variant-numeric: tabular-nums;
@@ -394,9 +398,19 @@ html.switch-agent * {
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
+@media (max-width: 1260px) {
+  #archive .archive-tools {
+    order: 1;
+    width: 100%;
+  }
+  #archive .archive-actions {
+    justify-content: stretch;
+  }
+}
 @media (max-width: 960px) {
   #archive .archive-actions {
     grid-template-columns: 1fr repeat(4, 44px);
+    justify-content: stretch;
   }
   #archive .archive-action:not(.archive-primary) {
     padding: 0;
@@ -406,9 +420,6 @@ html.switch-agent * {
   }
 }
 @media (max-width: 640px) {
-  #archive .archive-workspace {
-    gap: var(--sp-2);
-  }
   #archive .archive-actions {
     gap: var(--sp-1);
   }
@@ -435,6 +446,9 @@ html.switch-agent * {
     font-size: 12px;
     letter-spacing: 0.06em;
   }
+  #archive .agent-attributes {
+    width: min(100%, 170px);
+  }
   #archive .archive-heading-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -450,26 +464,20 @@ html.switch-agent * {
   #archiveSort {
     font-size: 12px;
     padding: 4px;
-    max-width: 124px;
+    max-width: 136px;
   }
   #archive .archive-primary {
     padding: 4px;
     gap: 4px;
   }
-  #archive .agent-identity {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    justify-items: start;
-    text-align: left;
-    padding: var(--sp-2);
-  }
   #archive .portrait {
-    width: 60px;
-    height: 60px;
-    font-size: 24px;
+    width: 66px;
+    height: 66px;
   }
-  #archive .agent-details b {
-    font-size: 18px;
+}
+@media (max-width: 355px) {
+  #archive .archive-primary svg {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -695,10 +703,6 @@ html.switch-agent * {
     margin: 0 auto;
     grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
-  }
-  #archive .archive-workspace {
-    min-height: 0;
-    grid-template-rows: auto minmax(0, 1fr);
   }
   #archive .archive-library {
     min-height: 0;

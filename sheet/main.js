@@ -3338,7 +3338,7 @@ $('#dlg').addEventListener('close', () => {
 function progressLabel(sheet) {
   return sheet.classe === 'Sobrevivente' ? 'Estágio ' + lvl(sheet) : 'NEX ' + sheet.nex + '%';
 }
-function resourceSummary(sheet) {
+function resourceSummary(sheet, preview = false) {
   const limits = max(sheet);
   const colors = baseBars(sheet.theme, getActiveColors(sheet).accent, sheet.customColors);
   const rows = [['pv', 'Vida'], ['san', sheet.noSan ? 'Determinação' : 'Sanidade'], ['pe', 'Esforço']];
@@ -3347,6 +3347,13 @@ function resourceSummary(sheet) {
     const current = Number(sheet.cur[key] ?? total) || 0;
     const color = sheet.customBars?.[key];
     const tint = /^#[0-9a-f]{6}$/i.test(color) ? color : colors[key];
+    if (preview) {
+      const fill = total > 0 ? Math.max(0, Math.min(100, current / total * 100)) : 0;
+      return `<label class="res-row" style="--meter:${esc(tint)};--bar-${key}-1:${shadeHex(tint, -32)};--bar-${key}-2:var(--meter)">
+        <span class="res-ico">${BAR_SVG[key]}</span>
+        <span class="meter-face res-${key}" style="--fill:${fill}%"><strong>${label}</strong><b>${current} / ${total}</b></span>
+      </label>`;
+    }
     return `<label style="--meter:${esc(tint)}">${label}
       <progress aria-label="${label}" max="${Math.max(1, total)}" value="${Math.max(0, current)}"></progress>
       <span>${current} / ${total}</span></label>`;
@@ -3364,24 +3371,28 @@ function archiveCards() {
   $('#archiveCount').textContent = query ? slots.length + ' / ' + Store.slots.length : slots.length;
   $('#archiveGrid').innerHTML =
     slots
-      .map((a) => {
+      .map((a, index) => {
         const name = String(a.personagem || '').trim() || 'Agente sem nome';
-        const progress = progressLabel(a);
         const avatar = bgImg(a.avatar);
+        const track = a.nex >= 10 && a.classe !== 'Mundano' && !/^(Sem Trilha|Nenhuma)$/i.test(a.trilha) ? a.trilha : '';
+        const date = new Date(a.ts);
         return `<article class="agent-entry">
-      <div class="agent-stamp">
-        <strong>${esc(progress)}</strong>
-        ${a.ts && Number.isFinite(new Date(a.ts).getTime()) ? `<time aria-label="Alterada em ${new Date(a.ts).toLocaleDateString('pt-BR')}">${new Date(a.ts).toLocaleDateString('pt-BR')}</time>` : ''}
-      </div>
       <div class="agent-identity">
-        <span class="portrait" aria-hidden="true" ${avatar}>${avatar ? '' : esc(([...name][0] || '').toUpperCase())}</span>
+        <span class="avatar portrait" aria-hidden="true" ${avatar}>${avatar ? '' : '<span class="arq-sym"></span>'}</span>
         <div class="agent-details">
           <b>${esc(name)}</b>
-          <em>${esc([a.classe, a.trilha].filter(value => value && !/^(Sem Trilha|Nenhuma)$/i.test(value)).join(' · '))}</em>
           <small>${a.jogador ? 'Jogador · ' + esc(a.jogador) : 'Jogador não definido'}</small>
+          <em>${esc([a.classe, track].filter(Boolean).join(' · '))}</em>
         </div>
       </div>
-      ${resourceSummary(a)}
+      <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
+        ${pentagramSVG(false, {index, attr: a.attr})}
+      </div>
+      <div class="agent-stamp">
+        <strong>${esc(progressLabel(a))}</strong>
+        ${a.ts && Number.isFinite(date.getTime()) ? `<time>Alterada em ${date.toLocaleDateString('pt-BR')}</time>` : ''}
+      </div>
+      ${resourceSummary(a, true)}
       <div class="agent-actions">
         <button type="button" class="mini-btn agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">Abrir ficha
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>

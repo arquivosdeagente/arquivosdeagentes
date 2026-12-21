@@ -1,8 +1,8 @@
 import { AT, ELEMENTS } from './rules.js';
 import { EL_IMG } from './rituals.js';
 
-export function pentagramSVG(portal = false) {
-  const ring = portal ? 'portalRing' : 'runeRing';
+export function pentagramSVG(portal = false, preview = null) {
+  const ring = preview ? 'archiveRing' + preview.index : portal ? 'portalRing' : 'runeRing';
   const cx = 144,
     cy = 137;
   const pts = Object.values(AT).map(([, x, y]) => [x, y]);
@@ -51,6 +51,11 @@ export function pentagramSVG(portal = false) {
     <circle cx="${cx}" cy="${cy}" r="36" fill="none" stroke="#121212" stroke-width="1.2" stroke-dasharray="3 2"/>
     ${portal ? '' : `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#101010" font-family="'Special Elite','Courier New',monospace" font-weight="800" font-size="11" letter-spacing="0.5">ATRIBUTOS</text>`}
     ${pts.map(hexShield).join('')}
+    ${preview ? Object.entries(AT).map(([key, [, x, y]]) => `
+      <g text-anchor="middle" fill="var(--hex-line,#fff)" font-family="var(--f-title)">
+        <text x="${x}" y="${y + 2}" font-size="29">${Number(preview.attr[key]) || 0}</text>
+        <text x="${x}" y="${y + 21}" font-size="16">${key}</text>
+      </g>`).join('') : ''}
   </svg>`;
 }
 
