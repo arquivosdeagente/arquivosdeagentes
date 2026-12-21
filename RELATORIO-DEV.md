@@ -45,7 +45,7 @@ Implementação sobre a revisão `7a347c3`. O trabalho foi validado em ambiente 
 
 Os testes executam as funções reais da migração em um PostgreSQL descartável. O esquema Auth de teste contém só os campos relevantes. Uma identidade de teste substitui o identificador reservado do proprietário nesse banco. O navegador usa o SDK do repositório, sessões de teste e um adaptador local para as RPCs. A resposta de saúde da Edge Function nesse ensaio é controlada. Não houve chamadas administrativas ao projeto real.
 
-**Validação externa pendente** — conferir o UUID confirmado, as permissões e relações do esquema Auth gerenciado, aplicar a migração em homologação, registrar e verificar um TOTP real, validar a revogação de sessões em dois dispositivos, o SMTP e a recuperação pelo link de e-mail, o CORS da função publicada e o limite de armazenamento contratado. A entrega não foi publicada em produção.
+**Validação externa pendente** — conferir o UUID confirmado, as permissões e relações do esquema Auth gerenciado, aplicar a migração em homologação, registrar e verificar um TOTP real, validar a revogação de sessões em dois dispositivos, o SMTP e a recuperação pelo link de e-mail, o CORS da função publicada e o limite de armazenamento contratado. Até a migração, a página DEV usa as consultas de contas e o controle de manutenção da versão anterior, restritos ao proprietário. O fluxo de transição e reabertura foi validado separadamente no Chromium com o banco anterior em memória.
 
 ## Repetir os testes
 

@@ -51,7 +51,7 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
   const resources = new Map([
     'index.html','backup-schema.js','backup-config.js','accounts.js','account-config.js','accounts.css',
     'vendor/supabase.min.js','public-state.js','public-state.css','dev.html','recuperar.html',
-    'dev/central.css','dev/main.js','dev/ui.js','dev/lists.js','dev/controls.js','dev/overview.js',
+    'dev/central.css','dev/main.js','dev/transition.js','dev/ui.js','dev/lists.js','dev/controls.js','dev/overview.js',
     'dev/recovery.js','dev/font0.woff2','dev/font1.woff2','dev/font2.woff2','dev/ordem.png',
   ].map(f=>
     ['/'+f,readFileSync(new URL('../'+f,import.meta.url))]));

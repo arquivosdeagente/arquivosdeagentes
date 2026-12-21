@@ -35,6 +35,10 @@ async function auth() {
   const { data: status, error } = await db.rpc('op_account_status');
   if (error) throw Error('Falha ao verificar sessão. Confira a conexão e a instalação da central.');
   if (!status.admin) return gate('Sua sessão não tem acesso administrativo.');
+  if (!status.settings) {
+    const { transitionalPanel } = await import('./transition.js');
+    return transitionalPanel();
+  }
   const { data: assurance, error: aalError } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aalError) throw Error('Falha na verificação de segurança.');
   if (assurance.currentLevel === 'aal2') return enter();
