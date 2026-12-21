@@ -33,6 +33,7 @@ async function run() {
     }
     const editor = await open();
     const archive = await open();
+    await editor.bringToFront();
     await editor.click('.agent-record');
     await editor.fill('[data-k=personagem]', 'Agente Revisão');
     await editor.keyboard.press('Tab');
@@ -58,10 +59,12 @@ async function run() {
     const observed = { defense, focused, name };
     console.log(observed);
     assert.deepEqual(observed, { defense: true, focused: true, name: 'Agente Revisão' });
-    await archive.click('.agent-record');
+    await archive.bringToFront();
+    await archive.click('.agent-identity .portrait');
     assert.equal(await archive.inputValue('[data-k=personagem]'), 'Agente Revisão');
     await archive.fill('[data-k=jogador]', 'Edição em andamento');
     await archive.keyboard.press('Tab');
+    await editor.bringToFront();
     await editor.fill('[data-k=personagem]', 'Outro nome');
     await editor.keyboard.press('Tab');
     await archive.waitForFunction(

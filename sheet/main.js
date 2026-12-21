@@ -3369,15 +3369,23 @@ function archiveCards() {
         const progress = progressLabel(a);
         const avatar = bgImg(a.avatar);
         return `<article class="agent-entry">
-      <button type="button" class="agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">
-        <span class="portrait" aria-hidden="true" ${avatar}>${avatar ? '' : esc(([...String(name)][0] || '').toUpperCase())}</span>
-        <span class="agent-details"><em>${esc(a.classe)} · ${esc(progress)}</em><b>${esc(name)}</b><small>${esc(a.jogador || 'Jogador não definido')}</small>
-        </span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-      </button>
+      <div class="agent-stamp">
+        <strong>${esc(progress)}</strong>
+        ${a.ts && Number.isFinite(new Date(a.ts).getTime()) ? `<time aria-label="Alterada em ${new Date(a.ts).toLocaleDateString('pt-BR')}">${new Date(a.ts).toLocaleDateString('pt-BR')}</time>` : ''}
+      </div>
+      <div class="agent-identity">
+        <span class="portrait" aria-hidden="true" ${avatar}>${avatar ? '' : esc(([...name][0] || '').toUpperCase())}</span>
+        <div class="agent-details">
+          <b>${esc(name)}</b>
+          <em>${esc([a.classe, a.trilha].filter(value => value && !/^(Sem Trilha|Nenhuma)$/i.test(value)).join(' · '))}</em>
+          <small>${a.jogador ? 'Jogador · ' + esc(a.jogador) : 'Jogador não definido'}</small>
+        </div>
+      </div>
       ${resourceSummary(a)}
       <div class="agent-actions">
-        ${a.ts && Number.isFinite(new Date(a.ts).getTime()) ? `<small>Alterada em ${new Date(a.ts).toLocaleDateString('pt-BR')}</small>` : ''}
+        <button type="button" class="mini-btn agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">Abrir ficha
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+        </button>
         <button type="button" class="mini-btn agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" aria-haspopup="dialog">Opções</button></div>
     </article>`;
       })
@@ -3386,6 +3394,10 @@ function archiveCards() {
       ? '<p class="archive-empty"><strong>Nenhum agente encontrado.</strong>Tente outro nome, classe ou palavra.</p>'
       : '<p class="archive-empty"><strong>Nenhuma ficha salva.</strong>Crie um agente ou importe uma ficha.</p>');
 }
+$('#archiveGrid').addEventListener('click', (event) => {
+  const identity = event.target.closest('.agent-identity');
+  if (identity) identity.closest('.agent-entry').querySelector('.agent-record').click();
+});
 $('#agentSearch').addEventListener('input', archiveCards);
 $('#archiveSort').addEventListener('change', archiveCards);
 function showArchive() {

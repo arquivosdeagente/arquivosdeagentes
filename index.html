@@ -46,10 +46,7 @@
           </div>
         </div>
         <div class="archive-workspace">
-          <section class="archive-tools archive-panel" aria-labelledby="archiveActionsTitle">
-            <div class="archive-heading-bar">
-              <h2 class="archive-heading" id="archiveActionsTitle">Ações do arquivo</h2>
-            </div>
+          <section class="archive-tools archive-panel" aria-label="Ações do arquivo">
             <div class="archive-actions">
               <button
                 type="button"
@@ -60,21 +57,21 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
                 ><span>Novo agente</span>
               </button>
-              <button type="button" class="mini-btn archive-action" data-a="criar" aria-haspopup="dialog">
+              <button type="button" class="mini-btn archive-action" data-a="criar" aria-label="Criar" title="Criar" aria-haspopup="dialog">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="m9 11-5.8 5.8a2.1 2.1 0 0 0 0 3l1 1a2.1 2.1 0 0 0 3 0l5.8-5.8m-6-6 4-4a5.7 5.7 0 0 1 8 0l2 2-3 3-2-2-2 2 2 2-3 3z"
                   /></svg
                 ><span>Criar</span>
               </button>
-              <button type="button" class="mini-btn archive-action" data-a="arqimportar">
+              <button type="button" class="mini-btn archive-action" data-a="arqimportar" aria-label="Importar por código" title="Importar por código">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M10 13a4 4 0 005.7 0l3.3-3.3a4 4 0 00-5.7-5.7L11 6m2 5a4 4 0 00-5.7 0L4 14.3a4 4 0 005.7 5.7L12 18"
                   /></svg
                 ><span>Importar por código</span>
               </button>
-              <button type="button" class="mini-btn archive-action" data-a="slotimp">
+              <button type="button" class="mini-btn archive-action" data-a="slotimp" aria-label="Importar JSON" title="Importar JSON">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M13 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V9l-6-6zm0 0v6h6m-7 3v6m-2-2 2 2 2-2"
@@ -84,7 +81,7 @@
               <button
                 type="button"
                 class="mini-btn archive-action"
-                data-a="bakall"
+                data-a="bakall" aria-label="Exportar todos"
                 title="Baixar todos os agentes em um arquivo JSON"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -96,14 +93,7 @@
           <section class="archive-library archive-panel" aria-labelledby="archiveLibraryTitle">
             <div class="archive-heading-bar">
               <h2 class="archive-heading" id="archiveLibraryTitle">Fichas salvas</h2>
-              <select id="archiveSort" aria-label="Ordenar fichas">
-                <option value="default">Ordem original</option>
-                <option value="changed">Última edição</option>
-                <option value="name">Nome (A–Z)</option>
-                <option value="nex">Maior NEX</option>
-              </select>
               <span id="archiveCount" role="status"></span>
-            </div>
             <div class="archive-search">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M15.5 15.5 21 21M17 10a7 7 0 11-14 0 7 7 0 0114 0" />
@@ -116,6 +106,13 @@
                 placeholder="Buscar agente…"
                 title="Nome, jogador ou classe"
               />
+            </div>
+              <select id="archiveSort" aria-label="Ordenar fichas">
+                <option value="default">Ordem original</option>
+                <option value="changed">Última edição</option>
+                <option value="name">Nome (A–Z)</option>
+                <option value="nex">Maior NEX</option>
+              </select>
             </div>
             <div id="archiveGrid"></div>
           </section>
