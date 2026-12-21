@@ -80,6 +80,12 @@ test('Pages autorizado, origens externas bloqueadas e banco fora dos arquivos p√
   assert.equal(ok.status,204);
   assert.equal(ok.headers.get('access-control-allow-origin'),origin);
   assert.equal((await req('https://example.com')).status,403);
+  for(const asset of ['dev.html','dev/main.js','dev/central.css','dev/ordem.png','accounts.js','recuperar.html']) {
+    const response=await fetch(base+'/'+asset);
+    assert.equal(response.status,200);
+    assert.ok(response.headers.get('content-security-policy').includes('connect-src'));
+  }
+  assert.equal((await fetch(base+'/tests/postgres.cjs')).status,404);
   assert.equal((await fetch(base+'/data/fichas.sqlite')).status,404);
   assert.equal((await fetch(base+'/api/fichas',{method:'POST',headers:{'Content-Type':'application/json'},body:'{'})).status,400);
 });

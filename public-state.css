@@ -1,0 +1,157 @@
+#op-maintenance,
+.op-preview {
+  display: grid;
+  place-content: safe center;
+  gap: 18px;
+  overflow: auto;
+  text-align: center;
+  padding: 20px;
+  background:
+    repeating-linear-gradient(0deg, #ffffff03 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at top, var(--accent-soft), transparent 65%), #09090a;
+  color: #eee;
+  font:
+    16px/1.55 'Courier Prime',
+    monospace;
+}
+#op-maintenance {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+}
+#op-maintenance[hidden] {
+  display: none;
+}
+.op-pause {
+  width: min(100%, 560px);
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.op-seal {
+  background: #eee;
+  mask: var(--icone-ordem) center/contain no-repeat;
+  display: block;
+  width: 94px;
+  height: 94px;
+  margin: 0 auto 14px;
+  animation: opBreath 6s infinite ease-in-out;
+}
+@keyframes opBreath {
+  50% {
+    opacity: 0.52;
+    transform: rotate(5deg);
+  }
+}
+.op-pause strong,
+.op-pause small {
+  display: block;
+  letter-spacing: 0.1em;
+}
+.op-pause small {
+  color: #c1bbbb;
+  margin: 10px auto;
+  font: 12px/1.5 monospace;
+}
+.op-pause h1 {
+  font:
+    clamp(26px, 5vw, 42px)/1.2 'Special Elite',
+    monospace;
+  margin: 32px 0 14px;
+}
+.op-pause p,
+.op-message p {
+  white-space: pre-line;
+  margin: 10px 0;
+  line-height: 1.5;
+}
+.op-reason {
+  color: #ccc;
+  font-size: 14px;
+}
+.op-pause progress {
+  accent-color: var(--accent-hi);
+  margin-top: 12px;
+  width: 75%;
+  height: 9px;
+}
+.op-pause time {
+  display: block;
+  font: 28px/1.4 monospace;
+  letter-spacing: 0.16em;
+}
+#op-maintenance .op-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+#op-maintenance button {
+  min-height: 44px;
+}
+#op-maintenance button:last-child {
+  background: transparent;
+  color: #ccc;
+  border: 0;
+}
+.op-messages {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 2147483645;
+  max-height: 46dvh;
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+.op-message {
+  pointer-events: auto;
+  overflow-wrap: anywhere;
+  background: var(--dlg-bg);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent-hi);
+  border-radius: 8px;
+  box-shadow: 0 10px 35px #0008;
+  padding: 16px;
+  color: var(--text);
+  font:
+    15px/1.45 'Courier Prime',
+    monospace;
+}
+.op-message button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 14px;
+}
+.op-banner {
+  width: min(100%, 960px);
+  margin: auto;
+}
+.op-toast {
+  width: min(100%, 380px);
+  margin-left: auto;
+}
+dialog.op-bulletin {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  background: none;
+  border: none;
+  width: min(94vw, 480px);
+  padding: 0;
+  max-height: 85dvh;
+  overflow: auto;
+}
+.op-bulletin::backdrop {
+  background: #000c;
+}
+@media (prefers-reduced-motion: reduce) {
+  .op-seal {
+    animation: none;
+  }
+}

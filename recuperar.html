@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Redefinir senha • Arquivos de Agentes</title>
+    <link rel="stylesheet" href="./dev/central.css" />
+    <script defer src="./vendor/supabase.min.js"></script>
+    <script type="module" src="./dev/recovery.js"></script>
+  </head>
+  <body>
+    <div class="gate">
+      <section class="panel">
+        <i class="seal"></i>
+        <h1>Redefinir senha</h1>
+        <p role="status">Verificando link…</p>
+        <form hidden>
+          <label
+            >Nova senha<input
+              type="password"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="128"
+              required /></label
+          ><button class="primary">Salvar nova senha</button>
+        </form>
+        <a href="./">Voltar ao site</a>
+      </section>
+    </div>
+  </body>
+</html>

@@ -18165,6 +18165,11 @@ const Store = {
   },
 };
 
+function canAddSlots(count = 1) {
+  if (!Store.accountScope || Store.slots.length + count <= (window.OP_SITE?.maximum ?? 500)) return true;
+  showIssue('Limite de fichas da conta atingido.');
+  return false;
+}
 Store.init();
 let S = Store.getActive();
 
@@ -24257,6 +24262,7 @@ async function copiarTexto(txt) {
 }
 // Serializa por slot. Nunca usa a ficha ativa como destino de uma resposta atrasada.
 function scheduleBackup(sheet, delay = 1200) {
+  if (window.OP_SITE?.backups === false) return;
   if (Store.accountScope) return; // As contas têm um backup próprio; compartilhar por código continua manual.
   if (!onlineBackup || !Store.checked) return;
   clearTimeout(pending.get(sheet.id));
@@ -24574,6 +24580,7 @@ Object.assign(ACTIONS, {
     try {
       const old = await nuvemApi('GET', '/' + link.codigo + '/versoes/' + version, null, link.chave);
       if (S !== sheet || !$('#dlg').open || !$('#dlg [data-a=nuvversao]')) return;
+      if (!canAddSlots()) return;
       S = Store.importSlot(old.ficha);
       $('#dlg').close();
       openAgent();
@@ -24671,6 +24678,7 @@ Object.assign(ACTIONS, {
     try {
       const r = await nuvemApi('GET', '/' + codigo, null, chave);
       if (!aindaAberto()) return;
+      if (!canAddSlots()) return;
       S = Store.importSlot(r.ficha);
       lastSaved.set(S.id, payload(S));
       nuvemSalvarLink(S.id, {
@@ -24721,11 +24729,13 @@ Object.assign(ACTIONS, {
     openAgent();
   },
   slotnew: (mode) => {
+    if (!canAddSlots()) return;
     S = Store.createSlot(mode === 'starter');
     if ($('#dlg')?.open) $('#dlg').close();
     openAgent();
   },
   slotdup: (id) => {
+    if (!canAddSlots()) return;
     const copy = Store.duplicateSlot(id);
     if (!copy) return;
     $('#dlg').close();
@@ -24735,6 +24745,7 @@ Object.assign(ACTIONS, {
   slotimp: () => {
     pickJsonFile((parsed) => {
       if (Array.isArray(parsed?.slots)) {
+        if (!canAddSlots(parsed.slots.length)) return;
         parsed.slots.forEach(clampAttrs);
         if (!parsed.slots.length || !parsed.slots.every(window.validarFicha)) {
           showIssue('Backup inválido. Nenhuma ficha foi importada.');
@@ -24753,6 +24764,7 @@ Object.assign(ACTIONS, {
       } else {
         clampAttrs(parsed);
         if (!window.validarFicha?.(parsed)) return showIssue('Arquivo de ficha inválido.');
+        if (!canAddSlots()) return;
         S = Store.importSlot(parsed);
       }
       if ($('#dlg')?.open) $('#dlg').close();
@@ -27301,6 +27313,6 @@ window.OP_ACCOUNT_ARCHIVE = {
 };
 })();
 </script>
-<script type="module" src="./accounts.js?v=dev-27-1"></script>
+<script type="module" src="./accounts.js?v=central-1"></script>
 </body>
 </html>

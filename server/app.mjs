@@ -48,12 +48,17 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
       PRIMARY KEY(id,versao)
     );`);
   const byCode=db.prepare('SELECT * FROM fichas WHERE codigo=?');
-  const resources = new Map(['index.html','backup-schema.js','backup-config.js'].map(f=>
+  const resources = new Map([
+    'index.html','backup-schema.js','backup-config.js','accounts.js','account-config.js','accounts.css',
+    'vendor/supabase.min.js','public-state.js','public-state.css','dev.html','recuperar.html',
+    'dev/central.css','dev/main.js','dev/ui.js','dev/lists.js','dev/controls.js','dev/overview.js',
+    'dev/recovery.js','dev/font0.woff2','dev/font1.woff2','dev/font2.woff2','dev/ordem.png',
+  ].map(f=>
     ['/'+f,readFileSync(new URL('../'+f,import.meta.url))]));
   const scriptHashes=Array.from(resources.get('/index.html').toString().matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi),
     ([,source])=>"'sha256-"+createHash('sha256').update(source.replace(/\r\n/g,'\n')).digest('base64')+"'");
   const policy="default-src 'self'; script-src 'self' "+scriptHashes.join(' ')+
-    "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
+    "; connect-src 'self' https://odwnsrppcdyedcbivdcy.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
   function transaction(fn) {
     db.exec('BEGIN IMMEDIATE');
     try {const result=fn();db.exec('COMMIT');return result;}
@@ -120,7 +125,8 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
       const asset=resources.get(path==='/'?'/index.html':path);
       if(method==='GET' && asset){
         res.setHeader('Content-Security-Policy',policy);
-        res.setHeader('Content-Type',path.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8');
+        const types={js:'text/javascript',css:'text/css',png:'image/png',woff2:'font/woff2'};
+        res.setHeader('Content-Type',types[path.split('.').pop()]||'text/html; charset=utf-8');
         return res.end(asset);
       }
       const match=/^\/api\/fichas(?:\/([A-Z0-9]{10})(?:\/(versoes)(?:\/([1-9]\d{0,8}))?)?)?$/.exec(path);

@@ -1,47 +1,78 @@
-#archive .archive-tools .archive-heading-bar { flex-wrap: wrap; gap: 8px; }
-#op-account-open { margin-inline-start: auto; }
-#op-account-open, #op-account-dialog button, #op-maintenance button {
-  font: 700 13px/1.3 var(--f-body,monospace); padding: 8px 12px; min-height: 36px;
-  color: var(--text,#fff); background: var(--dlg-bg,#141418);
-  border: 1px solid var(--line,#555); border-radius: var(--r-ctrl,8px); cursor: pointer;
+@import url('./public-state.css');
+#archive .archive-tools .archive-heading-bar {
+  flex-wrap: wrap;
+  gap: 8px;
 }
-#op-account-dialog button:disabled { opacity: .55; cursor: wait; }
-#op-account-dialog :focus-visible, #op-account-open:focus-visible, #op-maintenance button:focus-visible { outline: 2px solid var(--accent-hi,#ddd); outline-offset: 2px; }
-#op-account-dialog { color: var(--text,#fafafa); background: var(--dlg-bg,#141418); border: 1px solid var(--line,#555);
-  border-radius: 12px; width: min(94vw,580px); padding: 18px; max-height: 90dvh; margin: auto; overflow: auto; }
-#op-account-dialog::backdrop { background: #000b; }
-#op-account-dialog :is(header,form,section) { display: grid; gap: 10px; margin-bottom: 12px; }
-#op-account-dialog h2 { padding-right: 50px; margin-bottom: 12px; }
-#op-account-dialog .op-close { position: absolute; right: 10px; top: 9px; }
-#op-account-dialog label { display: grid; gap: 5px; }
-#op-account-dialog input { min-height: 44px; padding: 8px 10px; border: 1px solid var(--line,#555);
-  border-radius: var(--r-ctrl,8px); width: 100%; background: var(--row,#202024); color: var(--text,#fff); }
-#op-account-dialog [role=status] { min-height: 1.3em; overflow-wrap: anywhere; }
-#op-account-dialog ul { list-style: none; }
-#op-account-dialog li { overflow-wrap: anywhere; padding: 8px 0; border-bottom: 1px solid var(--line,#555); }
-#op-account-dialog small { display: block; color: var(--muted,#aaa); }
-#op-account-dialog .op-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-#op-maintenance { position: fixed; z-index: 65; inset: 0; display: grid; place-content: center; gap: 12px;
-  text-align: center; padding: 24px; background: var(--dlg-bg,#141418); color: var(--text,#fff); }
-#op-maintenance[hidden], #op-account-open[hidden] { display: none; }
-
-#op-account-dialog.op-dev { width:min(94vw,680px); }
-#op-account-dialog.op-dev section { grid-template-columns:minmax(0,1fr); }
-#op-account-dialog.op-dev h2 {padding-right:76px}
-#op-account-dialog .op-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#op-account-dialog .op-grid div,#op-account-dialog .op-state,.op-notice {
-  border:1px solid var(--line,#555);border-radius:10px;background:var(--row,#202024);padding:14px;
+#op-account-open {
+  margin-inline-start: auto;
 }
-#op-account-dialog .op-grid div {text-align:center;padding:12px 3px;overflow-wrap:anywhere}
-#op-account-dialog .op-grid strong {font: bold 24px monospace}
-#op-account-dialog .op-state p,.op-notice p {margin:12px 0;line-height:1.55}
-#op-account-dialog select {background:var(--row,#202024);color:inherit;border:1px solid var(--line,#555);border-radius:8px;padding:10px;font:inherit}
-#op-account-dialog.op-dev ul {padding:0;max-height:32dvh;overflow:auto}
-#op-maintenance {overflow:auto;place-content:safe center;background:radial-gradient(ellipse at top,#27231e,#09090b 75%);z-index:2147483646;padding:16px}
-.op-notice {max-width:480px;margin:auto;text-align:center;padding:clamp(16px,5vw,36px);border-top:3px solid #e6b96d}
-.op-notice b {font:700 12px monospace;letter-spacing:2px;color:#e6b96d}
-.op-notice h1 {font:bold clamp(22px,5vw,32px)/1.2 monospace;margin:22px 0 10px}
-.op-notice .op-actions {display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.op-notice small {display:block;margin:18px 0;line-height:1.5}
-#op-maintenance button,#op-account-dialog.op-dev button {min-height:44px}
-#op-maintenance button:first-child,#op-account-dialog .op-state button:first-child {background:#e6b96d;color:#18120a}
+#op-account-open,
+#op-account-dialog button,
+#op-maintenance button {
+  font: 700 13px/1.3 var(--f-body, monospace);
+  padding: 8px 12px;
+  min-height: 36px;
+  color: var(--text, #fff);
+  background: var(--dlg-bg, #141418);
+  border: 1px solid var(--line, #555);
+  border-radius: var(--r-ctrl, 8px);
+  cursor: pointer;
+}
+#op-account-dialog button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+#op-account-dialog :focus-visible,
+#op-account-open:focus-visible,
+#op-maintenance button:focus-visible {
+  outline: 2px solid var(--accent-hi, #ddd);
+  outline-offset: 2px;
+}
+#op-account-dialog {
+  color: var(--text, #fafafa);
+  background: var(--dlg-bg, #141418);
+  border: 1px solid var(--line, #555);
+  border-radius: 12px;
+  width: min(94vw, 580px);
+  padding: 18px;
+  max-height: 90dvh;
+  margin: auto;
+  overflow: auto;
+}
+#op-account-dialog::backdrop {
+  background: #000b;
+}
+#op-account-dialog :is(header, form, section) {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#op-account-dialog h2 {
+  padding-right: 50px;
+  margin-bottom: 12px;
+}
+#op-account-dialog .op-close {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+}
+#op-account-dialog label {
+  display: grid;
+  gap: 5px;
+}
+#op-account-dialog input {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line, #555);
+  border-radius: var(--r-ctrl, 8px);
+  width: 100%;
+  background: var(--row, #202024);
+  color: var(--text, #fff);
+}
+#op-account-dialog [role='status'] {
+  min-height: 1.3em;
+  overflow-wrap: anywhere;
+}
+#op-account-open[hidden] {
+  display: none;
+}

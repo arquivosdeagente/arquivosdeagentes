@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Central DEV • Arquivos de Agentes</title>
+    <link rel="stylesheet" href="./dev/central.css" />
+    <link rel="stylesheet" href="./public-state.css" />
+    <script defer src="./vendor/supabase.min.js"></script>
+    <script type="module" src="./dev/main.js"></script>
+  </head>
+  <body>
+    <div id="gate" class="gate">
+      <section class="panel">
+        <i class="seal"></i>
+        <h1>Arquivos de Agentes</h1>
+        <p>Verificando credenciais de acesso…</p>
+        <a href="./">Voltar ao site</a>
+      </section>
+    </div>
+    <div id="shell" hidden>
+      <aside id="sidebar">
+        <div class="brand">
+          <i class="seal"></i><span>Arquivos<br />de Agentes</span>
+        </div>
+        <nav aria-label="Central administrativa"></nav>
+        <a class="return" href="./" title="Voltar ao site"><span>Voltar ao site</span></a>
+      </aside>
+      <button id="veil" hidden aria-label="Fechar menu"></button>
+      <main>
+        <header>
+          <button id="toggle" aria-controls="sidebar" title="Menu lateral"></button
+          ><span class="classification">CENTRAL DEV</span>
+          <div class="spacer"></div>
+          <span id="identity"></span><button id="reload" title="Atualizar dados"></button
+          ><button id="expand" title="Alternar tela cheia"></button>
+        </header>
+        <div id="content">
+          <div class="heading">
+            <div>
+              <small id="section"></small>
+              <h1 id="title"></h1>
+            </div>
+            <div id="tools"></div>
+          </div>
+          <div id="view" aria-live="polite"></div>
+        </div>
+      </main>
+    </div>
+    <dialog id="drawer"></dialog>
+    <div id="feedback" role="status"></div>
+  </body>
+</html>
