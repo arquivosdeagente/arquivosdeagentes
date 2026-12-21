@@ -125,7 +125,7 @@ async function start(db) {
       block.hidden = false;
     }
     // Keep the public sheet controls inaccessible to keyboard/AT while paused.
-    for (const el of [document.getElementById('archive'), document.querySelector('.stage')]) {
+    for (const el of [document.getElementById("portal"), document.getElementById('archive'), document.querySelector('.stage')]) {
       if (!el) continue;
       if (!block.hidden) {
         if (!el.hasAttribute('data-op-was-inert')) el.setAttribute('data-op-was-inert', String(el.inert));
@@ -137,11 +137,17 @@ async function start(db) {
     }
     button.textContent = actor ? 'Minha conta' : 'Entrar';
     button.hidden = !block.hidden;
+    window.dispatchEvent(new CustomEvent('portal-state', { detail: {
+      user: actor, scope, blocked: !block.hidden, status: siteStatus, db
+    }}));
   }
-  let refreshId = 0;
+  let refreshId = 0, siteStatus;
   async function refresh() {
-    const ticket = ++refreshId;
-    const data = await rpc('status');
+    const ticket = ++refreshId, started = performance.now();
+    const data = await rpc('status').catch(error => {
+      if(ticket === refreshId){ siteStatus = null; paint(); }
+      throw error;
+    });
     if (ticket !== refreshId) return;
     if (data.blocked && actor) {
       archive.flush();
@@ -164,6 +170,8 @@ async function start(db) {
       bypass !== (data.bypass ?? data.admin) ||
       settings.signup !== data.settings?.signup ||
       settings.reports !== data.settings?.reports;
+    siteStatus = data;
+    siteStatus.slow = performance.now() - started > 3500;
     admin = !!data.admin;
     maintenance = !!data.maintenance;
     bypass = data.bypass ?? admin;
@@ -293,6 +301,8 @@ async function start(db) {
       guest = null;
     }
     actor = next;
+    siteStatus = undefined;
+    paint();
     admin = false;
     message = '';
     if (dialog.open) draw();

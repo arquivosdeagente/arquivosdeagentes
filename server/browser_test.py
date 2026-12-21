@@ -40,13 +40,14 @@ def exercise(browser):
         window.route("**/backup-config.js", lambda route: route.fulfill(
             status=200, content_type="application/javascript", body="window.OP_API_BASE = '';"))
         window.goto(URL)
+        window.click('.ctas [data-route=files]')
         return window
 
     # A tela inicial mantém as ações e a busca utilizáveis em diferentes larguras.
     home = page(320)
     actions = home.get_by_role('region', name='Ações do arquivo')
     library = home.get_by_role('region', name='Fichas salvas')
-    assert actions.get_by_role('button').count() == 5
+    assert actions.locator('.archive-actions button').count() == 5
     assert home.locator('.stage').evaluate("el => el.inert && getComputedStyle(el).opacity === '0'")
     assert library.locator('#archiveCount').inner_text() == '1'
     actions.get_by_role('button', name='Novo agente', exact=True).click()
@@ -117,6 +118,7 @@ def exercise(browser):
     hit(library_page, 'hbadd')
     hit(library_page, 'close')
     library_page.reload()
+    library_page.click('.ctas [data-route=files]')
     hit(library_page, 'slotload')
     assert library_page.evaluate("""JSON.parse(localStorage.getItem('ficha_op_slots_v3'))
         .slots[0].inv.some(item => item.n === 'Óculos de visão')""")
@@ -173,6 +175,7 @@ def exercise(browser):
       localStorage[key] = JSON.stringify(data);
     }""")
     panels.reload()
+    panels.click('.ctas [data-route=files]')
     hit(panels, 'slotload')
     panels.locator('#pnav [data-i=right]').click()
     panels.locator('.main-tabs [data-i=com]').click()
@@ -262,6 +265,7 @@ def exercise(browser):
       localStorage.setItem(key,JSON.stringify(data));
     }""")
     review.reload()
+    review.click('.ctas [data-route=files]')
     review.get_by_role('button', name='Abrir ficha de Ficha de revisão').click()
     assert not review.locator('[data-k=personagem]').evaluate('el => el.readOnly')
     assert review.locator('#createBtn svg path').count() == 1
@@ -351,6 +355,7 @@ def exercise(browser):
     hit(review, 'close')
     review.set_viewport_size(dict(width=390,height=850))
     review.reload()
+    review.click('.ctas [data-route=files]')
     review.get_by_role('button', name='Abrir ficha de Ficha de revisão').click()
     review.locator('#pnav [data-i=right]').click()
     review.locator('.main-tabs [data-i=com]').click()

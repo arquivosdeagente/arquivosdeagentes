@@ -40,6 +40,19 @@ async function run() {
         case 'op_dev':
           data = await rpc(body.op, body.p);
           break;
+        case 'op_home_save':
+          data = await sql('select public.op_home_save($1,$2) data', body.expected, body.payload);
+          break;
+        case 'op_home_news':
+          await sql(
+            'select public.op_home_news($1,$2,$3,$4,$5)',
+            body.item,
+            body.heading,
+            body.message,
+            body.pin,
+            body.remove_item,
+          );
+          return route.fulfill({ headers, status: 204 });
         case 'op_account_status':
           data = await sql('select public.op_account_status() data');
           break;
@@ -94,6 +107,51 @@ async function run() {
   await page.getByText('Manutenção desativada.').waitFor();
   assert.equal((await sql('select public.op_account_status() data')).maintenance, false);
   await page.goto('http://localhost/');
+  await page.waitForSelector('.profile');
+  await page.getByText('Nenhum agente recente.').waitFor();
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    assert(await page.locator('#portal').evaluate((el) => el.scrollWidth === el.clientWidth));
+    if (width < 1100) {
+      await page.click('.burger');
+      await page.click('.side [data-route=books]');
+      for (const label of ['Origens', 'Classes', 'Trilhas', 'Poderes', 'Rituais']) {
+        await page.selectOption('#panel select', { label });
+        await page.waitForSelector('#results summary');
+      }
+      await page.keyboard.press('Escape');
+    }
+  }
+  for (const id of ['terms', 'privacy', 'credits', 'import']) {
+    await page.click('[data-route=' + id + ']');
+    await page.click('#panel [data-route=close]');
+  }
+  await page.click('.audio');
+  await page.click('.audio');
+  await page.click('.tile[data-route=settings]');
+  await page.fill('#panel input[name=displayName]', 'Perfil de teste');
+  await page.click('#panel form button');
+  await page.getByText('Perfil de teste', { exact: false }).first().waitFor();
+  await page.click('.tile[data-route=settings]');
+  await page.uncheck('#fx');
+  await page.waitForSelector('#portal.still');
+  await page.click('.tile[data-route=games]');
+  await page.fill('#panel [name=title]', 'Operação');
+  await page.click('#panel form button');
+  await page.click('#panel [data-route^=edit]');
+  await page.fill('#panel [name=players]', 'Equipe');
+  await page.click('#panel form button');
+  await page.getByText('Equipe', { exact: false }).first().waitFor();
+  await page.click('#panel [data-route^=delete]');
+  await page.waitForSelector('#panel article', { state: 'detached' });
+  await page.keyboard.press('Escape');
+  await page.click('.ctas [data-route=new]');
+  await page.click('[data-a=inicio]:visible');
+  await page.click('#goHome');
+  assert.equal(await page.locator('#recent progress').count(), 3);
+  await page.click('#recent article button');
+  await page.click('[data-a=inicio]:visible');
+  await page.click('#goHome');
   await page.getByRole('button', { name: 'Minha conta' }).click();
   await page.getByText('Abrir central DEV').click();
   await page.waitForSelector('.metrics');
@@ -190,6 +248,15 @@ async function run() {
           (await sql('select public.op_account_status() data')).notices[0].title,
           'Publicação verificada',
         );
+        await page.locator('#view tbody button').first().click();
+        await page.fill('#editNews [name=title]', 'Edição');
+        await page.check('#editNews [name=pin]');
+        await page.click('#editNews button:not(#deleteNews)');
+        await page.getByText('Edição', { exact: true }).first().waitFor();
+        assert((await sql('select public.op_account_status() data')).notices[0].pinned);
+        await page.locator('#view tbody button').first().click();
+        await page.click('#deleteNews');
+        await page.waitForSelector('#drawer', { state: 'hidden' });
       }
       if (width === 1440 && key === 'settings') {
         await page.fill('[name=version]', '1.2.3');
@@ -204,7 +271,11 @@ async function run() {
         assert.equal((await rpc('roles')).at(-1).permissions.length, 0);
       }
       if (width === 1440 && key === 'sheets') {
-        await page.locator('#records tbody button').first().click();
+        await page
+          .locator('#records tbody tr')
+          .filter({ hasText: 'Arquivo anterior' })
+          .locator('button')
+          .click();
         await page.fill('dialog textarea', 'Teste de protocolo');
         await page.click('dialog form button');
         await page.getByText('Preservar', { exact: true }).waitFor();
