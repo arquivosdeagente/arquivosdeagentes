@@ -378,7 +378,7 @@
   width: 23px;
   height: 23px;
   background: var(--accent-hi);
-  mask: var(--icone-ordem) center/contain no-repeat;
+  mask: url('./dev/ordem.png') center/contain no-repeat;
 }
 #portal h2:after {
   content: '';

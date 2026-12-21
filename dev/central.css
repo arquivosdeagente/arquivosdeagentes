@@ -200,9 +200,6 @@ aside {
   overflow: auto;
   z-index: 3;
 }
-.op-preview .op-seal {
-  --icone-ordem: url(dev/ordem.png);
-}
 .seal {
   display: block;
   flex: none;
