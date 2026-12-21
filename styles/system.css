@@ -42,8 +42,6 @@
   --icone-sanidade: url('../assets/sanidade.png');
   --icone-esforco: url('../assets/esforco.png');
   --icone-ordem: url('../dev/ordem.png');
-  color-scheme: dark;
-  color-scheme: only dark;
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
   --bg: #000000;
@@ -149,6 +147,25 @@
   --focus-offset: 2px;
   --icon-action: 18px;
   --frame-accent: 2px solid var(--accent-hi);
+}
+/* A ficha já tem paleta escura, mesmo com o aparelho no modo claro.
+   O HTML anuncia o esquema antes da carga do CSS. "only" pertence ao CSS. */
+:root {
+  color-scheme: dark;
+  color-scheme: only dark;
+  accent-color: var(--accent-hi);
+}
+/* Sinal explícito para navegadores Android que procuram uma versão escura.
+   Os controles nativos e as janelas usam a mesma paleta da ficha ativa. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    background-color: var(--bg);
+    color: var(--text);
+  }
+  body, dialog, input, textarea, select, button, progress {
+    color-scheme: dark;
+    color-scheme: only dark;
+  }
 }
 @media (max-width: 520px) {
   :root {

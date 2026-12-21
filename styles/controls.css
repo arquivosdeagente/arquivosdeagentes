@@ -109,6 +109,9 @@
   top: 0;
   bottom: 0;
   width: 3px;
+}
+.theme-pill::before,
+.theme-pill .theme-swatch {
   background: var(--sw, var(--accent));
 }
 .theme-pill:hover {

@@ -437,7 +437,6 @@
   margin-top: var(--sp-4);
 }
 #portal #panel input[type='checkbox'] {
-  accent-color: var(--accent-hi);
   width: 17px;
   height: 17px;
   vertical-align: middle;

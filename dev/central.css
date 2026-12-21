@@ -521,9 +521,6 @@ textarea {
   resize: vertical;
   min-height: 120px;
 }
-input {
-  accent-color: var(--accent-hi);
-}
 input[type='checkbox'] {
   width: 19px;
   height: 19px;

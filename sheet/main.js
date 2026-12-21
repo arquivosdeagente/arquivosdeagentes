@@ -6284,7 +6284,7 @@ Object.assign(ACTIONS, {
                     const t = THEMES[key];
                     return `
               <button type="button" class="theme-pill ${S.theme === key && !S.customColors ? 'on' : ''}" style="--sw:${t.swatch}" data-a="settheme" data-i="${key}">
-                <span class="theme-swatch" style="background:${t.swatch}"></span>
+                <span class="theme-swatch"></span>
                 <span>${esc(t.label)}</span>
               </button>`;
                   })
@@ -6307,7 +6307,7 @@ Object.assign(ACTIONS, {
                       (t) => `
               <div class="sv-theme-row">
                 <button type="button" class="theme-pill sv-theme-pill" style="--sw:${esc(t.colors.accent)}" data-a="applysaved" data-i="${esc(t.id)}">
-                  <span class="theme-swatch" style="background:${esc(t.colors.accent)}"></span>
+                  <span class="theme-swatch"></span>
                   <span>${esc(t.name)}</span>
                 </button>
                 <button type="button" class="mini-btn danger sv-theme-del" data-a="delsaved" data-i="${esc(t.id)}" aria-label="Excluir tema">&times;</button>

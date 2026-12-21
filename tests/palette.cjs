@@ -30,13 +30,30 @@ async function run() {
     await p.goto(base);
     await p.waitForSelector('.ctas [data-route=files]');
     await p.evaluate(() => document.fonts.ready);
-    const capture = async (name) => {
+    assert.equal(await p.locator('meta[name=color-scheme]').getAttribute('content'), 'dark');
+    const capture = async (name, checkPink = false) => {
       let images = [];
       const colors = [];
       for (let dark of [false, true]) {
         await p.emulateMedia({ colorScheme: dark ? 'dark' : 'light' });
         await session.send('Emulation.setAutoDarkModeOverride', { enabled: dark });
-        await p.waitForTimeout(120);
+        await p.waitForTimeout(350);
+        if (checkPink) {
+          const palette = await p.evaluate(() => {
+            const bg = (selector) => getComputedStyle(document.querySelector(selector)).backgroundColor;
+            const root = getComputedStyle(document.documentElement);
+            return [
+              root.getPropertyValue('--accent').trim(),
+              root.getPropertyValue('--accent-hi').trim(),
+              bg('.main-tabs .mt-ind'),
+              bg('.wp-card .wp-am-line i'),
+              bg('.inv-card .wp-am-line i'),
+              ...['pv', 'san', 'pe'].map(k => root.getPropertyValue('--bar-' + k + '-2').trim()),
+            ];
+          });
+          const pink = 'rgb(250, 181, 212)';
+          assert.deepEqual(palette, ['#fab5d4', '#ffd6e8', pink, pink, pink, '#b02433', '#862699', '#db7612']);
+        }
         colors.push(
           await p.evaluate(() =>
             ['body', '#portal .ctas .primary', '.agent-entry .agent-details em', '.res-bar', '.nex-chip'].map(
@@ -57,6 +74,7 @@ async function run() {
         );
       }
       assert.deepEqual(colors[0], colors[1]);
+      if (checkPink) assert(images[0].equals(images[1]), 'Cores alteradas em ' + name);
       console.log(name, images[0].equals(images[1]) ? 'pixels idênticos' : 'comparar imagens salvas');
     };
     const widths = [320, 360, 390, 412, 691, 768, 1024, 1211, 1250, 1251, 1280, 1366, 1920];
@@ -132,6 +150,42 @@ async function run() {
       await p.locator('.agent-record').first().tap();
       await p.tap('[data-a=cfg]:visible');
     }
+    // Conferir a paleta na tela de combate com os mesmos itens em ambos os modos.
+    const rosa = p.locator('[data-a=settheme][data-i=rosa_isthela]');
+    await rosa.tap();
+    assert.equal(await rosa.locator('.theme-swatch').evaluate(el => getComputedStyle(el).backgroundColor),
+      'rgb(250, 181, 212)');
+    await p.keyboard.press('Escape');
+    await p.reload();
+    await p.tap('.ctas [data-route=files]');
+    await p.locator('.agent-record').first().tap();
+    await p.tap('#pnav [data-i=right]');
+    await p.tap('.main-tabs [data-i=com]');
+    await p.tap('[data-blk=arm] [data-a=cat]');
+    for (const weapon of ['Punhal', 'Revólver']) {
+      await p.fill('#catQ', weapon);
+      await p.locator('#catList').getByText(weapon, { exact: true }).first().click();
+    }
+    await p.keyboard.press('Escape');
+    await p.tap('[data-blk=itens] [data-a=cat]');
+    await p.fill('#catQ', 'balas curtas');
+    await p.locator('#catList').getByText('Balas curtas', { exact: true }).first().click();
+    await p.fill('#catQ', 'cicatrizante');
+    await p.locator('#catList').getByText('Cicatrizante', { exact: true }).first().click();
+    await p.keyboard.press('Escape');
+    await p.setViewportSize({ width: 390, height: 844 });
+    for (const arrow of await p.locator('.wp-card .xp-chev, .inv-card .xp-chev').all()) {
+      await arrow.tap();
+    }
+    await p.tap('.wp-card [data-a=reload]');
+    assert.equal(await p.locator('.wp-card .wp-am-line b').innerText(), '6/6');
+    await p.waitForSelector('.wp-card .wp-am-line i:visible');
+    assert(await p.isVisible('.inv-card .wp-am-line i'));
+    await p.locator('[data-blk=arm]').first().evaluate(el => el.scrollIntoView({ block: 'start' }));
+    await capture('rosa-celular', true);
+    await p.setViewportSize({ width: 1366, height: 860 });
+    await p.waitForTimeout(400);
+    await capture('rosa-computador', true);
     assert.deepEqual(errors, []);
     console.log('Temas OK', themes.length);
   } finally {
