@@ -1,4 +1,4 @@
-/* Capa e arquivo compartilham a mesma largura e a imagem do dossiê. */
+/* Capa e arquivo */
 :is(#archive, #portal) {
   --spread: min(89%, 1180px);
   --ink-red: #b43737;
@@ -311,8 +311,13 @@
   width: 14px;
   color: var(--muted);
 }
-#portal .tile:hover {
+#portal .tile:active {
   background: var(--row);
+}
+@media (hover: hover) {
+  #portal .tile:hover {
+    background: var(--row);
+  }
 }
 #portal :is(#recent, #bulletins) {
   margin-top: 36px;
@@ -637,93 +642,221 @@
     gap: 0 16px;
   }
 }
+#portal .seal-frame,
+#portal .tile .short-label,
+#portal #panel .menu-sound {
+  display: none;
+}
 @media (max-width: 740px) {
-  #portal header .wrap {
-    gap: 8px;
-    min-height: 64px;
-    padding-block: 10px;
+  :is(#portal, #archive) {
+    --spread: min(calc(100% - 36px), 492px);
+    --phone-title: 700 clamp(14px, 4.25vw, 18px)/1.2 var(--f-title);
   }
-  #portal .tools {
+  #portal header .wrap,
+  #archive .archive-masthead {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
     gap: 4px;
+    min-height: 62px;
+    padding: 8px 0;
+  }
+  #portal .brand,
+  #archive .archive-brand {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: center;
+  }
+  #portal .brand strong,
+  #archive .archive-brand strong {
+    font: var(--phone-title);
+  }
+  #portal .brand small,
+  #archive .archive-brand small {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    margin-bottom: 2px;
+  }
+  #archive .archive-tools-top {
+    display: contents;
+  }
+  #portal button.burger,
+  #archive #goHome {
+    grid-area: 1 / 1;
+    justify-self: start;
+    padding: 0;
+    width: 44px;
+    background: transparent;
+    border: 0;
+  }
+  #portal .burger svg,
+  #archive #goHome svg {
+    width: 22px;
+    height: 22px;
+  }
+  #portal .tools,
+  #archive #op-account-open {
+    grid-area: 1 / 3;
+    justify-self: end;
+  }
+  #portal #identity button,
+  #archive #op-account-open {
+    padding: 0;
+    min-width: 44px;
+    background: none;
+    font-size: 14px;
+    border: none;
+  }
+  #archive #op-account-open {
+    white-space: normal;
+    max-width: 60px;
   }
   #portal .brand .arq-sym,
+  #archive .archive-brand .arq-sym,
+  #goHome span,
+  #portal header .audio,
   #portal #identity [data-route='signup'],
   #portal #identity [data-route='account'] svg {
     display: none;
   }
-  #portal .brand strong {
-    font-size: clamp(12px, 3.75vw, 16px);
-  }
-  #portal .brand small {
-    font-size: 9px;
-  }
-  #portal #identity button {
-    padding: 6px 10px;
-    font-size: 13px;
+  #portal #panel .menu-sound {
+    display: flex;
   }
   #portal #identity button.profile {
-    padding: 4px;
-    width: 42px;
     font-size: 0;
     gap: 0;
   }
+  #portal .profile span,
+  #portal .profile img {
+    width: 34px;
+    height: 34px;
+  }
+  #portal .hero {
+    --seal: clamp(130px, 38vw, 164px);
+    --seal-gap: clamp(16px, 5vw, 26px);
+    text-align: center;
+    background: radial-gradient(ellipse 65% 48% at 50% 16%, #202022 0%, transparent 100%), #080809;
+  }
   #portal .hero::before {
-    position: static;
+    width: calc(var(--seal) * 0.59);
+    left: 50%;
+    top: calc(var(--seal-gap) + var(--seal) / 2);
+  }
+  #portal .seal-frame {
     display: block;
-    width: clamp(112px, 32vw, 156px);
-    margin: 28px auto;
-    transform: none;
+    height: var(--seal);
+    width: 100%;
+    margin: var(--seal-gap) auto 12px;
+    color: #c6c4bd66;
   }
   #portal .hero .wrap {
-    padding: 0 0 30px;
+    padding: 0 0 26px;
   }
   #portal .eyebrow {
-    font-size: 10px;
-    letter-spacing: 0.09em;
-    gap: 8px;
-  }
-  #portal .eyebrow::before {
-    width: 20px;
-  }
-  #portal h1 {
-    margin: 16px 0 10px;
-    font-size: clamp(38px, 11.5vw, 62px);
-  }
-  #portal .hero p {
-    max-width: 470px;
-    margin-bottom: 20px;
-  }
-  #portal .ctas {
-    gap: 10px;
-    max-width: 440px;
-  }
-  #portal .ctas button {
-    padding: 8px 4px;
-    gap: 6px;
-    flex: 1;
-    font-size: clamp(12px, 3.4vw, 15px);
-  }
-  #portal .ctas button:first-child {
-    flex: 1.18;
-  }
-  #portal .tile {
-    font-size: clamp(13px, 3.65vw, 16px);
-    padding: 14px 8px;
-    gap: 9px;
-  }
-  #portal .tile svg:first-child {
-    width: 22px;
-    height: 22px;
-  }
-  #portal .tile svg:last-child {
     display: none;
   }
+  #portal h1 {
+    margin: 0 auto 12px;
+    font-size: clamp(40px, 12.5vw, 60px);
+    line-height: 1.03;
+    letter-spacing: -0.04em;
+  }
+  #portal .hero p {
+    max-width: 36ch;
+    margin: 0 auto 24px;
+    font-size: clamp(14px, 3.9vw, 16px);
+    line-height: 1.45;
+    color: #c5c3c2;
+    text-wrap: balance;
+  }
+  #portal .ctas {
+    display: grid;
+    gap: 10px;
+    max-width: 390px;
+    margin-inline: auto;
+  }
+  #portal .ctas button {
+    font-size: 16px;
+    gap: 12px;
+    min-height: 50px;
+  }
+  #portal .ctas button:not(.primary) {
+    background: var(--bg-card);
+    border: var(--bd-ctrl);
+  }
+  #portal .ctas svg {
+    width: 20px;
+    height: 20px;
+  }
+  #portal .shortcuts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: 16px;
+    border-top: 0;
+    border-bottom: var(--bd-soft);
+  }
+  #portal .tile {
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 0;
+    gap: 10px;
+    min-height: 68px;
+    font: 400 clamp(11px, 3.1vw, 14px)/1.2 var(--f-body);
+    color: var(--text);
+  }
+  #portal .tile + .tile {
+    border-left: var(--bd-soft);
+  }
+  #portal .tile svg:first-child {
+    width: 26px;
+    height: 26px;
+  }
+  #portal .tile svg:last-child,
+  #portal .tile .full-label {
+    display: none;
+  }
+  #portal .tile .short-label {
+    display: inline;
+  }
   #portal :is(#recent, #bulletins) {
-    margin-top: 26px;
-    gap: 8px;
+    margin-top: 24px;
+    gap: 6px;
+  }
+  #portal .wrap h2 {
+    font-size: 20px;
+  }
+  #portal #bulletins:not(:has(article)) {
+    display: grid;
+    text-align: center;
+    font-size: 14px;
+  }
+  #portal #bulletins:not(:has(article)) h2 {
+    justify-content: center;
+    font-size: 18px;
+  }
+  #portal #bulletins:not(:has(article)) h2::after {
+    display: none;
   }
   #portal footer {
-    margin-top: 26px;
+    margin-top: 24px;
+    text-align: center;
+    justify-content: center;
+    padding: 16px 0 24px;
+  }
+  #portal footer .links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 4px;
+    width: 100%;
+  }
+  #portal footer .links :is(button, a) {
+    min-height: 44px;
+    font-size: 12px;
+  }
+  #portal footer p {
+    justify-content: center;
+  }
+  #health {
+    margin-left: 0;
   }
   #portal .filters {
     grid-template-columns: 1fr;
@@ -734,23 +867,64 @@
   #portal #results {
     max-height: 41dvh;
   }
-  #health {
-    margin-left: 0;
+}
+@media (max-width: 355px) {
+  :is(#portal, #archive) {
+    --spread: calc(100% - 28px);
+  }
+  #portal .hero {
+    --seal: 112px;
+  }
+  #portal .ctas button {
+    min-height: 46px;
   }
 }
-@media (max-width: 380px) {
-  #portal .brand strong {
-    max-width: 96px;
+@media (min-width: 540px) and (max-width: 960px) and (max-height: 480px) {
+  :is(#portal, #archive) {
+    --spread: 92%;
   }
-  #portal .brand small {
-    letter-spacing: 0.03em;
+  #portal header .wrap,
+  #archive .archive-masthead {
+    min-height: 56px;
+    padding-block: 6px;
   }
-  #portal .tile {
+  #portal .hero {
+    background: #080809;
+    text-align: left;
+  }
+  #portal .seal-frame,
+  #portal .eyebrow {
+    display: none;
+  }
+  #portal .hero::before {
+    width: clamp(100px, 21vw, 164px);
+    top: 50%;
+    left: 81%;
+  }
+  #portal .hero .wrap {
+    padding-block: clamp(14px, 5vh, 24px);
+  }
+  #portal h1 {
+    font-size: clamp(36px, 5.4vw, 44px);
+    margin: 0 0 8px;
+  }
+  #portal .hero p {
+    max-width: min(62%, 42ch);
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  #portal .ctas {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+  }
+  #portal .ctas button {
+    padding: 8px 12px;
+    min-height: 44px;
     gap: 6px;
-    padding-inline: 4px;
-  }
-  #portal .ctas button svg {
-    width: 15px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -21,10 +21,12 @@ const read = (k) => {
   }
 };
 const store = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const soundLabel = () => (audio ? 'Desativar som ambiente' : 'Ativar som ambiente');
+const soundControl = (menu) => (menu ? icon(audio ? 'on' : 'sound') : '') + soundLabel();
 const sound = () => {
   const b = $('#portal .audio');
   b.innerHTML = icon(audio ? 'on' : 'sound');
-  b.title = audio ? 'Desativar som ambiente' : 'Ativar som ambiente';
+  b.title = soundLabel();
   b.setAttribute('aria-label', b.title);
   b.setAttribute('aria-pressed', String(!!audio));
 };
@@ -270,7 +272,12 @@ home.onclick = (e) => {
     if (id === 'files') $('#archiveTitle').focus({ preventScroll: true });
   } else if (id === 'home') home.scrollTop = 0;
   else if (id === 'menu')
-    show('Menu', nav + (!owner && state.status?.settings.signup ? btn('signup', 'Criar Conta') : ''));
+    show(
+      'Menu',
+      nav +
+        btn('audio', soundControl(true), 'menu-sound') +
+        (!owner && state.status?.settings.signup ? btn('signup', 'Criar Conta') : ''),
+    );
   else if (id === 'news') {
     $('#bulletins').focus({ preventScroll: true });
     $('#bulletins').scrollIntoView({ block: 'start' });
@@ -280,7 +287,7 @@ home.onclick = (e) => {
   else if (id === 'settings') {
     show(
       'Configurações',
-      `<label><input type="checkbox" id="fx" ${!prefs.still ? 'checked' : ''}> Efeitos visuais</label><p>O movimento reduzido do dispositivo tem prioridade.</p>${btn('audio', audio ? 'Desativar som ambiente' : 'Ativar som ambiente')}${owner ? `<form><label>Nome de exibição<input name="displayName" maxlength="36" value="${h(prefs.displayName)}"></label><label>Foto de perfil<input type="file" accept="image/jpeg,image/webp,image/png"></label><button class="primary">Salvar perfil</button></form>` : ''}`,
+      `<label><input type="checkbox" id="fx" ${!prefs.still ? 'checked' : ''}> Efeitos visuais</label><p>O movimento reduzido do dispositivo tem prioridade.</p>${btn('audio', soundLabel())}${owner ? `<form><label>Nome de exibição<input name="displayName" maxlength="36" value="${h(prefs.displayName)}"></label><label>Foto de perfil<input type="file" accept="image/jpeg,image/webp,image/png"></label><button class="primary">Salvar perfil</button></form>` : ''}`,
     );
     if (owner)
       $('#panel form').onsubmit = async (ev) => {
@@ -330,7 +337,7 @@ home.onclick = (e) => {
       show('Conta', 'O serviço de contas ainda não está disponível. Tente novamente.');
   }
   if (id === 'audio' && panel.open && panel.contains(e.target))
-    e.target.closest('button').textContent = audio ? 'Desativar som ambiente' : 'Ativar som ambiente';
+    e.target.closest('button').innerHTML = soundControl(panel.classList.contains('side'));
 };
 panel.onchange = (e) => {
   if (e.target.id === 'fx') commit({ still: !e.target.checked }, () => panel.close());

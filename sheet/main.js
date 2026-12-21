@@ -3417,7 +3417,7 @@ function archiveCards() {
       <div class="agent-stamp">
         ${a.ts && Number.isFinite(date.getTime()) ? `<time datetime="${date.toISOString()}">Editada em ${date.toLocaleDateString('pt-BR')}</time>` : ''}
         <details class="attribute-preview">
-          <summary>Atributos ${arrowIcon}</summary>
+          <summary><span class="wide-title">Atributos</span><span class="compact-title">Detalhes</span>${arrowIcon}</summary>
           <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
             ${pentagramSVG(false, {index, attr: a.attr})}
           </div>

@@ -91,6 +91,7 @@ async function run() {
       [768, 1024],
       [691, 600],
       [640, 360],
+      [844, 390],
       [430, 932],
       [412, 915],
       [390, 844],
@@ -101,12 +102,22 @@ async function run() {
       await page.setViewportSize({ width, height });
       await fits('#portal');
       await fits('#portal header .wrap');
+      if (width <= 960 && height <= 480) {
+        assert(
+          await page.locator('.ctas').evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+        );
+      }
       if (width === 1440) await shot('inicio');
       if (width === 820) await shot('tablet');
       if (width === 390) {
         await shot('celular');
         await page.click('.burger');
         await shot('menu');
+        const sound = page.locator('.side .menu-sound');
+        await sound.locator('svg').click();
+        assert.equal(await sound.innerText(), 'Desativar som ambiente');
+        await sound.click();
+        assert.equal(await sound.innerText(), 'Ativar som ambiente');
         await page.keyboard.press('Escape');
       }
     }
@@ -233,8 +244,29 @@ async function run() {
     );
     assert(!requests.has('assets/dossie.webp'));
     await shot('arquivo');
-    await page.setViewportSize({ width: 360, height: 800 });
-    await fits('#archive');
+    for (const [width, height] of [
+      [320, 800],
+      [390, 844],
+      [412, 915],
+      [600, 350],
+      [640, 360],
+      [740, 390],
+      [844, 390],
+      [360, 800],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await fits('#archive');
+      const first = page.locator('.agent-entry').first();
+      const expand = first.locator('summary');
+      const open = first.locator('.agent-record');
+      const a = await expand.boundingBox();
+      const b = await open.boundingBox();
+      assert(a.x + a.width <= b.x, 'Ações sobrepostas em ' + width + 'px');
+      await expand.click();
+      assert(await first.locator('.agent-attributes').isVisible());
+      assert(await first.locator('time').isVisible());
+      await expand.click();
+    }
     await shot('arquivo-mobile');
     await page.click('#goHome');
     status = { settings: { signup: true }, notices: [] };
