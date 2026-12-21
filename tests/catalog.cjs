@@ -37,6 +37,11 @@ async function run() {
           return data.slots.find((s) => s.id === data.activeId)[key].length;
         }, key);
       async function inspect(name) {
+        const dialog = page.locator('#dlg[open]');
+        assert.equal(await dialog.locator('.dlg-foot').count(), 0);
+        assert.equal(await dialog.locator('[data-a=close]').count(), 1);
+        assert(await dialog.locator('.dlg-head .dlg-x').isVisible());
+        assert.doesNotMatch(await dialog.innerText(), /(?:Toque|Clique) no item para adicionar/i);
         const overflow = await page
           .locator('#dlg, .dlg-body, .cat-top, .cat-list, .preview-row')
           .evaluateAll((nodes) =>
@@ -73,7 +78,8 @@ async function run() {
       assert.equal(await saved('arm'), 1);
       assert.equal(await knife.locator('.preview-count').textContent(), '×1');
       await inspect('adicionada');
-      await page.keyboard.press('Escape');
+      await tap('#dlg .dlg-x');
+      assert(!(await page.isVisible('#dlg')));
       await tap('[data-blk=itens] [data-a=cat]');
       await inspect('itens');
       await tap('[data-a=cattab][data-l=mun]');
@@ -99,6 +105,9 @@ async function run() {
       await tap('.main-tabs [data-i=rit]');
       await tap('[data-a=lib]');
       await inspect('grimorio');
+      await tap('#dlg .dlg-x');
+      assert(!(await page.isVisible('#dlg')));
+      await tap('[data-a=lib]');
       const names = await page
         .locator('#libList .preview-item')
         .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')));

@@ -2186,20 +2186,15 @@ function previewCard({ name, badge = '', element = '', detail, action, i, group,
     <div class="xp-body" id="${id}" inert><div class="xp-in"><div class="xp-pad">${detail}</div></div></div>
   </article>`;
 }
-function catalogHint(trail = false) {
-  const verb = matchMedia('(pointer: coarse)').matches ? 'Toque' : 'Clique';
-  return verb + (trail ? ' na trilha para usá-la.' : ' no item para adicionar.');
-}
-function catalogModal(title, content, hint = catalogHint()) {
-  modal(title, content, null, { hint });
-  $('#dlg').classList.add('cat-dlg');
+function catalogModal(title, content) {
+  modal(title, content, null, { catalog: true });
 }
 function catalogFeedback(text) {
   const notice = $('#dlg .catalog-notice');
   if (!notice) return;
   notice.textContent = text;
   clearTimeout(notice.expiry);
-  notice.expiry = setTimeout(() => { notice.textContent = notice.dataset.hint; }, 2400);
+  notice.expiry = setTimeout(() => { notice.textContent = ''; }, 2400);
 }
 function previewInfo(...fields) {
   return `<div class="preview-info">${fields.filter(Boolean).map(v => `<span>${esc(v)}</span>`).join('')}</div>`;
@@ -3322,15 +3317,16 @@ function modal(title, body, okFn, opts = {}) {
       <button type="button" class="dlg-x" data-a="close" aria-label="Fechar janela">✕</button>
     </header>
     <div class="dlg-body">${body}</div>
+    ${opts.catalog ? '<span class="catalog-notice" role="status"></span>' : `
     <footer class="dlg-foot">
-      ${opts.hint ? `<span class="catalog-notice" role="status" data-hint="${esc(opts.hint)}">${esc(opts.hint)}</span>` : ''}
       <button type="button" data-a="close">${opts.closeLabel || (okFn ? 'Cancelar' : 'Fechar')}</button>
       ${okFn ? `<button type="button" data-a="ok" class="primary${opts.danger ? ' danger' : ''}">${opts.okLabel || 'Salvar'}</button>` : ''}
-    </footer>`;
+    </footer>`}`;
   onModalOk = okFn;
   dlg.classList.toggle('is-danger', !!opts.danger);
   dlg.classList.toggle('is-sm', opts.size === 'sm');
-  dlg.classList.remove('cat-dlg', 'hub-dlg');
+  dlg.classList.toggle('cat-dlg', !!opts.catalog);
+  dlg.classList.remove('hub-dlg');
   if (!dlg.open) dlg.showModal();
   const bd = dlg.querySelector('.dlg-body');
   if (bd) bd.scrollTop = keepTop;
@@ -3519,8 +3515,7 @@ function openAgent() {
   root.classList.remove('switch-agent');
 }
 function openCreationModal() {
-  const hint = Store.slots.length ? catalogHint(hbSub === 'trilhas') : 'Crie ou importe uma ficha para adicionar itens a ela.';
-  catalogModal('Central de Criação', hbBodyHtml(), HB[hbSub].length ? hint : '');
+  catalogModal('Central de Criação', hbBodyHtml());
   $('#dlg').classList.add('hub-dlg');
 }
 
@@ -7711,6 +7706,7 @@ function hbBodyHtml() {
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
       </div>
     </div>
+    ${!Store.slots.length && HB[hbSub].length ? '<p class="dlg-hint">Crie ou importe uma ficha para adicionar itens a ela.</p>' : ''}
     <div class="hb-list" id="hbList">${hbListHtml()}</div>
     <div class="hb-io">
       <button type="button" class="mini-btn" data-a="hbexp">Exportar biblioteca</button>
