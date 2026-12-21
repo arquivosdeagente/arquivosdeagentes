@@ -52,7 +52,7 @@ export function landing(emblem) {
  </section>
  <div class="wrap">
  <section><h2>Acesso rápido</h2>
- <div class="tiles">${cards.map(([id, title, subtitle]) => btn(id, `<span class="tile-symbol">${icon(id)}</span>` + `<span><strong>${title}</strong>${subtitle}</span>` + icon('arrow'), 'tile')).join('')}</div>
+ <div class="tiles">${cards.map(([id, title, subtitle]) => btn(id, `<span class="tile-symbol">${icon(id)}</span>` + `<span><strong>${title}</strong>${subtitle}</span>`, 'tile')).join('')}</div>
  </section>
  <section id="recent"></section>
  <section id="bulletins" tabindex="-1"><h2>Central de atualizações</h2><div id="updates">Consultando comunicados…</div></section>

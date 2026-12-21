@@ -681,67 +681,6 @@ html body #app .cb .cb-head > .cb-add {
   min-height: 30px;
   padding: 0 var(--sp-3);
 }
-/* catálogo: janela sempre do mesmo tamanho, só a lista rola */
-html body #dlg.cat-dlg {
-  height: min(680px, 88vh);
-  height: min(680px, 88dvh);
-  max-height: 88dvh;
-}
-/* catálogo sem rolagem para o lado: todas as abas visíveis */
-html body #dlg.cat-dlg .dlg-body {
-  overflow-x: hidden;
-  touch-action: pan-y;
-}
-html body #dlg.cat-dlg .cat-tabs {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  overflow: visible;
-  touch-action: pan-y;
-}
-html body #dlg.cat-dlg .cat-tabs * {
-  touch-action: pan-y;
-}
-html body #dlg.cat-dlg .cat-tabs .mini-btn {
-  min-width: 0;
-  white-space: normal;
-}
-@media (max-width: 520px) {
-  html body #dlg.cat-dlg .cat-top {
-    top: -12px;
-    margin: -12px -12px 10px;
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-}
-
-html body #dlg.cat-dlg .cat-tabs:has(> :nth-child(9)) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
-  padding-inline: 3px;
-  text-align: center;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-@media (max-width: 540px) {
-  html body #dlg.cat-dlg .cat-tabs:not(:has(> :nth-child(9))) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 359px) {
-  html body #dlg.cat-dlg .cat-tabs:has(> :nth-child(9)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  html body #dlg.cat-dlg .cat-tabs > :first-child:nth-last-child(9) {
-    grid-column: 1/-1;
-  }
-}
-@media (max-height: 480px) {
-  html body #dlg.cat-dlg .cat-top {
-    position: static;
-  }
-}
-
 /* 15-habilidades */
 /* ===== Aba Habilidades v2 ===== */
 .hab2-bar {
@@ -1407,38 +1346,10 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
   flex-direction: column;
   gap: var(--sp-2);
 }
-.hb-card {
-  position: relative;
-  padding: 10px var(--sp-3) 10px var(--sp-4);
-  border: var(--bd-soft);
-  border-radius: var(--r-panel);
-  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
-  overflow: hidden;
-}
-.hb-card::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--accent-bar);
-}
 .hb-btns {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 6px;
-  margin-top: 9px;
-}
-.hb-btns .mini-btn.primary {
-  background: var(--tab-active-bg);
-  color: var(--tab-active-fg);
-  border-color: transparent;
-}
-.hb-btns .mini-btn.flash {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent-hi);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
 }
 .hb-empty {
   padding: 22px 14px;

@@ -7,6 +7,7 @@ node --test server/test.mjs
 node tests/central.cjs
 node tests/portal.cjs
 node tests/interaction.cjs
+CAPTURES=/tmp/arquivos/catalogos node tests/catalog.cjs
 CAPTURES=/tmp/arquivos/cores node tests/palette.cjs
 python server/browser_test.py
 CAPTURES=/tmp/arquivos/dev node tests/browser.cjs

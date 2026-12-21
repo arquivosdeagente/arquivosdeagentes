@@ -87,7 +87,10 @@ function toggleDetails(card) {
     if (!card.isConnected || !card.classList.contains('xp-open')) return;
     const frame = panel.getBoundingClientRect(),
       rect = card.getBoundingClientRect();
-    const offset = Math.min(rect.top - frame.top - 4, rect.bottom - frame.bottom + 8);
+    const filters = card.closest('.dlg-body')?.querySelector('.cat-top');
+    const top = filters && getComputedStyle(filters).position === 'sticky'
+      ? filters.getBoundingClientRect().bottom : frame.top;
+    const offset = Math.min(rect.top - top - 4, rect.bottom - frame.bottom + 8);
     if (offset > 0)
       panel.scrollBy({ top: offset, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
   };
@@ -2159,20 +2162,42 @@ function pwMatches() {
     .map((p, i) => ({ p, i }))
     .filter(({ p }) => !q || qNorm(p[0] + ' ' + p[1] + ' ' + poderReq(p[3]).txt).includes(q));
 }
-function previewCard({ name, badge = '', icon = '', detail, action, i, group, owned, blocked, library, select = '' }) {
+function previewCard({ name, badge = '', element = '', detail, action, i, group, owned, blocked, library, select = '' }) {
   const id = 'details-' + ++detailId;
-  const add = action ? `<button type="button" class="preview-add" data-a="${action}" data-i="${i}"
-    ${group ? `data-l="${group}"` : ''} aria-label="Adicionar ${esc(name)} à ficha"
-    ${blocked ? 'disabled' : ''}>${blocked ? esc(blocked) : 'Adicionar'}</button>` : '';
-  return `<article class="preview-card${library ? ' hb-card' : ''}${owned ? ' on' : ''}">
-    <div class="preview-row">
-      <button type="button" class="preview-toggle" aria-expanded="false" aria-controls="${id}">
-        ${badge ? `<span class="preview-badge">${esc(badge)}</span>` : ''}
-        <span class="preview-name">${esc(name)}</span>${icon}${arrowIcon}
-      </button>${add}${select}
-    </div>
+  const label = esc(element ? name + ' · ' + element : name);
+  const icon = element ? `<img class="preview-element" src="${EL_IMG[element]}" alt="${esc(element)}">` : '';
+  const identity = `${badge ? `<span class="preview-badge">${esc(badge)}</span>` : ''}
+    <span class="preview-name">${esc(name)}</span>${icon}`;
+  const toggle = `<button type="button" class="preview-toggle" aria-expanded="false"
+    aria-label="Detalhes de ${label}" aria-controls="${id}">${action ? '' : identity}${arrowIcon}</button>`;
+  const verb = group === 'trilhas' ? 'Usar' : 'Adicionar';
+  const target = group === 'trilhas' ? 'na ficha' : 'à ficha';
+  const row = action ? `<button type="button" class="preview-item" data-a="${action}" data-i="${esc(i)}"
+      ${group ? `data-l="${esc(group)}"` : ''} ${blocked ? 'disabled' : ''}
+      aria-label="${blocked ? label + ' · ' + esc(blocked) : verb + ' ' + label + ' ' + target}">
+      ${identity}
+      ${blocked ? `<span class="preview-state">${esc(blocked)}</span>` : ''}
+      ${action === 'catadd' ? `<span class="preview-count">${owned ? '×' + owned : ''}</span>` : ''}
+    </button>${toggle}` : toggle + select;
+  return `<article class="preview-card${library ? ' hb-card' : ''}">
+    <div class="preview-row">${row}</div>
     <div class="xp-body" id="${id}" inert><div class="xp-in"><div class="xp-pad">${detail}</div></div></div>
   </article>`;
+}
+function catalogHint(trail = false) {
+  const verb = matchMedia('(pointer: coarse)').matches ? 'Toque' : 'Clique';
+  return verb + (trail ? ' na trilha para usá-la.' : ' no item para adicionar.');
+}
+function catalogModal(title, content, hint = catalogHint()) {
+  modal(title, content, null, { hint });
+  $('#dlg').classList.add('cat-dlg');
+}
+function catalogFeedback(text) {
+  const notice = $('#dlg .catalog-notice');
+  if (!notice) return;
+  notice.textContent = text;
+  clearTimeout(notice.expiry);
+  notice.expiry = setTimeout(() => { notice.textContent = notice.dataset.hint; }, 2400);
 }
 function previewInfo(...fields) {
   return `<div class="preview-info">${fields.filter(Boolean).map(v => `<span>${esc(v)}</span>`).join('')}</div>`;
@@ -2262,7 +2287,7 @@ function poderesParanormaisCatalogo() {
       <div class="cat-tabs" id="ppChips" role="group" aria-label="Filtrar por tipo">${ppChips()}</div>
       <input id="ppQ" class="cat-q" type="search" placeholder="Buscar poder…" value="${esc(pwQ)}" aria-label="Buscar poder ou paranormal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     </div>
-    <div class="cat-list cat-grid dlg-grid-2" id="ppList">${ppLista()}</div>`;
+    <div class="cat-list" id="ppList">${ppLista()}</div>`;
 }
 
 /* ===== Grimório: busca ===== */
@@ -2292,7 +2317,8 @@ function libEls() {
 function libChips() {
   return LIB_TABS.map(
     ([k, l]) =>
-      `<button type="button" class="mini-btn${libC === k ? ' on' : ''}" aria-pressed="${libC === k}" data-a="libtab" data-i="${k}">${l}</button>`,
+      `<button type="button" class="mini-btn${libC === k ? ' on' : ''}" aria-pressed="${libC === k}" data-a="libtab" data-i="${k}"
+        aria-label="${l}">${k ? k + 'º<span> Círculo</span>' : l}</button>`,
   ).join('');
 }
 function ritualPreview(r) {
@@ -2306,7 +2332,7 @@ function libLista() {
   if (!rows.length) return '<div class="cb-empty">Nada encontrado para essa busca.</div>';
   const tile = ({ r, i }) => previewCard({
     name: r.n, i, action: 'add', badge: ROM[r.c - 1],
-    icon: `<img class="preview-element" src="${EL_IMG[r.el]}" alt="${esc(r.el)}">`,
+    element: r.el,
     detail: ritualPreview(r),
   });
   return [1, 2, 3, 4]
@@ -2326,7 +2352,7 @@ function grimorioCatalogo() {
       <div class="cat-tabs lib-els" id="libEls" role="group" aria-label="Filtrar por elemento">${libEls()}</div>
       <input id="libQ" class="cat-q" type="search" placeholder="Buscar ritual…" value="${esc(libQ)}" aria-label="Buscar ritual no grimório" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     </div>
-    <div class="cat-list cat-grid dlg-grid-2" id="libList">${libLista()}</div>`;
+    <div class="cat-list" id="libList">${libLista()}</div>`;
 }
 
 function defTotal() {
@@ -3002,7 +3028,7 @@ function chooseWeapon(kit) {
         name: w.n, badge: catEf(w),
         detail: previewInfo(w.sk, 'Dano ' + w.dano, 'Crít ' + w.crit, w.alc,
           n ? n + (n === 1 ? ' melhoria' : ' melhorias') : 'Sem melhorias', ...(w.mods || [])),
-        select: `<button type="button" class="preview-add kit-select" data-weapon="${i}"
+        select: `<button type="button" class="kit-select" data-weapon="${i}"
           aria-label="Escolher ${esc(w.n)}">Escolher</button>`,
       });
     })
@@ -3296,6 +3322,7 @@ function modal(title, body, okFn, opts = {}) {
     </header>
     <div class="dlg-body">${body}</div>
     <footer class="dlg-foot">
+      ${opts.hint ? `<span class="catalog-notice" role="status" data-hint="${esc(opts.hint)}">${esc(opts.hint)}</span>` : ''}
       <button type="button" data-a="close">${opts.closeLabel || (okFn ? 'Cancelar' : 'Fechar')}</button>
       ${okFn ? `<button type="button" data-a="ok" class="primary${opts.danger ? ' danger' : ''}">${opts.okLabel || 'Salvar'}</button>` : ''}
     </footer>`;
@@ -3390,9 +3417,12 @@ function archiveCards() {
           <em>${esc(classSummary(a))}</em>
         </div>
       </div>
-      <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
+      <details class="attribute-preview">
+        <summary>Atributos ${arrowIcon}</summary>
+        <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
         ${pentagramSVG(false, {index, attr: a.attr})}
       </div>
+      </details>
       <div class="agent-stamp">
         <strong>${esc(progressLabel(a))}</strong>
         ${a.ts && Number.isFinite(date.getTime()) ? `<time>Alterada em ${date.toLocaleDateString('pt-BR')}</time>` : ''}
@@ -3444,8 +3474,9 @@ function openAgent() {
   root.classList.remove('switch-agent');
 }
 function openCreationModal() {
-  modal('Central de Criação', hbBodyHtml(), null, { closeLabel: 'Fechar' });
-  $('#dlg').classList.add('cat-dlg', 'hub-dlg');
+  const hint = catalogHint(hbSub === 'trilhas');
+  catalogModal('Central de Criação', hbBodyHtml(), HB[hbSub].length ? hint : '');
+  $('#dlg').classList.add('hub-dlg');
 }
 
 function openAgentOptions(sheet) {
@@ -4312,8 +4343,7 @@ document.addEventListener(
 );
 
 let catG = 'all',
-  catQ = '',
-  catFlash = '';
+  catQ = '';
 
 /* 39-migracoes */
 // O contador de usos é independente das caixas de munição e dos carregadores.
@@ -4576,15 +4606,13 @@ function catListHtml() {
   const rows = catEntries(catG);
   if (!rows.length) return '<div class="cb-empty">Nada encontrado para essa busca.</div>';
   const tile = ({ e, i, group }) => {
-    const key = group + i,
-      ok = catFlash === key;
     const n = (group === 'arm' ? S.arm : S.inv).filter((x) => x.n === e[0]).length;
     if (group === 'arm') {
       const alc = e[4] && e[4] !== '—' ? e[4] : 'Corpo a corpo';
       const mun = e[8] ? `${e[8]} · ${e[9]} tiros` : '';
       const agility = agileWeapon({ n: e[0], sk: e[7] }) ? 'Ágil' :
         isBayonet({ n: e[0] }) ? 'Ágil quando fixada' : '';
-      return previewCard({ name: e[0], i, action: 'catadd', group, badge: e[1], owned: ok || n,
+      return previewCard({ name: e[0], i, action: 'catadd', group, badge: e[1], owned: n,
         detail: previewInfo('Dano ' + e[2], 'Crít ' + e[3], alc, TIPO_DANO[e[5]] || e[5],
           agility, e[7], e[6] + ' esp.', mun) });
     }
@@ -4594,7 +4622,7 @@ function catListHtml() {
       .concat(e[4] ? ['caixa com ' + e[4]] : [])
       .concat(e[5] ? [e[5]] : [])
       .join(' • ');
-    return previewCard({ name: e[0], i, action: 'catadd', group, badge: e[1], owned: ok || n,
+    return previewCard({ name: e[0], i, action: 'catadd', group, badge: e[1], owned: n,
       detail: previewInfo(meta) + (group === 'mun' ? '' : previewText(e[3])) });
   };
   if (catG !== 'arm' && catG !== 'all') return rows.map(tile).join('');
@@ -4618,30 +4646,26 @@ function openCatalog(g) {
     : catG === 'arm'
       ? 'Catálogo de Armas'
       : 'Catálogo de Itens';
-  modal(
+  catalogModal(
     heading,
     `
     <div class="cat-top">
-      ${
-        items
-          ? `<div class="cat-tabs" role="group" aria-label="Categorias do catálogo">${CAT_TABS.filter(
-              ([k]) => mix || k !== 'arm',
-            )
-              .map(
-                ([k, l]) =>
-                  `<button type="button" class="mini-btn${k === catG ? ' on' : ''}" aria-pressed="${k === catG}" data-a="cattab" data-l="${k}">${l}</button>`,
-              )
-              .join('')}</div>`
-          : ''
-      }
+      <div class="cat-search">
+        ${items ? `<select id="catGroup" aria-label="Filtrar por categoria">
+          ${CAT_TABS.filter(([k]) => mix || k !== 'arm').map(([k, l]) =>
+            `<option value="${k}"${k === catG ? ' selected' : ''}>${k === 'all' ? 'Todas as categorias' : l}</option>`
+          ).join('')}
+        </select>` : ''}
+        <input id="catQ" class="cat-q" type="search" placeholder="${items ? 'Buscar item…' : 'Buscar arma…'}" value="${esc(catQ)}" aria-label="Buscar no catálogo">
+      </div>
       ${catG === 'arm' ? `<div class="cat-subs" role="group" aria-label="Tipos de arma">${CAT_SUBS.map(([k, l]) => `<button type="button" class="mini-btn${k === catSub ? ' on' : ''}" aria-pressed="${k === catSub}" data-a="catsub" data-l="${k}">${l}</button>`).join('')}</div>` : ''}
-      <input id="catQ" class="cat-q" type="search" placeholder="Buscar ${catG === 'all' ? 'no catálogo' : 'em ' + esc(CAT_TABS.find((t) => t[0] === catG)[1])}…" value="${esc(catQ)}" aria-label="Buscar no catálogo">
     </div>
-    <div class="cat-list cat-grid dlg-grid-2" id="catList">${catListHtml()}</div>`,
-    null,
-    { closeLabel: 'Fechar' },
+    <div class="cat-list" id="catList">${catListHtml()}</div>`,
   );
-  $('#dlg').classList.add('cat-dlg');
+  $('#catGroup')?.addEventListener('change', e => {
+    openCatalog(e.target.value);
+    $('#catGroup').focus({ preventScroll: true });
+  });
 }
 
 /* 42-buscas */
@@ -5871,8 +5895,7 @@ Object.assign(ACTIONS, {
     libQ = '';
     libC = 0;
     libE = '';
-    modal('Grimório de Rituais', grimorioCatalogo(), null, { closeLabel: 'Fechar' });
-    $('#dlg').classList.add('cat-dlg');
+    catalogModal('Grimório de Rituais', grimorioCatalogo());
   },
   libel: (e) => {
     libE = libE === e ? '' : e;
@@ -5891,8 +5914,7 @@ Object.assign(ACTIONS, {
   pwrlib: () => {
     pwQ = parQ = '';
     ppMode = 'all';
-    modal('Catálogo de Poderes', poderesParanormaisCatalogo(), null, { closeLabel: 'Fechar' });
-    $('#dlg').classList.add('cat-dlg');
+    catalogModal('Catálogo de Poderes', poderesParanormaisCatalogo());
   },
   ppmode: (k) => {
     if (!PP_MODES.some((m) => m[0] === k)) return;
@@ -6036,17 +6058,10 @@ Object.assign(ACTIONS, {
   cat: (_, g) => {
     catQ = '';
     catSub = '';
-    catFlash = '';
     openCatalog(g || 'all');
-  },
-  cattab: (_, g) => {
-    catFlash = '';
-    openCatalog(g);
-    $('#dlg [data-a=cattab][aria-pressed=true]')?.focus({ preventScroll: true });
   },
   catsub: (_, k) => {
     catSub = k || '';
-    catFlash = '';
     openCatalog('arm');
   },
   catadd: (i, g, button) => {
@@ -6081,12 +6096,14 @@ Object.assign(ACTIONS, {
     }
     if (!validateLoadSheet(loadWithEntry(S, list, entry))) return false;
     S[list].push(entry);
-    catFlash = g + i;
     save();
     render();
-    openCatalog();
-    if (button)
-      $('#catList')?.querySelector(`[data-l="${g}"][data-i="${i}"]`)?.focus({ preventScroll: true });
+    if (button) {
+      // Atualize só a quantidade para preservar o foco, a rolagem e os detalhes abertos.
+      const count = S[list].filter(item => item.n === entry.n).length;
+      button.querySelector('.preview-count').textContent = '×' + count;
+      catalogFeedback(`${entry.n} · ${count} na ficha`);
+    }
     return true;
   },
   catmun: (i) => {
@@ -6095,7 +6112,6 @@ Object.assign(ACTIONS, {
       keep = catG;
     if (k < 0) return;
     if (ACTIONS.catadd(k, 'mun') === false) return;
-    catFlash = 'arm' + i + 'm';
     openCatalog(keep);
   },
   consumeItem: (i) => inventoryChange(takeFromStock(S.inv[+i])),
@@ -7211,6 +7227,7 @@ ACTIONS.monsel = (el) => {
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-a]');
   if (btn && ACTIONS[btn.dataset.a]) {
+    if (btn.matches('.preview-item') && (btn.disabled || e.detail > 1)) return;
     ACTIONS[btn.dataset.a](btn.dataset.i, btn.dataset.l, btn);
     return;
   }
@@ -7608,15 +7625,14 @@ function hbListHtml() {
     (o) => !q || qNorm([o.n, hbMeta(hbSub, o), hbDesc(hbSub, o)].join(' ')).includes(q),
   );
   if (!all.length)
-    return `<div class="hb-empty">Nada criado em <b>${t.label}</b> ainda.<br>${esc(t.dica)}<br>Use <b>Adicionar</b> para montar o primeiro.</div>`;
+    return `<div class="hb-empty">Nada criado em <b>${t.label}</b> ainda.<br>${esc(t.dica)}<br>Use <b>Criar</b> para montar o primeiro.</div>`;
   if (!list.length) return `<div class="hb-empty">Nada encontrado para "<b>${esc(hbQ)}</b>".</div>`;
   return list
     .map(
       (o) => previewCard({
-        name: o.n, library: true,
+        name: o.n, library: true, action: 'hbadd', i: o.id, group: hbSub,
         detail: hbDetails(hbSub, o) + `
     <div class="hb-btns">
-      <button type="button" class="mini-btn primary" data-a="hbadd" data-i="${esc(o.id)}" data-l="${hbSub}">${hbSub === 'trilhas' ? 'Usar na ficha' : 'Adicionar à ficha'}</button>
       <button type="button" class="mini-btn" data-a="hbedit" data-i="${esc(o.id)}" data-l="${hbSub}">Editar</button>
       <button type="button" class="mini-btn danger" data-a="hbdel" data-i="${esc(o.id)}" data-l="${hbSub}">Excluir</button>
     </div>`,
@@ -7634,7 +7650,7 @@ function hbBodyHtml() {
     .join('');
   return `<div class="hb-subs">${subs}</div>
     <div class="hb-actions">
-      <button type="button" class="slot-action-card accent" data-a="hbnew" data-l="${hbSub}">Adicionar</button>
+      <button type="button" class="slot-action-card accent" data-a="hbnew" data-l="${hbSub}">Criar</button>
       <div class="search-box">
         <input id="hbSearch" placeholder="Buscar em ${esc(t.label)}…" value="${esc(hbQ)}" aria-label="Buscar na biblioteca">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
@@ -7752,18 +7768,6 @@ function openHbForm(t, id) {
   );
 }
 
-function hbFlash(btn, txt) {
-  if (!btn) return;
-  if (!btn.dataset.t) btn.dataset.t = btn.textContent;
-  btn.textContent = txt;
-  btn.classList.add('flash');
-  clearTimeout(btn._t);
-  btn._t = setTimeout(() => {
-    btn.textContent = btn.dataset.t;
-    btn.classList.remove('flash');
-  }, 1600);
-}
-
 Object.assign(ACTIONS, {
   hbsub: (_, k) => {
     if (HB_TYPES[k]) {
@@ -7791,7 +7795,7 @@ Object.assign(ACTIONS, {
       { size: 'sm', danger: true, okLabel: 'Excluir' },
     );
   },
-  hbadd: (id, t, btn) => {
+  hbadd: (id, t) => {
     const o = hbFind(t, id);
     if (!o) return;
     if (['itens', 'municoes', 'armas'].includes(t)) {
@@ -7823,7 +7827,7 @@ Object.assign(ACTIONS, {
         entry.usesLeft = Math.min(entry.usesMax, useCount(o.usesLeft ?? entry.usesMax));
       }
       if (!validateLoadSheet(loadWithEntry(S, list, entry))) {
-        hbFlash(btn, 'Limite excedido');
+        catalogFeedback('Limite excedido');
         return;
       }
       S[list].push(entry);
@@ -7845,16 +7849,16 @@ Object.assign(ACTIONS, {
       );
     else if (t === 'habs') S.hab.push({ n: o.n, pe: o.pe, tipo: o.tipo, desc: o.desc });
     else {
-      if (S.classe !== o.classe) return hbFlash(btn, 'Só para ' + o.classe);
+      if (S.classe !== o.classe) return catalogFeedback('Só para ' + o.classe);
       S.trilha = o.n;
       save();
       render();
-      return hbFlash(btn, +S.nex < 10 ? '✓ Aparece no NEX 10%' : '✓ Trilha definida');
+      return catalogFeedback(+S.nex < 10 ? '✓ Aparece no NEX 10%' : '✓ Trilha definida');
     }
     save();
     render();
     if (!$('#archive').hidden) archiveCards();
-    hbFlash(btn, '✓ Adicionado');
+    catalogFeedback(o.n + ' · Adicionado');
   },
   hbexp: () =>
     downloadJsonFile(

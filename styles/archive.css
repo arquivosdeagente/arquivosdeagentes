@@ -206,6 +206,7 @@ html.switch-agent * {
 #archiveGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 304px), 1fr));
+  align-items: start;
   gap: var(--sp-3);
 }
 #archive .archive-empty {
@@ -268,8 +269,6 @@ html.switch-agent * {
   justify-content: space-between;
   align-items: center;
   color: var(--muted);
-  border-top: var(--bd-soft);
-  padding-top: var(--sp-2);
   font: 12px/1.4 var(--f-body);
 }
 #archive .agent-stamp strong {
@@ -299,9 +298,7 @@ html.switch-agent * {
   overflow-wrap: anywhere;
 }
 #archive .agent-details > * {
-  border-bottom: var(--bd-ctrl);
-  padding: 5px var(--sp-1);
-  background: var(--bg-field);
+  padding: 3px var(--sp-1);
   font: 14px/1.25 var(--f-body);
 }
 #archive .agent-details b {
@@ -314,9 +311,39 @@ html.switch-agent * {
   color: var(--muted);
   font-size: 13px;
 }
+#archive .attribute-preview {
+  border-block: var(--bd-soft);
+}
+#archive .attribute-preview summary {
+  min-height: var(--h-action);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font: var(--btn-font);
+  color: var(--muted);
+  list-style: none;
+}
+#archive .attribute-preview summary::-webkit-details-marker {
+  display: none;
+}
+#archive .attribute-preview summary:hover {
+  color: var(--accent-hi);
+}
+#archive .attribute-preview svg:not(.pentagram-svg) {
+  width: var(--icon-action);
+  height: var(--icon-action);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  transition: transform var(--motion-ui);
+}
+#archive .attribute-preview[open] summary svg {
+  transform: rotate(180deg);
+}
 #archive .agent-attributes {
   position: relative;
-  margin: auto;
+  margin: 0 auto var(--sp-3);
   width: min(100%, clamp(166px, 26vh, 240px));
   aspect-ratio: 288 / 274;
 }

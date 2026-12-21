@@ -298,21 +298,22 @@ def exercise(browser):
     items = review.locator('[data-blk=itens] [data-a=cat]')
     items.click()
     review.get_by_role('heading', name='Catálogo de Itens').wait_for()
-    assert review.locator('#dlg .cat-tabs button').first.inner_text().strip() == 'TODOS'
-    assert review.locator('#dlg [data-a=cattab][data-l=all]').get_attribute('aria-pressed') == 'true'
-    review.locator('#dlg [data-a=cattab][data-l=mun]').click()
+    categories = review.get_by_role('combobox', name='Filtrar por categoria')
+    assert categories.input_value() == 'all'
+    categories.select_option('mun')
+    assert review.locator('#catList [data-l=mun]').count()
     assert not review.locator('#catList [data-l=ope]').count()
     assert not review.locator('#catList .preview-text').count()
-    review.locator('#dlg [data-a=cattab][data-l=all]').click()
+    categories.select_option('all')
     assert review.locator('#catList [data-l=ope]').count() and review.locator('#catList [data-l=mun]').count()
     assert not review.locator('#catList [data-l=mun][title]').count()
     review.locator('#catQ').fill('mochila militar')
     review.locator('#catList .preview-toggle').click()
     review.locator('#catList .preview-text').wait_for()
     assert not review.locator('[data-org=inv]').filter(has_text='Mochila militar').count()
-    review.locator('#catList [data-a=catadd]').click()
+    review.locator('#catList .preview-name').click()
     assert review.input_value('#catQ') == 'mochila militar'
-    assert review.locator('#dlg [data-l=all]').get_attribute('aria-pressed') == 'true'
+    assert categories.input_value() == 'all'
     hit(review, 'close')
 
     bag = review.locator('[data-org=inv]').filter(has_text='Mochila militar')
@@ -350,7 +351,7 @@ def exercise(browser):
     assert review.locator('#catList [data-l=arm]').count() and review.locator('#catList [data-l=ope]').count()
     for width in (320,390,768,1300):
         review.set_viewport_size(dict(width=width,height=850))
-        assert review.locator('#dlg .cat-tabs').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+        assert review.locator('#dlg .cat-search').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
         assert review.locator('#dlg .dlg-body').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
     hit(review, 'close')
     review.set_viewport_size(dict(width=390,height=850))

@@ -1,0 +1,119 @@
+const { once } = require('node:events');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const engine = process.env.BROWSER || 'chromium';
+const out = process.env.CAPTURES;
+
+async function run() {
+  const { app } = await import('../server/app.mjs');
+  const browser = await require('playwright')[engine].launch(
+    engine === 'chromium' ? { executablePath: process.env.CHROME || '/usr/bin/chromium' } : {},
+  );
+  const server = app().listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const base = 'http://127.0.0.1:' + server.address().port + '/';
+  const errors = [];
+  try {
+    for (const width of [1366, 390, 320, 768, 844]) {
+      const touch = width !== 1366;
+      const page = await browser.newPage({
+        viewport: { width, height: width === 844 ? 390 : 844 },
+        hasTouch: touch,
+        locale: 'pt-BR',
+        reducedMotion: 'reduce',
+      });
+      page.setDefaultTimeout(4500);
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.route('**/*', (r) =>
+        r.request().url().startsWith(base)
+          ? r.continue()
+          : r.fulfill({ json: { settings: {}, notices: [] } }),
+      );
+      const tap = (selector) => page.locator(selector).first()[touch ? 'tap' : 'click']();
+      const saved = (key) =>
+        page.evaluate((key) => {
+          const data = JSON.parse(localStorage.ficha_op_slots_v3);
+          return data.slots.find((s) => s.id === data.activeId)[key].length;
+        }, key);
+      async function inspect(name) {
+        const overflow = await page
+          .locator('#dlg, .dlg-body, .cat-top, .cat-list, .preview-row')
+          .evaluateAll((nodes) =>
+            nodes.filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.className),
+          );
+        assert.deepEqual(overflow, [], name + ' ' + width);
+        assert.equal(await page.locator('.preview-row').getByText('Adicionar', { exact: true }).count(), 0);
+        if (!out || ![1366, 390].includes(width)) return;
+        fs.mkdirSync(out, { recursive: true });
+        await page.mouse.move(0, 0);
+        await page.screenshot({ path: path.join(out, name + '-' + width + '.png') });
+      }
+      await page.goto(base);
+      await tap('.ctas [data-route=files]');
+      await tap('.attribute-preview summary');
+      assert(await page.isVisible('.agent-attributes'));
+      await tap('.agent-record');
+      if (await page.isVisible('#pnav')) await tap('#pnav [data-i=right]');
+      await tap('.main-tabs [data-i=com]');
+      await tap('[data-blk=arm] [data-a=cat]');
+      const knife = page
+        .locator('.preview-card')
+        .filter({ has: page.getByText('Faca', { exact: true }) })
+        .first();
+      await inspect('armas');
+      await knife.locator('.preview-toggle').click();
+      assert.equal(await saved('arm'), 0);
+      assert(await knife.locator('.preview-info').isVisible());
+      await inspect('detalhes');
+      if (touch) await knife.locator('.preview-name').tap();
+      else await knife.locator('.preview-name').dblclick();
+      assert.equal(await saved('arm'), 1);
+      assert.equal(await knife.locator('.preview-count').textContent(), '×1');
+      await inspect('adicionada');
+      await page.keyboard.press('Escape');
+      await tap('[data-blk=itens] [data-a=cat]');
+      await inspect('itens');
+      await page.selectOption('#catGroup', 'mun');
+      assert.equal(await page.locator('#catList [data-l=ope]').count(), 0);
+      await page.selectOption('#catGroup', 'all');
+      await page.fill('#catQ', 'mochila militar');
+      const backpack = page.locator('#catList .preview-item');
+      await backpack.press('Enter');
+      assert.equal(await saved('inv'), 1);
+      assert.equal(await page.inputValue('#catQ'), 'mochila militar');
+      await page.keyboard.press('Escape');
+      await tap('.main-tabs [data-i=hab]');
+      await tap('[data-a=pwrlib]');
+      await inspect('poderes');
+      const powers = await saved('hab');
+      await tap('#ppList [data-a=pwradd]:enabled .preview-name');
+      assert.equal(await saved('hab'), powers + 1);
+      await tap('[data-a=pwrlib]');
+      assert(await page.locator('#ppList [data-a=pwradd]:disabled').count());
+      await tap('[data-a=ppmode][data-i=par]');
+      await tap('#ppList [data-a=paradd]:enabled .preview-name');
+      assert.equal(await saved('hab'), powers + 2);
+      await tap('.main-tabs [data-i=rit]');
+      await tap('[data-a=lib]');
+      await inspect('grimorio');
+      const names = await page
+        .locator('#libList .preview-item')
+        .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')));
+      assert.equal(new Set(names).size, names.length);
+      const rituals = await saved('rit');
+      await tap('#libList .preview-element');
+      assert.equal(await saved('rit'), rituals + 1);
+      await page.close();
+      console.log(engine, width, 'OK');
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+run().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
