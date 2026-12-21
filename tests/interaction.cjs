@@ -34,7 +34,7 @@ async function run() {
     const editor = await open();
     const archive = await open();
     await editor.bringToFront();
-    await editor.click('.agent-record');
+    await editor.click('#archive [data-a=slotnew]');
     await editor.fill('[data-k=personagem]', 'Agente Revisão');
     await editor.keyboard.press('Tab');
     await editor.waitForFunction(
@@ -78,7 +78,7 @@ async function run() {
     await recent.click('#goHome');
     await recent.evaluate(async () => {
       const { archiveAPI } = await import('/sheet/main.js');
-      const snapshot = archiveAPI.fresh();
+      const snapshot = archiveAPI.snapshot();
       Object.assign(snapshot.slots[0], {
         personagem: 'Teste',
         classe: 'Sobrevivente',

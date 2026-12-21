@@ -1,6 +1,6 @@
 import { createStore, idbLoad, STORAGE_KEY_V3 } from './storage.js';
 import { pentagramSVG } from './emblem.js';
-import { THEMES, BG_STYLES, THEME_GROUPS, BG_GROUPS, BG_PRESETS } from "./themes.js";
+import { DEFAULT_THEME, THEMES, BG_STYLES, THEME_GROUPS, BG_GROUPS, BG_PRESETS } from "./themes.js";
 import { AT, SK, ORIGIN_DATA, oldOriginText, originCost, ORI, EXP_TRILHAS, CL, TRILHAS, PAT, ELEMENTS, ROM, COST, TRACK_MILESTONES, TRAIL_MS } from "./rules.js";
 import { EL_IMG, normElement, TRAIN_TIERS, rit, LIB } from "./rituals.js";
 import { CLASS_ABS, PODERES, PODERES_PARANORMAIS, ATTR_NOME } from "./abilities.js";
@@ -263,6 +263,7 @@ function themeBarColors(accent) {
 }
 const NORMAL_BARS = { pv: '#b02433', san: '#862699', pe: '#db7612' };
 const NORMAL_BAR_THEMES = [
+  DEFAULT_THEME,
   'morte',
   'sangue',
   'conhecimento',
@@ -530,7 +531,7 @@ const createBaseSheet = (withStarterRituals = false) => ({
   avatar: '',
   avatarSrc: '',
   avatarFit: null,
-  theme: 'morte',
+  theme: DEFAULT_THEME,
   layoutMode: 'auto',
   customColors: null,
   customBars: null,
@@ -639,8 +640,12 @@ function canAddSlots(count = 1) {
   showIssue('Limite de fichas da conta atingido.');
   return false;
 }
+// Antes da primeira criação, o editor usa somente valores em memória, sem slot ativo.
+function currentOrDefaults() {
+  return Store.getActive() ?? createBaseSheet(false);
+}
 Store.init();
-let S = Store.getActive();
+let S = currentOrDefaults();
 
 function save() {
   cancelPendingEdit();
@@ -947,7 +952,7 @@ function isLightHex(h) {
   }
 }
 function getActiveColors(sheet = S) {
-  const th = THEMES[sheet.theme] || THEMES.morte;
+  const th = THEMES[sheet.theme] || THEMES[DEFAULT_THEME];
   const cc =
     sheet.customColors && !(sheet.customColors.bg && isLightHex(sheet.customColors.bg))
       ? sheet.customColors
@@ -1071,7 +1076,7 @@ function applyPalette(root, th) {
 }
 function applyResourceColors(root, th) {
   const cb = S.customBars || {};
-  const accent = S.customColors ? getActiveColors().accent : th.vars['--accent'] || '#9e1d3c';
+  const accent = S.customColors ? getActiveColors().accent : th.vars['--accent'] || THEMES[DEFAULT_THEME].vars['--accent'];
   const defaults = baseBars(S.theme, accent, S.customColors);
 
   for (const key of ['pv', 'san', 'pe']) {
@@ -1120,13 +1125,13 @@ function applyBackground(root) {
 
 function applyAppearance() {
   const root = document.documentElement;
-  const theme = THEMES[S.theme] || THEMES.morte;
+  const theme = THEMES[S.theme] || THEMES[DEFAULT_THEME];
   applySheetLayout(S.layoutMode || 'auto');
   applyPalette(root, theme);
   applyResourceColors(root, theme);
   applyBackground(root);
   const chrome = document.querySelector('meta[name="theme-color"]');
-  if (chrome) chrome.content = root.style.getPropertyValue('--bg') || '#050505';
+  if (chrome) chrome.content = root.style.getPropertyValue('--bg') || THEMES[DEFAULT_THEME].vars['--bg'];
 }
 
 /* 13-calculos */
@@ -3352,7 +3357,8 @@ function confirmBody(text) {
 // A aba que está editando mantém a ficha em memória até sair do editor.
 function refreshArchive() {
   if (!Store.mergeStored({ refreshActive: true })) return false;
-  S = Store.getActive();
+  S = currentOrDefaults();
+  applyAppearance();
   return true;
 }
 $('#dlg').addEventListener('close', () => {
@@ -3385,7 +3391,36 @@ function resourceSummary(sheet) {
     </label>`;
   }).join('') + '</div>';
 }
+// Os mesmos controles ficam à vista no primeiro acesso e no menu após a criação.
+function updateArchiveActions(empty) {
+  const start = $('#archiveStart');
+  if (start.hidden !== empty) return;
+  start.hidden = !empty;
+  $('#archive .archive-library').hidden = empty;
+  $('#archive .archive-actions').hidden = empty;
+  toolsMenu.open = false;
+  const action = (name) => $('#archive [data-a="' + name + '"]');
+  const create = action('criar');
+  const label = empty ? 'Minha biblioteca' : 'Criar conteúdo';
+  create.querySelector('span').textContent = label;
+  create.setAttribute('aria-label', empty ? label : 'Criar');
+  create.title = empty ? 'Gerenciar criações da biblioteca' : 'Criar conteúdo na ficha ativa ou na biblioteca';
+  if (empty) {
+    start.querySelector('.first-actions').append(action('slotnew'), action('slotimp'), action('arqimportar'));
+    start.append(create);
+  } else {
+    $('#archive .archive-actions').prepend(action('slotnew'));
+    $('#archive .archive-dropdown').prepend(create, action('arqimportar'), action('slotimp'));
+  }
+}
 function archiveCards() {
+  const empty = !Store.slots.length;
+  updateArchiveActions(empty);
+  if (empty) {
+    $('#archiveGrid').replaceChildren();
+    $('#archiveCount').textContent = '';
+    return;
+  }
   const query = qNorm($('#agentSearch').value.trim());
   const slots = Store.slots.filter((a) =>
     qNorm([a.personagem, a.jogador, a.classe, a.trilha, a.origem].join(' ')).includes(query),
@@ -3434,9 +3469,7 @@ function archiveCards() {
     </article>`;
       })
       .join('') ||
-    (query
-      ? '<p class="archive-empty"><strong>Nenhum agente encontrado.</strong>Tente outro nome, classe ou palavra.</p>'
-      : '<p class="archive-empty"><strong>Nenhuma ficha salva.</strong>Crie um agente ou importe uma ficha.</p>');
+    '<p class="archive-empty"><strong>Nenhum agente encontrado.</strong>Tente outro nome, classe ou palavra.</p>';
 }
 const toolsMenu = $('#archiveTools');
 document.addEventListener('click', event => {
@@ -3486,7 +3519,7 @@ function openAgent() {
   root.classList.remove('switch-agent');
 }
 function openCreationModal() {
-  const hint = catalogHint(hbSub === 'trilhas');
+  const hint = Store.slots.length ? catalogHint(hbSub === 'trilhas') : 'Crie ou importe uma ficha para adicionar itens a ela.';
   catalogModal('Central de Criação', hbBodyHtml(), HB[hbSub].length ? hint : '');
   $('#dlg').classList.add('hub-dlg');
 }
@@ -5375,6 +5408,7 @@ Object.assign(ACTIONS, {
     const selected = Store.switchTo(id);
     if (!selected) return;
     S = selected;
+    applyAppearance();
     openAgentOptions(selected);
   },
   slotload: (id) => {
@@ -5438,7 +5472,7 @@ Object.assign(ACTIONS, {
       confirmBody('Esta ação removerá permanentemente este agente dos seus slots salvos no navegador.'),
       () => {
         Store.deleteSlot(id);
-        S = Store.getActive();
+        S = currentOrDefaults();
         render();
         archiveCards();
         setTimeout(() => focusArchiveAgent(S.id), 0);
@@ -5450,7 +5484,8 @@ Object.assign(ACTIONS, {
 
 /* 47-ferramentas */
 Object.assign(ACTIONS, {
-  criar: () =>
+  criar: () => {
+    if (!Store.slots.length) return openCreationModal();
     modal(
       'Criar',
       `
@@ -5467,7 +5502,8 @@ Object.assign(ACTIONS, {
     </div>`,
       null,
       { closeLabel: 'Fechar' },
-    ),
+    );
+  },
   fullscreen: async () => {
     try {
       const docEl = document.documentElement;
@@ -6237,7 +6273,7 @@ Object.assign(ACTIONS, {
         <div class="cfg-card">
           <div class="cfg-card-hdr">
             <div class="cfg-sec-title">Tema</div>
-            <span class="cfg-cur">${S.customColors ? 'Personalizado' : THEMES[S.theme]?.label || 'Morte (Lodo)'}</span>
+            <span class="cfg-cur">${S.customColors ? 'Personalizado' : THEMES[S.theme]?.label || THEMES[DEFAULT_THEME].label}</span>
           </div>
           <div class="theme-grid">
             ${THEME_GROUPS.map(
@@ -6500,6 +6536,7 @@ Object.assign(ACTIONS, {
     downloadJsonFile(S, `ficha_${slugifyName(S.personagem)}.json`);
   },
   bakall: () => {
+    if (!Store.slots.length) return;
     downloadJsonFile(
       { activeId: Store.activeId, slots: Store.slots },
       `arquivo_agentes_ordem_${Store.slots.length}_slots.json`,
@@ -7425,7 +7462,7 @@ async function loadAgentArchive() {
   let mirror = false;
   try {
     const snapshot = JSON.parse(await idbLoad());
-    if (Store.restore(snapshot, true)) S = Store.getActive();
+    if (Store.restore(snapshot, { onlyIfNewer: true })) S = currentOrDefaults();
     mirror = true;
   } catch (error) {
     console.warn('Não foi possível ler a cópia local de segurança.', error);
@@ -7648,7 +7685,7 @@ function hbListHtml() {
   return list
     .map(
       (o) => previewCard({
-        name: o.n, library: true, action: 'hbadd', i: o.id, group: hbSub,
+        name: o.n, library: true, action: Store.slots.length ? 'hbadd' : '', i: o.id, group: hbSub,
         detail: hbDetails(hbSub, o) + `
     <div class="hb-btns">
       <button type="button" class="mini-btn" data-a="hbedit" data-i="${esc(o.id)}" data-l="${hbSub}">Editar</button>
@@ -7814,6 +7851,7 @@ Object.assign(ACTIONS, {
     );
   },
   hbadd: (id, t) => {
+    if (!Store.slots.length) return;
     const o = hbFind(t, id);
     if (!o) return;
     if (['itens', 'municoes', 'armas'].includes(t)) {
@@ -7940,8 +7978,7 @@ export const archiveAPI = {
   importCode: abrirImportacaoCodigo,
   flush: flushChanges,
   fresh() {
-    const sheet = createBaseSheet(false);
-    return { activeId: sheet.id, slots: [sheet] };
+    return { activeId: '', slots: [] };
   },
   switchTo(scope, snapshot) {
     flushChanges();
@@ -7949,8 +7986,8 @@ export const archiveAPI = {
     Store.accountScope = scope;
     Store.deleted = new Set();
     Store.loadedAt = -1;
-    if (!Store.restore(snapshot)) throw new Error('Arquivo de fichas inválido');
-    S = Store.getActive();
+    if (!Store.restore(snapshot, { allowEmpty: true })) throw new Error('Arquivo de fichas inválido');
+    S = currentOrDefaults();
     applyAppearance();
     showArchive();
   },
@@ -7963,7 +8000,8 @@ export const archiveAPI = {
     if (!copies.length) return 0;
     Store.slots = copies.concat(Store.slots);
     Store.activeId = copies[0].id;
-    S = Store.getActive();
+    S = currentOrDefaults();
+    applyAppearance();
     Store.persist();
     showArchive();
     return copies.length;

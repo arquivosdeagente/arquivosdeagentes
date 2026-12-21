@@ -83,11 +83,13 @@ function recent() {
  ${btn('agent:' + h(a.id), 'Continuar', 'primary')}</article>`;
         })
         .join('') ||
-        (state.scope
-          ? 'Nenhum agente recente.'
-          : state.status === null
-            ? 'Sincronização indisponível.'
-            : 'Sincronizando fichas…')) +
+        '<p class="empty-message">' +
+          (state.scope
+            ? 'Nenhum agente recente.'
+            : state.status === null
+              ? 'Sincronização indisponível.'
+              : 'Sincronizando fichas…') +
+          '</p>') +
       '</div>',
   );
 }
@@ -212,8 +214,9 @@ function games(index = -1) {
     g = list[index] || {};
   show(
     'Campanhas',
-    `<p>${owner ? 'Sincronizadas com sua conta.' : 'Salvas apenas neste navegador como visitante.'}</p>${list.map((v, i) => `<article><strong>${h(v.title)}</strong>${h(v.players)}<p>${h(v.sessions)}</p>${btn('edit:' + i, 'Editar')}${btn('delete:' + i, 'Excluir')}</article>`).join('') || 'Nenhuma campanha cadastrada.'}
- <form><label>Nome da campanha<input name="title" required maxlength="100" value="${h(g.title)}"></label><label>Jogadores<input name="players" maxlength="500" value="${h(g.players)}"></label><label>Sessões e datas<textarea name="sessions" maxlength="4000">${h(g.sessions)}</textarea></label><button class="primary">${index < 0 ? 'Criar campanha' : 'Salvar alterações'}</button></form>`,
+    `${list.map((v, i) => `<article><strong>${h(v.title)}</strong>${h(v.players)}<p>${h(v.sessions)}</p>${btn('edit:' + i, 'Editar')}${btn('delete:' + i, 'Excluir')}</article>`).join('') || '<p class="empty-message">Nenhuma campanha cadastrada.</p>'}
+ <form><label>Nome da campanha<input name="title" required maxlength="100" value="${h(g.title)}"></label><label>Jogadores<input name="players" maxlength="500" value="${h(g.players)}"></label><label>Sessões e datas<textarea name="sessions" maxlength="4000">${h(g.sessions)}</textarea></label><button class="primary">${index < 0 ? 'Criar campanha' : 'Salvar alterações'}</button></form>
+ <p class="storage-note">${owner ? 'Campanhas sincronizadas com sua conta.' : 'Como visitante, você salva suas campanhas apenas neste navegador.'}</p>`,
   );
   if (index >= 0) $('#panel [name=title]').focus();
   $('#panel form').onsubmit = (e) => {

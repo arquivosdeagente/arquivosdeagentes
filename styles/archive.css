@@ -117,7 +117,7 @@ html.switch-agent * {
     background-color var(--motion-ui),
     border-color var(--motion-ui);
 }
-#archive button[hidden] {
+#archive :is(button, #archiveStart, .archive-library, .archive-actions)[hidden] {
   display: none;
 }
 #archive :is(button, summary, .archive-search) svg {
@@ -130,7 +130,7 @@ html.switch-agent * {
   stroke-linejoin: round;
   flex: none;
 }
-#archive .archive-actions .archive-primary {
+#archive :is(.archive-actions, .first-actions) .archive-primary {
   background: var(--tab-active-bg);
   color: var(--tab-active-fg);
   border-color: transparent;
@@ -608,6 +608,54 @@ html.switch-agent * {
   }
   #archive .archive-search {
     flex: 1;
+  }
+}
+#archiveStart {
+  border-top: var(--bd-soft);
+  padding-block: clamp(36px, 10vh, 100px);
+  text-align: center;
+}
+#archiveStart > svg {
+  width: 60px;
+  margin-bottom: 20px;
+  fill: none;
+  stroke: var(--accent-hi);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#archiveStart h2 {
+  margin: 0;
+  font: 400 clamp(22px, 4vw, 30px)/1.25 var(--f-title);
+}
+#archiveStart p {
+  margin: 8px auto 24px;
+  color: var(--muted);
+  font: var(--font-copy);
+  text-wrap: balance;
+}
+#archiveStart .first-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+#archive #archiveStart > button {
+  margin-top: 16px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+#archive #archiveStart > button:hover {
+  color: var(--accent-hi);
+}
+@media (max-width: 740px) {
+  #archiveStart .first-actions {
+    flex-direction: column;
+    max-width: 340px;
+    margin: auto;
+  }
+  #archiveStart .first-actions button {
+    min-height: 48px;
   }
 }
 #archive .archive-empty {

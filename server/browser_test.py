@@ -34,7 +34,7 @@ def version(page, number):
 def exercise(browser):
     errors = []
 
-    def page(width, touch=False):
+    def page(width, touch=False, seed=True):
         window = browser.new_page(viewport=dict(width=width, height=850), has_touch=touch)
         window.on("pageerror", lambda error: errors.append(error))
         window.set_default_timeout(5000)
@@ -43,6 +43,12 @@ def exercise(browser):
             status=200, content_type="application/javascript", body="window.OP_API_BASE = '';"))
         window.goto(URL)
         window.click('.ctas [data-route=files]')
+        assert window.is_visible('#archiveStart')
+        assert window.locator('.agent-entry').count() == 0
+        assert window.evaluate("localStorage.getItem('ficha_op_slots_v3')") is None
+        if seed:
+            window.click('#archive [data-a=slotnew]')
+            hit(window, 'inicio')
         return window
 
     # A tela inicial mantém as ações e a busca utilizáveis em diferentes larguras.
@@ -409,6 +415,7 @@ def exercise(browser):
     habits.close()
 
     owner = page(1300)
+    version(owner, 1)  # A criação explícita já agenda o primeiro backup.
     owner.click('#archiveTools summary')
     assert owner.locator('#archive [data-a=bakall]').is_visible()
     assert owner.locator('#archive [data-a=criar]').is_visible()
@@ -421,8 +428,6 @@ def exercise(browser):
         'button', name='Duplicar ficha', exact=False).wait_for()
     assert not owner.locator('.agent-menu [data-a=slotdel]').count()
     hit(owner, 'arqcodigo')
-    hit(owner, 'nuvgerar')
-    version(owner, 1)
     info = link(owner)
     assert not info['publica'] and len(info['chave']) == 43
     owner.locator('.cloud-code-value').wait_for()
@@ -444,7 +449,7 @@ def exercise(browser):
     owner.fill('[data-k=personagem]', 'Ana')
     version(owner, 2)
 
-    private = page(390)
+    private = page(390, seed=False)
     hit(private, 'arqimportar')
     assert not private.locator('#impPrivado').evaluate('(d) => d.open')
     private.fill('#impCodigo', 'XYZ')
@@ -460,6 +465,7 @@ def exercise(browser):
     hit(private, 'nuvimportar')
     private.locator('[data-k=personagem]').wait_for()
     assert private.input_value('[data-k=personagem]') == 'Ana'
+    assert private.evaluate("JSON.parse(localStorage.ficha_op_slots_v3).slots.length") == 1
     assert link(private)['chave'] == info['chave']
 
     hit(owner, 'inicio')
@@ -485,7 +491,7 @@ def exercise(browser):
     version(owner, 3)
     assert link(owner)['publica']
 
-    guest = page(390)
+    guest = page(390, seed=False)
     hit(guest, 'arqimportar')
     guest.fill('#impCodigo', info['codigo'])
     hit(guest, 'nuvimportar')

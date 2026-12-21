@@ -51,6 +51,8 @@ async function run() {
       }
       await page.goto(base);
       await tap('.ctas [data-route=files]');
+      await tap('#archive [data-a=slotnew]');
+      await tap('[data-a=inicio]:visible');
       await tap('.attribute-preview summary');
       assert(await page.isVisible('.agent-attributes'));
       await tap('.agent-record');

@@ -76,7 +76,11 @@ async function run() {
     }
     await widthsFit('#portal, #portal header .wrap, #portal nav, #portal .tile, #portal .hero .wrap');
     await capture('inicio');
+    assert.equal(await p.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--bg').trim()), '#000000');
     await p.tap('.ctas [data-route=files]');
+    assert(await p.isVisible('#archiveStart'));
+    await p.tap('#archive [data-a=slotnew]');
+    await p.tap('[data-a=inicio]:visible');
     await widthsFit(
       '#archive, .archive-masthead, .archive-panel, .agent-entry, .archive-heading-bar, .record-bars',
     );
@@ -119,6 +123,9 @@ async function run() {
       );
       if (key === 'energia') await capture('arquivo-energia');
       await p.tap('#goHome');
+      const dot = await p.locator('#portal h1 span').evaluate(el => getComputedStyle(el).color);
+      const accent = await p.locator('#archive .archive-brand small').evaluate(el => getComputedStyle(el).color);
+      assert.equal(dot, accent, key);
       assert.deepEqual(await palette(), colors);
       if (key === 'energia') await capture('inicio-energia');
       await p.tap('.ctas [data-route=files]');

@@ -1,7 +1,6 @@
 /* Capa e arquivo */
 :is(#archive, #portal) {
   --spread: min(89%, 1180px);
-  --ink-red: #b43737;
 }
 #portal:not([hidden]) + #archive,
 #portal[hidden],
@@ -158,7 +157,7 @@
   white-space: nowrap;
 }
 #portal nav button:first-child {
-  box-shadow: inset 0 -2px var(--ink-red);
+  box-shadow: inset 0 -2px var(--accent-hi);
   color: var(--text);
 }
 #portal nav button:hover,
@@ -214,7 +213,7 @@
 /* Capa */
 #portal .hero {
   position: relative;
-  background: #050505;
+  background: var(--bg);
   isolation: isolate;
   overflow: hidden;
 }
@@ -252,22 +251,22 @@
   content: '';
   width: 32px;
   height: 2px;
-  background: var(--ink-red);
+  background: var(--accent-hi);
 }
 #portal h1 {
   font: 400 clamp(52px, 5.5vw, 86px)/1.01 var(--f-title);
   letter-spacing: -0.045em;
-  color: #f4f0ea;
+  color: var(--text);
   margin: 24px 0 12px;
   animation: glitch 22s infinite;
 }
 #portal h1 span {
-  color: var(--ink-red);
+  color: var(--accent-hi);
 }
 #portal .hero p {
   max-width: min(43%, 470px);
   font-size: 17px;
-  color: #d2ceca;
+  color: var(--soft-text);
   margin: 0 0 28px;
 }
 #portal .ctas button {
@@ -448,7 +447,17 @@
   vertical-align: middle;
 }
 
-#updates {
+#portal .empty-message {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+#portal #panel .storage-note {
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+#updates,
+#portal .empty-message,
+#portal #panel .storage-note {
   color: var(--muted);
 }
 #updates small {
@@ -735,7 +744,7 @@
     --seal: clamp(130px, 38vw, 164px);
     --seal-gap: clamp(16px, 5vw, 26px);
     text-align: center;
-    background: radial-gradient(ellipse 65% 48% at 50% 16%, #202022 0%, transparent 100%), #080809;
+    background: radial-gradient(ellipse 65% 48% at 50% 16%, var(--row) 0%, transparent 100%), var(--bg);
   }
   #portal .hero::before {
     width: calc(var(--seal) * 0.59);
@@ -747,7 +756,8 @@
     height: var(--seal);
     width: 100%;
     margin: var(--seal-gap) auto 12px;
-    color: #c6c4bd66;
+    color: var(--accent-hi);
+    opacity: 0.38;
   }
   #portal .hero .wrap {
     padding: 0 0 26px;
@@ -766,7 +776,6 @@
     margin: 0 auto 24px;
     font-size: clamp(14px, 3.9vw, 16px);
     line-height: 1.45;
-    color: #c5c3c2;
     text-wrap: balance;
   }
   #portal .ctas {
@@ -889,7 +898,7 @@
     padding-block: 6px;
   }
   #portal .hero {
-    background: #080809;
+    background: var(--bg);
     text-align: left;
   }
   #portal .seal-frame,

@@ -508,7 +508,7 @@ async function start(db) {
           action('Exportar rascunho', () => download(archive.snapshot(), 'rascunho-da-conta.json')),
         );
     } else if (scope) {
-      content.append(
+      if (guest?.slots.length) content.append(
         action('Copiar fichas deste navegador para a conta', () => {
           if (!guest) return;
           if (settings.maximum && guest.slots.length + archive.snapshot().slots.length > settings.maximum)
@@ -526,7 +526,8 @@ async function start(db) {
           if (!pending) say('Nenhuma alteração pendente.');
         }),
       );
-      content.append(action('Exportar fichas da conta', () => download(archive.snapshot())));
+      if (archive.agents().length)
+        content.append(action('Exportar fichas da conta', () => download(archive.snapshot())));
       if (conflict)
         content.append(
           action('Exportar rascunho e carregar versão da conta', async () => {

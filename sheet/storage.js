@@ -67,8 +67,10 @@ export function createStore({ sanitizeSheet, createBaseSheet, uid, getCurrent, s
     activeId: '',
     deleted: new Set(), // fichas excluídas (evita ressuscitá-las ao mesclar com outra aba)
     // Aplica o mesmo formato de arquivo a localStorage e IndexedDB.
-    restore(snapshot, onlyIfNewer = false) {
-      if (!Array.isArray(snapshot?.slots) || !snapshot.slots.length) return false;
+    restore(snapshot, { onlyIfNewer = false, allowEmpty = false } = {}) {
+      if (!Array.isArray(snapshot?.slots)) return false;
+      // Apenas a troca de conta pode iniciar uma coleção vazia. Preserve cópias locais e legadas.
+      if (!snapshot.slots.length && (!allowEmpty || snapshot.activeId !== '')) return false;
       if (snapshot.slots.some((sheet) => !sheet || typeof sheet !== 'object' || Array.isArray(sheet)))
         return false;
       const timestamp = Number.isSafeInteger(snapshot.savedAt)
@@ -83,7 +85,7 @@ export function createStore({ sanitizeSheet, createBaseSheet, uid, getCurrent, s
       const slots = snapshot.slots.map(sanitizeSheet);
       const active = slots.find((sheet) => sheet.id === snapshot.activeId) || slots[0];
       this.slots = slots;
-      this.activeId = active.id;
+      this.activeId = active?.id || '';
       this.loadedAt = timestamp;
       return true;
     },
@@ -107,19 +109,11 @@ export function createStore({ sanitizeSheet, createBaseSheet, uid, getCurrent, s
           return;
         }
       } catch (e) {}
-
-      const initial = createBaseSheet(false);
-      this.slots = [initial];
-      this.activeId = initial.id;
     },
     getActive() {
-      let found = this.slots.find((s) => s.id === this.activeId);
-      if (!found) {
-        found = this.slots[0] || createBaseSheet(false);
-        if (!this.slots.length) this.slots.push(found);
-        this.activeId = found.id;
-      }
-      return found;
+      const active = this.slots.find((s) => s.id === this.activeId) || this.slots[0];
+      this.activeId = active?.id || '';
+      return active ?? null;
     },
     // Incorpora o que outra aba salvou: fichas novas e versões mais recentes de fichas que
     // esta aba não está editando. Assim, salvar aqui não apaga o trabalho feito lá.
@@ -160,8 +154,8 @@ export function createStore({ sanitizeSheet, createBaseSheet, uid, getCurrent, s
       return changed;
     },
     persist({ mirror = true } = {}) {
-      // Até comparar as duas cópias, uma ficha vazia é apenas provisória.
-      if (!this.checked) return;
+      // Não grave nem sincronize antes de recuperar os dados e ter a primeira ficha.
+      if (!this.checked || !this.slots.length) return;
       this.mergeStored();
       this.loadedAt = Math.max(Date.now(), this.loadedAt + 1);
       let json;

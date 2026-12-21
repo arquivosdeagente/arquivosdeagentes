@@ -1,5 +1,26 @@
 /* 02-temas */
+export const DEFAULT_THEME = 'preto';
 const THEMES = {
+  preto: {
+    label: 'Preto',
+    swatch: '#111111',
+    vars: {
+      '--bg': '#000000',
+      '--panel': 'rgba(16, 16, 16, 0.86)',
+      '--dlg-bg': '#111111',
+      '--text': '#f4f4f4',
+      '--accent': '#aaaaaa',
+      '--accent-hi': '#f4f4f4',
+      '--accent-soft': 'rgba(255, 255, 255, 0.10)',
+      '--accent-bar': 'linear-gradient(180deg, #777777 0%, #aaaaaa 50%, #666666 100%)',
+      '--glow-1': 'rgba(255, 255, 255, 0.045)',
+      '--glow-2': 'rgba(255, 255, 255, 0.025)',
+      '--glow-3': 'transparent',
+      '--avatar-bg': '#303030',
+      '--tab-active-bg': '#f4f4f4',
+      '--tab-active-fg': '#101010',
+    },
+  },
   rosa_isthela: {
     label: 'Rosa',
     swatch: '#fab5d4',
@@ -268,7 +289,7 @@ const BG_STYLES = [
 const THEME_GROUPS = [
   ['Elementos', ['morte', 'sangue', 'conhecimento', 'energia', 'medo']],
   ['Sub-elementos', ['intencao', 'cobre', 'toxico', 'assombracao']],
-  ['Cores', ['carmesim', 'tenebris', 'rosa_isthela']],
+  ['Cores', ['preto', 'carmesim', 'tenebris', 'rosa_isthela']],
 ];
 const BG_GROUPS = [
   ['Elementos (arte)', ['el_morte', 'el_sangue', 'el_conhecimento', 'el_energia']],

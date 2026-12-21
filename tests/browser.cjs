@@ -109,6 +109,10 @@ async function run() {
   await page.goto('http://localhost/');
   await page.waitForSelector('.profile');
   await page.getByText('Nenhum agente recente.').waitFor();
+  await page.click('.ctas [data-route=files]');
+  assert(await page.isVisible('#archiveStart'));
+  assert.equal(await page.locator('.agent-entry').count(), 0);
+  await page.click('#goHome');
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     assert(await page.locator('#portal').evaluate((el) => el.scrollWidth === el.clientWidth));

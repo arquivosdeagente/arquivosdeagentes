@@ -107,6 +107,16 @@ async function run() {
           await page.locator('.ctas').evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
         );
       }
+      await page.click('.ctas [data-route=files]');
+      await fits('#archive');
+      await fits('#archiveStart');
+      assert.equal(await page.locator('.agent-entry').count(), 0);
+      for (const action of ['slotnew', 'slotimp', 'arqimportar']) {
+        assert(await page.isVisible('#archiveStart [data-a=' + action + ']'));
+      }
+      assert.equal(await page.evaluate(() => localStorage.getItem('ficha_op_slots_v3')), null);
+      if ([390, 1366].includes(width)) await shot('arquivo-vazio-' + width);
+      await page.click('#goHome');
       if (width === 1440) await shot('inicio');
       if (width === 820) await shot('tablet');
       if (width === 390) {
@@ -152,6 +162,8 @@ async function run() {
     await page.locator('.tile[data-route=games]').focus();
     await page.keyboard.press('Enter');
     await page.waitForSelector('#panel[open]');
+    assert.equal(await page.locator('#panel article').count(), 0);
+    assert.equal(await page.inputValue('#panel [name=title]'), '');
     await shot('campanhas');
     const titleStyle = await typography('#panelTitle');
     const portalBrand = await typography('#portal header .brand strong');
@@ -276,7 +288,7 @@ async function run() {
     await page.waitForSelector('#op-account-dialog input[autocomplete=new-password]');
     await page.keyboard.press('Escape');
     await page.click('.ctas [data-route=files]');
-    assert.equal(await page.locator('.agent-entry').count(), 3);
+    assert.equal(await page.locator('.agent-entry').count(), 2);
     await page.click('#goHome');
     await page.context().setOffline(true);
     await page.waitForFunction(() => document.querySelector('#health').textContent === 'Status indisponível');
