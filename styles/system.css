@@ -21,7 +21,7 @@
   src: url(../dev/font2.woff2) format('woff2');
 }
 :root {
-  --motion-fast: 140ms;
+  --motion-fast: 120ms;
   --motion-ui: 160ms;
   --icon-sm: 16px;
   --icon-stroke: 1.8;
@@ -83,8 +83,8 @@
   --ls-tab: 0.06em;
   --ls-window: 0.07em;
   /* raios */
-  --r-ctrl: 5px; /* botões, campos, abas, linhas */
-  --r-panel: 8px; /* painéis, cartões, janelas */
+  --r-ctrl: 7px; /* botões, campos, abas, linhas */
+  --r-panel: 10px; /* painéis, cartões, janelas */
   --r-pill: 999px;
   /* alturas */
   --h-ctrl: 38px; /* botões de ação e campos */
@@ -140,7 +140,7 @@
   --font-tab: 700 var(--fs-tab)/1.1 var(--f-title);
   --font-copy: 400 15px/var(--leading-copy) var(--f-body);
   --dialog-pad: clamp(16px, 2vw, 20px);
-  --dialog-shadow: 0 16px 48px #0009;
+  --dialog-shadow: var(--surface-line), 0 12px 42px #0008;
   --backdrop: rgba(3, 3, 6, .77);
   --empty-face: radial-gradient(ellipse at top, var(--row), transparent 80%), var(--bg-well);
   --surface-line: inset 0 1px 0 #ffffff0a;
@@ -171,7 +171,7 @@
   :root {
     --font-kicker: 700 9px/1.35 var(--f-body);
     --fs-title-window: 14px;
-    --h-close: 40px;
+    --h-close: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -206,7 +206,7 @@
 }
 :is(#portal #panel, #op-account-dialog)::backdrop {
   background: var(--backdrop);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
 }
 :is(#portal #panel, #op-account-dialog) .window-heading {
   display: flex;

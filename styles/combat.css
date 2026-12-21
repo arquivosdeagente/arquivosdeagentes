@@ -1206,18 +1206,19 @@ body {
 .search-box {
   box-shadow: var(--hair);
 }
-.stat-card:hover,
-.sk-row:hover,
-.item-card:hover {
-  border-color: color-mix(in srgb, var(--accent-hi) 60%, transparent);
-  box-shadow:
-    var(--hair),
-    0 4px 16px rgba(0, 0, 0, 0.35);
-}
-.cp-item:hover {
-  box-shadow:
-    var(--hair),
-    0 4px 16px rgba(0, 0, 0, 0.35);
+@media (hover: hover) and (pointer: fine) {
+  .stat-card:hover,
+  .item-card:hover {
+    border-color: color-mix(in srgb, var(--accent-hi) 60%, transparent);
+    box-shadow:
+      var(--hair),
+      0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  .cp-item:hover {
+    box-shadow:
+      var(--hair),
+      0 4px 16px rgba(0, 0, 0, 0.35);
+  }
 }
 .rit-card {
   overflow: hidden;
@@ -1225,10 +1226,6 @@ body {
   transition:
     transform var(--motion-ui) var(--ease),
     box-shadow var(--motion-ui) var(--ease);
-}
-.rit-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 }
 .rit-card .roll-col {
   border-radius: var(--r-sm);
@@ -1294,12 +1291,16 @@ body {
   border-radius: var(--r-md);
   border: var(--bd-ctrl);
   box-shadow: var(--shadow-1);
-  transition: all var(--motion-ui) var(--ease);
+  transition:
+    background-color var(--motion-ui),
+    border-color var(--motion-ui),
+    transform var(--motion-fast) var(--ease);
 }
-.ico-btn:hover {
-  border-color: var(--accent-hi);
-  background: var(--accent-soft);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .ico-btn:hover {
+    border-color: var(--accent-hi);
+    background: var(--accent-soft);
+  }
 }
 /* Campos de texto */
 input:not([type='checkbox']):not([type='range']):not([type='file']),

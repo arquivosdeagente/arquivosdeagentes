@@ -28,11 +28,21 @@ export function landing() {
    <div class="tools">${btn('audio', icon('sound'), 'audio')}<div id="identity">${btn('account', icon('user') + 'Entrar')}</div></div>
  </div></header>
  <section class="hero" aria-labelledby="motto">
-  <svg class="seal-frame" viewBox="-180 -75 360 150" aria-hidden="true" fill="none" stroke="currentColor">
-    <circle r="65" stroke-dasharray="1 4.105" stroke-width="3"/>
-    <circle r="60" stroke-width=".7"/>
-    <path d="M-174 0H-80M80 0H174M0-71v9M0 62v9" stroke-width=".8"/>
-    <path d="M-80 0l5-3 5 3-5 3zm150 0 5-3 5 3-5 3z" fill="currentColor" stroke="none"/>
+  <svg class="seal-frame" viewBox="-120 -120 240 240" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".45">
+    <circle r="109" opacity=".32"/>
+    <circle r="101" stroke-width="3" pathLength="180" stroke-dasharray=".13 .87" opacity=".56"/>
+    <circle r="96" stroke-dasharray="65 10.398" transform="rotate(3)" opacity=".8"/>
+    <circle r="92" opacity=".35"/>
+    <circle r="80" opacity=".23"/>
+    <path opacity=".32" d="M0-92 92 0 0 92-92 0Z M-65-65H65V65H-65Z"/>
+    ${[0,90,180,270].map(deg => `<g transform="rotate(${deg})">
+      <path d="M0-118V-89 M-3-109H3 M-1.5-106H1.5 M-1.5-103H1.5"/>
+      <path d="M0-97 2-93 0-89-2-93Z" fill="currentColor"/>
+      <g transform="rotate(45)">
+        <path d="M0-112V-99 M-4-96 0-100 4-96 0-92Z"/>
+        <circle cy="-96" r="1" fill="currentColor"/>
+      </g>
+    </g>`).join('')}
   </svg>
   <div class="wrap">
     <div class="eyebrow">Sistema de gerenciamento de agentes</div>

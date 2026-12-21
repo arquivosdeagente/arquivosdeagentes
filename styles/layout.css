@@ -335,9 +335,9 @@
   }
 }
 dialog[open]::backdrop {
-  animation: bdIn 0.25s ease;
+  animation: bdIn var(--motion-ui) var(--ease);
 }
-/* botões: elevação leve no hover e "afundar" ao pressionar */
+/* Resposta ao toque sem deslocar os controles. */
 :is(
   .mini-btn,
   .sec-add,
@@ -357,14 +357,6 @@ dialog[open]::backdrop {
     box-shadow var(--motion-ui) ease,
     transform var(--motion-ui) var(--anim-ease);
 }
-@media (hover: hover) {
-  :is(.mini-btn, .sec-add, .hab2-chip, .use-btn, .dice-btn, .btn-outline, .sm-btn, .dlg-foot button):not(
-      :disabled
-    ):hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-  }
-}
 :is(
     .mini-btn,
     .sec-add,
@@ -377,7 +369,7 @@ dialog[open]::backdrop {
     .dlg-foot button,
     .main-tabs > button
   ):not(:disabled):active {
-  transform: scale(0.96);
+  transform: scale(0.98);
   box-shadow: none;
 }
 /* cartões: brilho de borda suave no hover */
@@ -416,7 +408,8 @@ dialog[open]::backdrop {
 }
 @media (hover: hover) {
   .sk-row:hover {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--accent-soft);
+    border-color: var(--line);
   }
 }
 input,
@@ -456,8 +449,7 @@ textarea:focus {
 @media (hover: hover) {
   .cat-tile:hover,
   .slot-action-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    border-color: var(--accent-hi);
   }
 }
 .slot-action-card:active,

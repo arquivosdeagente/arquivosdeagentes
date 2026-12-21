@@ -102,6 +102,14 @@ async function run() {
       await page.setViewportSize({ width, height });
       await fits('#portal');
       await fits('#portal header .wrap');
+      assert(await page.locator('.shortcuts .tile').evaluateAll((tiles) =>
+        tiles.every((tile) => tile.scrollWidth <= tile.clientWidth + 1 && tile.clientHeight >= 44)
+      ), 'Atalhos em ' + width);
+      assert(await page.locator('.hero').evaluate((hero) => {
+        const seal = hero.querySelector('.seal-frame').getBoundingClientRect();
+        const title = hero.querySelector('h1').getBoundingClientRect();
+        return seal.width > 0 && (seal.bottom <= title.top || seal.left >= innerWidth / 2);
+      }), 'Emblema em ' + width);
       if (width <= 960 && height <= 480) {
         assert(
           await page.locator('.ctas').evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),

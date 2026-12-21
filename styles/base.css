@@ -73,12 +73,9 @@ header {
   background: var(--panel);
   flex: none;
 }
-.ico-btn:hover,
 .ico-btn.active {
   background: var(--accent-soft);
   border-color: var(--accent-hi);
-  box-shadow: 0 0 0 2px var(--accent-soft);
-  transform: translateY(-1px);
 }
 .ico-btn svg {
   width: 16px;
@@ -553,9 +550,11 @@ body {
     border-color var(--motion-ui),
     transform var(--motion-ui);
 }
-.avatar:hover {
-  border-color: var(--accent-hi);
-  transform: scale(1.02);
+@media (hover: hover) and (pointer: fine) {
+  .avatar:hover {
+    border-color: var(--accent-hi);
+    transform: scale(1.02);
+  }
 }
 .id-fields {
   flex: 1;
@@ -942,10 +941,6 @@ body {
   background: var(--row);
   border: var(--bd-ctrl);
   flex: none;
-}
-.sk-row:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-hi);
 }
 .sk-name {
   text-align: left;
