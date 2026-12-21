@@ -362,10 +362,6 @@
   stroke: currentColor;
   stroke-width: var(--icon-stroke);
 }
-#portal #panel button[data-route='close'] span {
-  position: absolute;
-  clip-path: inset(100%);
-}
 #portal .library {
   width: min(94%, 680px);
 }

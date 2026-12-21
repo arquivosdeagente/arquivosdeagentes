@@ -53,7 +53,10 @@ sound();
 function show(title, content) {
   panel.className = title === 'Menu' ? 'side' : '';
   panel.scrollTop = 0;
-  panel.innerHTML = `<div class="panelHeading window-heading"><h2 id="panelTitle">${title}</h2>${btn('close', icon('close') + '<span>Fechar</span>')}</div>${content}<p role="alert"></p>`;
+  panel.innerHTML = `<div class="panelHeading window-heading">
+    <h2 id="panelTitle">${title}</h2>
+    <button type="button" data-route="close" aria-label="Fechar">${icon('close')}</button>
+  </div>${content}<p role="alert"></p>`;
   if (!panel.open) panel.showModal();
 }
 function recent() {

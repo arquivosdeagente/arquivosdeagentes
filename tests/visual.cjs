@@ -130,6 +130,18 @@ async function run() {
         assert.equal(await sound.innerText(), 'Ativar som ambiente');
         await page.keyboard.press('Escape');
       }
+      for (const route of ['games', 'books']) {
+        await page.click(`.tile[data-route=${route}]`);
+        const panel = page.locator('#panel[open]');
+        const overflow = await panel.evaluate((el) => {
+          el.scrollLeft = 20;
+          return [el.scrollWidth - el.clientWidth, el.scrollLeft];
+        });
+        assert.deepEqual(overflow, [0, 0], `${route} em ${width}×${height}`);
+        await panel.getByRole('button', { name: 'Fechar', exact: true }).click();
+        assert.equal(await panel.count(), 0);
+      }
+      await page.locator('#portal').evaluate((el) => { el.scrollTop = 0; });
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.click('#identity [data-route=account]');
