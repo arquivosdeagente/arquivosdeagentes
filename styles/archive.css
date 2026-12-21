@@ -76,20 +76,18 @@ html.switch-agent * {
   letter-spacing: normal;
 }
 #archive .archive-cover {
-  position: relative;
-  padding: 52px 0 40px;
+  padding: 28px 0 24px;
 }
 #archive .archive-cover::before {
   content: '';
   pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background: url('../assets/dossie.webp') right 45% / cover no-repeat;
-  mask-image: linear-gradient(transparent, black 32%, black 50%, transparent);
-  opacity: 0.16;
+  order: 1;
+  flex: 1;
+  height: 96px;
+  background: url('../dev/ordem.png') center / contain no-repeat;
+  opacity: 0.13;
 }
 #archiveTitle {
-  position: relative;
   font: 400 clamp(36px, 4vw, 54px)/1.15 var(--f-title);
   letter-spacing: -0.04em;
 }
@@ -97,7 +95,7 @@ html.switch-agent * {
   outline: none;
 }
 #archive .archive-actions {
-  position: relative;
+  order: 2;
 }
 #archive :is(button, .archive-actions summary, select) {
   display: inline-flex;
@@ -404,15 +402,21 @@ html.switch-agent * {
   }
   #archive .archive-cover {
     display: grid;
-    padding: 32px 0 18px;
-    gap: 20px;
-    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 0 18px;
+    gap: 16px 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #archiveTitle {
+    font-size: clamp(30px, 9.2vw, 36px);
   }
   #archive .archive-cover::before {
-    opacity: 0.23;
-    background-position: 78% center;
+    width: clamp(44px, 14vw, 64px);
+    height: auto;
+    aspect-ratio: 1;
+    opacity: 0.2;
   }
   #archive .archive-actions {
+    grid-column: 1 / -1;
     gap: 10px;
   }
   #archive .archive-actions > * {

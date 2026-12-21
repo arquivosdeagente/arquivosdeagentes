@@ -79,7 +79,7 @@ async function run() {
     assert(
       await page
         .locator('.hero')
-        .evaluate((el) => getComputedStyle(el, '::before').backgroundImage.includes('dossie.webp')),
+        .evaluate((el) => getComputedStyle(el, '::before').backgroundImage.includes('dev/ordem.png')),
     );
     assert.equal(await page.locator('.shortcuts .tile').count(), 4);
     const sizes = [
@@ -226,6 +226,12 @@ async function run() {
     await page.fill('#agentSearch', '');
     await page.locator('#agentSearch').blur();
     assert.deepEqual(await typography('.archive-brand strong'), portalBrand);
+    assert(
+      await page
+        .locator('.archive-cover')
+        .evaluate((el) => getComputedStyle(el, '::before').backgroundImage.includes('dev/ordem.png')),
+    );
+    assert(!requests.has('assets/dossie.webp'));
     await shot('arquivo');
     await page.setViewportSize({ width: 360, height: 800 });
     await fits('#archive');

@@ -214,21 +214,21 @@
 /* Capa */
 #portal .hero {
   position: relative;
-  background: #090909;
+  background: #050505;
   isolation: isolate;
   overflow: hidden;
 }
 #portal .hero::before {
-  --cover-art: url('./assets/dossie.webp');
   content: '';
   position: absolute;
-  inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(90deg, #090909 4%, #090909dc 34%, transparent 60%),
-    linear-gradient(0deg, #090909 0, transparent 24%),
-    var(--cover-art) 51% 49% / cover no-repeat;
-  opacity: 0.92;
+  width: clamp(192px, 22vw, 312px);
+  aspect-ratio: 1;
+  left: calc(50% + var(--spread) / 4);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: url('./dev/ordem.png') center / contain no-repeat;
+  opacity: 0.95;
 }
 #portal .hero .wrap {
   padding-block: clamp(56px, 5.35vw, 84px);
@@ -606,12 +606,6 @@
   #portal .tools {
     margin-left: auto;
   }
-  #portal .hero::before {
-    background-position: 59% 50%;
-  }
-  #portal .hero p {
-    text-shadow: 0 1px 3px #000;
-  }
   #portal .tile {
     font-size: 16px;
     gap: 10px;
@@ -624,12 +618,6 @@
   #portal .hero p {
     font-size: 16px;
     max-width: 49%;
-  }
-  #portal .hero::before {
-    background:
-      linear-gradient(90deg, #090909 4%, #090909b8 43%, transparent 70%),
-      linear-gradient(0deg, #090909, transparent 23%),
-      var(--cover-art) 59% center / cover no-repeat;
   }
   #portal .ctas button {
     padding: 10px 12px;
@@ -680,14 +668,14 @@
     gap: 0;
   }
   #portal .hero::before {
-    bottom: auto;
-    height: clamp(228px, 60vw, 320px);
-    background:
-      linear-gradient(0deg, #090909, transparent 55%),
-      var(--cover-art) 94% 49% / cover no-repeat;
+    position: static;
+    display: block;
+    width: clamp(112px, 32vw, 156px);
+    margin: 28px auto;
+    transform: none;
   }
   #portal .hero .wrap {
-    padding: clamp(168px, 44vw, 264px) 0 30px;
+    padding: 0 0 30px;
   }
   #portal .eyebrow {
     font-size: 10px;
