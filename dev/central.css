@@ -16,6 +16,9 @@
 }
 :root {
   color-scheme: dark;
+  color-scheme: only dark;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
   --icone-ordem: url(ordem.png);
   --accent: #7d828c;
   --accent-hi: #d2d6de;

@@ -38,7 +38,7 @@ async function start(db) {
   connection.setAttribute('role', 'status');
   const pause = node('div');
   block.append(pause, controls, connection);
-  document.querySelector('#archive .archive-tools .archive-heading-bar').append(button);
+  document.querySelector('#archive .archive-tools-top').append(button);
   document.body.append(block, dialog);
 
   let guest,

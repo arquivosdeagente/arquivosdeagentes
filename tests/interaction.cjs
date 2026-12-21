@@ -25,6 +25,7 @@ async function run() {
     }
     async function capture(page, selector, file) {
       if (!process.env.CAPTURES) return;
+      await page.bringToFront();
       await page.evaluate(() => document.fonts.ready);
       await page.locator(selector).screenshot({
         path: require('node:path').join(process.env.CAPTURES, file + '.png'),

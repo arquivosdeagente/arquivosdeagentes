@@ -1,11 +1,4 @@
 @import url('./public-state.css');
-#archive .archive-tools .archive-heading-bar {
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-}
-#op-account-open {
-  margin-inline-start: auto;
-}
 #op-account-open,
 #op-account-dialog button,
 #op-maintenance button {

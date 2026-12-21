@@ -43,6 +43,9 @@
   --icone-esforco: url('../assets/esforco.png');
   --icone-ordem: url('../dev/ordem.png');
   color-scheme: dark;
+  color-scheme: only dark;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
   --bg: #050505;
   --panel: rgba(16, 16, 16, 0.86);
   --dlg-bg: #111111;
@@ -104,6 +107,9 @@
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
+  --page-width: min(92%, 1240px);
+  --page-gap: clamp(12px, 1.4vw, 20px);
+  --record-face: linear-gradient(110deg, var(--bg-ctrl), transparent 85%), var(--panel);
   --pad-ctrl-x: 12px;
   --pad-field-x: 10px;
   --pad-panel: 12px;

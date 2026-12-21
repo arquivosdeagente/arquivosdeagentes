@@ -44,7 +44,7 @@ export function landing(emblem) {
   <div class="wrap">
     ${instrument(emblem)}
     <div class="eyebrow">Sistema de gerenciamento de agentes</div>
-    <h1 id="motto">O IMPOSSÍVEL<br>É REAL.</h1>
+    <h1 id="motto">O IMPOSSÍVEL<br><span>É REAL.</span></h1>
     <p>Crie seus agentes, organize suas campanhas e enfrente os mistérios do Outro Lado.</p>
     <div class="ctas">${btn('new', icon('plus') + 'Criar Personagem', 'primary')}${btn('files', icon('files') + 'Minhas Fichas')}</div>
     <div class="authorized">${icon('lock')} Acesso autorizado</div>
@@ -52,7 +52,7 @@ export function landing(emblem) {
  </section>
  <div class="wrap">
  <section><h2>Acesso rápido</h2>
- <div class="tiles">${cards.map(([id, title, subtitle]) => btn(id, icon(id) + `<span><strong>${title}</strong>${subtitle}</span>` + icon('arrow'), 'tile')).join('')}</div>
+ <div class="tiles">${cards.map(([id, title, subtitle]) => btn(id, `<span class="tile-symbol">${icon(id)}</span>` + `<span><strong>${title}</strong>${subtitle}</span>` + icon('arrow'), 'tile')).join('')}</div>
  </section>
  <section id="recent"></section>
  <section id="bulletins" tabindex="-1"><h2>Central de atualizações</h2><div id="updates">Consultando comunicados…</div></section>

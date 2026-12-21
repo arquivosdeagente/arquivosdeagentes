@@ -1125,6 +1125,8 @@ function applyAppearance() {
   applyPalette(root, theme);
   applyResourceColors(root, theme);
   applyBackground(root);
+  const chrome = document.querySelector('meta[name="theme-color"]');
+  if (chrome) chrome.content = root.style.getPropertyValue('--bg') || '#050505';
 }
 
 /* 13-calculos */
@@ -3336,6 +3338,20 @@ $('#dlg').addEventListener('close', () => {
 function progressLabel(sheet) {
   return sheet.classe === 'Sobrevivente' ? 'Estágio ' + lvl(sheet) : 'NEX ' + sheet.nex + '%';
 }
+function resourceSummary(sheet) {
+  const limits = max(sheet);
+  const colors = baseBars(sheet.theme, getActiveColors(sheet).accent, sheet.customColors);
+  const rows = [['pv', 'Vida'], ['san', sheet.noSan ? 'Determinação' : 'Sanidade'], ['pe', 'Esforço']];
+  return '<div class="record-bars">' + rows.map(([key, label]) => {
+    const total = Number(limits[key]) || 0;
+    const current = Number(sheet.cur[key] ?? total) || 0;
+    const color = sheet.customBars?.[key];
+    const tint = /^#[0-9a-f]{6}$/i.test(color) ? color : colors[key];
+    return `<label style="--meter:${esc(tint)}">${label}
+      <progress aria-label="${label}" max="${Math.max(1, total)}" value="${Math.max(0, current)}"></progress>
+      <span>${current} / ${total}</span></label>`;
+  }).join('') + '</div>';
+}
 function archiveCards() {
   const query = qNorm($('#agentSearch').value.trim());
   const slots = Store.slots.filter((a) =>
@@ -3356,10 +3372,13 @@ function archiveCards() {
       <button type="button" class="agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">
         <span class="portrait" aria-hidden="true" ${avatar}>${avatar ? '' : esc(([...String(name)][0] || '').toUpperCase())}</span>
         <span class="agent-details"><em>${esc(a.classe)} · ${esc(progress)}</em><b>${esc(name)}</b><small>${esc(a.jogador || 'Jogador não definido')}</small>
-        ${a.ts && Number.isFinite(new Date(a.ts).getTime()) ? `<small>Alterada em ${new Date(a.ts).toLocaleDateString('pt-BR')}</small>` : ''}</span>
+        </span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
-      <div class="agent-actions"><button type="button" class="mini-btn agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" aria-haspopup="dialog">Opções</button></div>
+      ${resourceSummary(a)}
+      <div class="agent-actions">
+        ${a.ts && Number.isFinite(new Date(a.ts).getTime()) ? `<small>Alterada em ${new Date(a.ts).toLocaleDateString('pt-BR')}</small>` : ''}
+        <button type="button" class="mini-btn agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" aria-haspopup="dialog">Opções</button></div>
     </article>`;
       })
       .join('') ||
@@ -7861,6 +7880,7 @@ const guestReady = loadAgentArchive();
 export const archiveAPI = {
   ready: guestReady,
   agents: () => Store.slots,
+  resourceSummary,
   limits: max,
   progressLabel,
   openAgent: id => ACTIONS.slotload(id),

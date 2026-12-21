@@ -2,6 +2,8 @@
 <html lang="pt-BR" class="loading-archive">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark only" />
+    <meta name="supported-color-schemes" content="dark" />
     <link rel="icon" type="image/png" href="./dev/ordem.png" />
     <title>Arquivos de Agentes – Ordem Paranormal RPG</title>
     <meta
@@ -30,14 +32,18 @@
     <main id="portal"></main>
     <section id="archive" aria-labelledby="archiveTitle" hidden>
       <div class="archive-shell">
-        <div class="archive-masthead archive-panel">
+        <div class="archive-masthead">
           <div class="archive-seal" aria-hidden="true"><span class="arq-sym"></span></div>
           <div>
             <div class="archive-kicker">Ordem Paranormal</div>
-            <h1 id="archiveTitle" tabindex="-1">Arquivos de Agentes</h1>
-            <p class="archive-intro">Crie, encontre e gerencie suas fichas.</p>
+            <h1 id="archiveTitle" tabindex="-1">Minhas Fichas</h1>
           </div>
-          <button class="mini-btn" id="goHome">← Início</button>
+          <div class="archive-tools-top">
+            <button class="mini-btn" id="goHome" aria-label="Início">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg>
+              <span>Início</span>
+            </button>
+          </div>
         </div>
         <div class="archive-workspace">
           <section class="archive-tools archive-panel" aria-labelledby="archiveActionsTitle">

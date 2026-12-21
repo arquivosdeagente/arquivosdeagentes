@@ -76,14 +76,8 @@ function recent() {
       '</h2><div class="tiles">' +
       (list
         .map((a) => {
-          const limits = api.limits(a);
           return `<article>${String(a.avatar).startsWith('data:image/') ? `<img loading="lazy" alt="" src="${h(a.avatar)}">` : ''}<strong>${h(a.personagem || 'Agente sem nome')}</strong>${h(a.classe)}${a.trilha ? ' · ' + h(a.trilha) : ''} · ${h(api.progressLabel(a))}
- ${['pv', 'san', 'pe']
-   .map((k, i) => {
-     const val = a.cur[k] ?? limits[k];
-     return `<label>${['Vida', a.noSan ? 'Determinação' : 'Sanidade', 'Esforço'][i]} <progress max="${+limits[k]}" value="${+val}"></progress>${+val}/${+limits[k]}</label>`;
-   })
-   .join('')}
+ ${api.resourceSummary(a)}
  ${a.ts ? 'Alterada em ' + new Date(a.ts).toLocaleString('pt-BR') : ''}
  ${btn('agent:' + h(a.id), 'Continuar', 'primary')}</article>`;
         })
