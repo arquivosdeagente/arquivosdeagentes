@@ -123,7 +123,7 @@ export function createStore({ sanitizeSheet, createBaseSheet, uid, getCurrent, s
     },
     // Incorpora o que outra aba salvou: fichas novas e versões mais recentes de fichas que
     // esta aba não está editando. Assim, salvar aqui não apaga o trabalho feito lá.
-    mergeStored() {
+    mergeStored({ refreshActive = false } = {}) {
       if (this.accountScope) return false;
       let stored;
       try {
@@ -137,7 +137,7 @@ export function createStore({ sanitizeSheet, createBaseSheet, uid, getCurrent, s
         for (const id of stored.deleted) if (typeof id === 'string') this.deleted.add(id);
       for (let i = this.slots.length - 1; i >= 0; i--) {
         const id = this.slots[i].id;
-        if (this.deleted.has(id) && id !== this.activeId) {
+        if (this.deleted.has(id) && (refreshActive || id !== this.activeId)) {
           this.slots.splice(i, 1);
           changed = true;
         }
@@ -151,7 +151,7 @@ export function createStore({ sanitizeSheet, createBaseSheet, uid, getCurrent, s
           if (at < 0) {
             this.slots.splice(Math.min(pos, this.slots.length), 0, sanitizeSheet(raw));
             changed = true;
-          } else if (raw.id !== this.activeId && stamp(raw) > stamp(this.slots[at])) {
+          } else if ((refreshActive || raw.id !== this.activeId) && stamp(raw) > stamp(this.slots[at])) {
             this.slots[at] = sanitizeSheet(raw);
             changed = true;
           }

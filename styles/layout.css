@@ -3053,7 +3053,6 @@ html body .stage .col-right > .main-tabs {
   border-radius: var(--r-ctrl);
   color: var(--accent-hi);
   height: 22px;
-  box-shadow: inset 0 0 0 1px var(--accent-soft);
   transition:
     box-shadow var(--motion-fast),
     background-color var(--motion-fast);
@@ -3077,7 +3076,7 @@ html body .stage .col-right > .main-tabs {
 #app .status-progress .open .csel-arrow {
   transform: rotate(180deg);
 }
-#app .status-progress .csel-btn:is(:hover, :focus-visible, [aria-expanded='true']) .nex-chip {
+#app .status-progress .csel-btn:is(:active, [aria-expanded='true']) .nex-chip {
   box-shadow: inset 0 0 0 1px var(--accent-hi);
   background: var(--accent-soft);
 }

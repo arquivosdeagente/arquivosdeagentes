@@ -6,6 +6,7 @@ Execute os testes na raiz do repositório. Use Node 24, Python com Playwright, C
 node --test server/test.mjs
 node tests/central.cjs
 node tests/portal.cjs
+node tests/interaction.cjs
 python server/browser_test.py
 CAPTURES=/tmp/arquivos/dev node tests/browser.cjs
 CAPTURES=/tmp/arquivos/chromium node tests/visual.cjs

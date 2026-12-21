@@ -649,7 +649,8 @@ function save() {
 // Outra aba salvou: traz as novidades e atualiza a lista de agentes se ela estiver à vista.
 window.addEventListener('storage', (e) => {
   if (e.key !== STORAGE_KEY_V3 || !Store.checked) return;
-  if (Store.mergeStored() && !$('#archive').hidden) archiveCards();
+  if ($('#archive').hidden || $('#dlg').open) Store.mergeStored();
+  else if (refreshArchive()) archiveCards();
 });
 
 /* 08-estado */
@@ -803,7 +804,7 @@ function makeCsel({
   CSEL_REG[id] = { key, val, normOpts, onPick };
   const value = `<span class="csel-val">${esc(disp)}</span><span class="csel-arrow">&#9662;</span>`;
   return `
-  <div class="csel ${variant}" data-csel="${id}">
+  <div class="csel ${variant}" data-csel="${id}"${key ? ` data-field="${esc(key)}"` : ''}>
     <button type="button" class="csel-btn" data-a="csel" data-i="${id}" aria-haspopup="listbox" aria-controls="cselMenu" aria-expanded="false"${label ? ` aria-label="${esc(label + ' atual: ' + disp)}"` : ''}>
       ${key === 'nex' ? `<span class="nex-chip">${value}</span>` : value}
     </button>
@@ -3317,6 +3318,18 @@ function confirmBody(text) {
 })();
 
 /* 32-arquivo */
+// A aba que está editando mantém a ficha em memória até sair do editor.
+function refreshArchive() {
+  if (!Store.mergeStored({ refreshActive: true })) return false;
+  S = Store.getActive();
+  return true;
+}
+$('#dlg').addEventListener('close', () => {
+  if (!$('#archive').hidden && !$('#dlg').open && refreshArchive()) archiveCards();
+});
+function progressLabel(sheet) {
+  return sheet.classe === 'Sobrevivente' ? 'Estágio ' + lvl(sheet) : 'NEX ' + sheet.nex + '%';
+}
 function archiveCards() {
   const query = qNorm($('#agentSearch').value.trim());
   const slots = Store.slots.filter((a) =>
@@ -3331,7 +3344,7 @@ function archiveCards() {
     slots
       .map((a) => {
         const name = String(a.personagem || '').trim() || 'Agente sem nome';
-        const progress = a.classe === 'Sobrevivente' ? 'Estágio ' + lvl(a) : 'NEX ' + a.nex + '%';
+        const progress = progressLabel(a);
         const avatar = bgImg(a.avatar);
         return `<article class="agent-entry">
       <button type="button" class="agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">
@@ -3355,6 +3368,7 @@ function showArchive() {
   if ($('#dlg').open) $('#dlg').close();
   $('.stage').inert = true;
   $('#agentSearch').value = '';
+  refreshArchive();
   archiveCards();
   $('#archive').hidden = false;
   $('#archive').scrollTop = 0;
@@ -5447,7 +5461,8 @@ Object.assign(ACTIONS, {
     render();
   },
   csel: (id, _, btn) => toggleCsel(id, btn),
-  cselopt: (id, rawVal) => {
+  cselopt: (id, rawVal, option) => {
+    const keyboard = option.matches(':focus-visible');
     const cfg = CSEL_REG[id];
     if (!cfg) return closeCsel();
     const matched = cfg.normOpts.find((o) => String(o.val) === String(rawVal));
@@ -5463,6 +5478,11 @@ Object.assign(ACTIONS, {
       closeCsel();
       save();
       render();
+      // O seletor foi recriado. Retome a navegação no mesmo campo.
+      if (keyboard) {
+        const owner = document.querySelector(`#app [data-field="${CSS.escape(cfg.key)}"] .csel-btn`);
+        owner?.focus({ preventScroll: true });
+      }
     } else {
       closeCsel();
     }
@@ -7147,6 +7167,11 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.target.matches?.('[data-a="defwin"]') && ['Enter', ' '].includes(e.key)) {
+    e.preventDefault();
+    if (!e.repeat) e.target.click();
+    return;
+  }
   if (activeCselId) {
     const owner = document.querySelector(`[data-csel="${activeCselId}"] .csel-btn`);
     const menu = cselMenuEl();
@@ -7831,6 +7856,7 @@ export const archiveAPI = {
   ready: guestReady,
   agents: () => Store.slots,
   limits: max,
+  progressLabel,
   openAgent: id => ACTIONS.slotload(id),
   newAgent: () => ACTIONS.slotnew('blank'),
   importFile: () => ACTIONS.slotimp(),
