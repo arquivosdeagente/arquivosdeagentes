@@ -85,17 +85,21 @@ async function run() {
   });
   await db.exec('update agentes_contas_private.site set maintenance=true, starts=null, ends=null');
   await page.goto('http://localhost/#conta');
-  await page.getByRole('button',{name:'Reabrir site'}).click();
+  await page.getByRole('button', { name: 'Reabrir site' }).click();
   await page.getByText('Site reaberto para todos.').waitFor();
-  assert.equal((await sql('select public.op_account_status() data')).maintenance,false);
+  assert.equal((await sql('select public.op_account_status() data')).maintenance, false);
   await db.exec('update agentes_contas_private.site set maintenance=true');
   await page.goto('http://localhost/dev.html#plan');
   await page.click('#stop');
   await page.getByText('Manutenção desativada.').waitFor();
-  assert.equal((await sql('select public.op_account_status() data')).maintenance,false);
+  assert.equal((await sql('select public.op_account_status() data')).maintenance, false);
   await page.goto('http://localhost/');
   await page.getByRole('button', { name: 'Minha conta' }).click();
   await page.getByText('Abrir central DEV').click();
+  await page.waitForSelector('.metrics');
+  await page.click('.metric[href="#accounts"]');
+  await page.waitForSelector('#records tbody button');
+  await page.click('nav a[href="#home"]');
   await page.waitForSelector('.metrics');
   await page.click('#toggle');
   assert(await page.locator('body').evaluate((b) => b.classList.contains('compact')));
@@ -129,7 +133,7 @@ async function run() {
     for (const [key, selector] of Object.entries(sections)) {
       if (width <= 930) await page.click('#toggle');
       await page.click('nav a[href="#' + key + '"]');
-      await page.waitForSelector('nav a[href="#' + key + '"][aria-current="page"]', {state:"attached"});
+      await page.waitForSelector('nav a[href="#' + key + '"][aria-current="page"]', { state: 'attached' });
       await page.waitForSelector(selector);
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
         errors.push('overflow ' + width + ' ' + key);
@@ -141,6 +145,12 @@ async function run() {
           style: '#feedback{display:none}',
         });
       if (key === 'accounts') {
+        await page.fill('[name=q]', 'conta-inexistente');
+        await page.click('button.primary');
+        await page.getByText('Nenhum registro encontrado.').waitFor();
+        await page.click('#clear-search');
+        await page.waitForSelector('tbody button');
+        assert.equal(await page.inputValue('[name=q]'), '');
         if (process.env.CAPTURES && width === 390)
           await page.screenshot({ path: process.env.CAPTURES + '/accounts.png', animations: 'disabled' });
         await page.fill('[name=q]', 'teste4@');
@@ -148,10 +158,22 @@ async function run() {
         await page.getByText('teste4@example.org').waitFor();
         await page.locator('tbody button').first().click();
         await page.waitForSelector('dialog[open] [data-op=warn]');
+        await page.click('[data-op=assign]');
+        assert.equal(await page.locator('#operation option[value=user]').count(), 0);
         await page.click('[data-op=warn]');
         await page.fill('#operation textarea', 'Teste do painel');
         await page.click('#operation button');
         await page.waitForSelector('dialog[open]', { state: 'hidden' });
+      }
+      if (key === 'news' && [1440, 390].includes(width)) {
+        await page.selectOption('[name=kind]', 'individual');
+        await page.click('#find-account');
+        await page.fill('dialog [name=q]', 'teste4@');
+        await page.click('dialog form button');
+        await page.click('#matches button');
+        assert.equal(await page.inputValue('[name=recipient]'), ids[4]);
+        await page.selectOption('[name=kind]', 'global');
+        assert(await page.isHidden('#recipient-box'));
       }
       if (width === 1440 && key === 'news') {
         await page.fill('[name=title]', 'Publicação verificada');
@@ -196,11 +218,41 @@ async function run() {
         assert.equal((await download).suggestedFilename(), 'estatisticas.json');
       }
       if (width === 1440 && key === 'audit') {
+        await page.fill('[name=q]', 'teste-sem-resultados');
         const download = page.waitForEvent('download');
         await page.click('#tools button');
-        assert.equal((await download).suggestedFilename(), 'historico.json');
+        const file = await download;
+        assert.equal(file.suggestedFilename(), 'historico.json');
+        assert.deepEqual(JSON.parse(fs.readFileSync(await file.path(), 'utf8')), []);
       }
       if (key === 'plan') {
+        if (process.env.CAPTURES && [1440, 390].includes(width))
+          await page.screenshot({
+            path: process.env.CAPTURES + '/plan' + width + '.png',
+            fullPage: true,
+            animations: 'disabled',
+            style: '#feedback{display:none}',
+          });
+        await page.selectOption('[name=returnMode]', 'auto');
+        assert(await page.isVisible('[name=ends]'));
+        await page.fill('[name=ends]', '2099-02-03T10:10');
+        await page.selectOption('[name=returnMode]', 'estimate');
+        assert(await page.isHidden('[name=ends]'));
+        await page.fill('[name=eta]', '2099-02-02T10:10');
+        await page.selectOption('[name=timing]', 'later');
+        await page.fill('[name=starts]', '2020-02-01T11:00');
+        await page.click('#preview');
+        assert(await page.isHidden('dialog[open]'));
+        await page.fill('[name=starts]', '2099-02-01T11:00');
+        await page.click('form button[type=submit]');
+        await page.waitForSelector('#stop');
+        assert.equal((await rpc('plan')).paused, false);
+        assert.equal((await rpc('plan')).ends, null);
+        assert.ok((await rpc('plan')).eta);
+        await page.click('#stop');
+        await page.waitForSelector('#stop', { state: 'detached' });
+        await page.waitForSelector('#preview');
+        assert.equal((await rpc('plan')).enabled, false);
         await page.click('#preview');
         await page.waitForSelector('dialog .op-pause');
         await page.click('[data-close]');

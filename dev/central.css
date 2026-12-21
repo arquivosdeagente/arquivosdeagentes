@@ -906,3 +906,60 @@ dd {
     animation: none !important;
   }
 }
+main a.metric {
+  color: var(--text);
+  font: inherit;
+  justify-content: stretch;
+}
+main a.metric:hover,
+main a.metric:focus-visible {
+  border-color: var(--accent-hi);
+  background: var(--accent-soft);
+}
+main a.metric .row {
+  color: var(--accent-hi);
+}
+.schedule-summary {
+  font: 15px/1.6 var(--mono);
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent-hi);
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+#matches {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+#matches button {
+  justify-content: start;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#recipient-name:not(:empty) {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+#close-menu {
+  display: none;
+}
+button[aria-busy='true'] {
+  cursor: progress;
+}
+@media (max-width: 930px) {
+  #close-menu {
+    display: block;
+    margin-left: auto;
+    font-size: 22px;
+    line-height: 1;
+  }
+}
+@media (max-width: 600px) {
+  .schedule-summary {
+    font-size: 14px;
+  }
+  .stop,
+  form .actions button {
+    width: 100%;
+  }
+}

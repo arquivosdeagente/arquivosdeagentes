@@ -63,3 +63,10 @@ deno test --allow-env supabase/tests/edge_test.ts
 ```
 
 O banco de teste é criado em memória. A suíte não exige credenciais reais.
+
+## Revisão de usabilidade após a correção de reabertura
+
+- A manutenção distingue ativação imediata e agendada. O resumo informa quando o bloqueio começa e se o retorno é automático. Uma previsão manual serve apenas para informar o visitante. O formulário verifica horários passados e consulta novamente o plano antes de salvar.
+- A busca de destinatário respeita as permissões de consulta. Ao fechar o diálogo, a central remove os dados exibidos. O formulário de cargo impede reenviar o cargo atual e encerrar sessões sem necessidade.
+- A exportação do histórico considera os filtros preenchidos mesmo antes de clicar em pesquisar. Os cartões com destino autorizado abrem as respectivas listas. Foi adicionado um botão para fechar o menu no celular.
+- Testes em Chromium com banco isolado e autenticação de teste nas resoluções 1440×970, 1024×768, 768×1024, 390×844 e 320×640. Nenhuma nova migração é necessária para esta revisão da interface.

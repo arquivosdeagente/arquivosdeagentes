@@ -72,7 +72,6 @@ function security(root, roles, reload) {
         const grants = Object.keys(chosen).filter((k) => chosen[k]);
         await rpc('permissions', { id: r.name, grants });
         feedback('Permissões atualizadas.');
-        reload();
       });
   }
 }
@@ -110,20 +109,178 @@ function state(n) {
         ? 'Expirado'
         : 'Publicado';
 }
+function recipientPicker(form) {
+  const { recipient, kind } = form.elements;
+  const search = form.querySelector('#find-account');
+  const selected = form.querySelector('#recipient-name');
+  function update() {
+    const individual = kind.value === 'individual';
+    recipient.required = individual;
+    recipient.disabled = !individual;
+    form.querySelector('#recipient-box').hidden = !individual;
+  }
+  kind.onchange = update;
+  recipient.oninput = () => {
+    selected.textContent = '';
+  };
+  update();
+  if (!search) return;
+  bind(search, 'click', () => {
+    const dlg = dialog(
+      'Escolher destinatário',
+      `<form class="filters">
+      ${field(can('email') ? 'Nome, e-mail ou ID' : 'Nome ou ID', 'q', '', 'search', 'required maxlength="140"')}
+      <button>Buscar</button></form><div id="matches" aria-live="polite"></div>`,
+    );
+    const matches = dlg.querySelector('#matches');
+    dlg.querySelector('input').focus();
+    bind(dlg.querySelector('form'), 'submit', async ({ target }) => {
+      const q = read(target).q.trim();
+      if (!q) return;
+      matches.textContent = 'Buscando contas…';
+      const { rows, total } = await rpc('accounts', { q }).catch((err) => {
+        matches.textContent = '';
+        throw err;
+      });
+      const users = rows.filter((u) => u.priority < me.priority);
+      matches.textContent =
+        total > 25
+          ? 'Refine a busca para ver outros resultados.'
+          : users.length
+            ? ''
+            : 'Nenhuma conta de cargo inferior encontrada.';
+      for (const user of users) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = [user.name, user.email, user.id].filter(Boolean).join(' · ');
+        b.onclick = () => {
+          recipient.value = user.id;
+          selected.textContent = [user.name, user.email].filter(Boolean).join(' · ');
+          dlg.close();
+        };
+        matches.append(b);
+      }
+    });
+  });
+}
+
+function publicationTiming(form, isPlan, s) {
+  const { timing, starts, ends, eta, advance, body, title, returnMode, countdown } = form.elements;
+  const save = form.querySelector('button[type=submit]');
+  const summary = form.querySelector('#time-summary');
+  const scheduled = () => timing.value === 'later';
+  function refresh() {
+    starts.disabled = !scheduled();
+    starts.required = scheduled();
+    starts.parentElement.hidden = starts.disabled;
+    if (advance) {
+      advance.disabled = !scheduled();
+      advance.parentElement.hidden = advance.disabled;
+      for (const [input, mode] of [
+        [ends, 'auto'],
+        [eta, 'estimate'],
+      ]) {
+        input.disabled = returnMode.value !== mode;
+        input.required = !input.disabled;
+        input.parentElement.hidden = input.disabled;
+      }
+      countdown.disabled = returnMode.value === 'manual';
+      countdown.parentElement.hidden = countdown.disabled;
+    }
+    const action = isPlan
+      ? scheduled()
+        ? 'Agendar manutenção'
+        : s.paused
+          ? 'Salvar alterações'
+          : 'Ativar manutenção agora'
+      : scheduled()
+        ? 'Agendar comunicado'
+        : 'Publicar agora';
+    save.textContent = action;
+    const start = scheduled() ? (starts.value ? date(starts.value) : 'escolha uma data futura') : 'agora';
+    const finish =
+      !ends.disabled && ends.value
+        ? date(ends.value)
+        : isPlan
+          ? returnMode.value === 'auto'
+            ? 'escolha uma data'
+            : 'manual'
+          : 'sem expiração';
+    summary.textContent =
+      (isPlan ? 'Bloqueio' : 'Publicação') +
+      ' · ' +
+      start +
+      '   /   ' +
+      (isPlan ? 'Reabertura' : 'Fim') +
+      ' · ' +
+      finish +
+      (isPlan && !eta.disabled && eta.value ? ' · Previsão ' + date(eta.value) : '');
+  }
+  form.addEventListener('input', refresh);
+  timing.onchange = refresh;
+  refresh();
+  return () => {
+    const p = read(form);
+    delete p.timing;
+    p.title = p.title.trim();
+    p.body = p.body.trim();
+    if (isPlan) {
+      p.advance = scheduled() && advance.checked;
+      delete p.returnMode;
+      p.countdown = !countdown.disabled && countdown.checked;
+      p.eta = eta.disabled ? null : p.eta;
+      p.ends = ends.disabled ? null : p.ends;
+      if (!scheduled() && s.paused) p.starts = s.starts;
+    }
+    const now = Date.now();
+    const start = scheduled() ? Date.parse(p.starts) : now;
+    const invalid = (input, msg) => {
+      input.setCustomValidity(msg);
+      input.reportValidity();
+      input.setCustomValidity('');
+      return null;
+    };
+    if (!p.title) return invalid(title, 'Informe um título.');
+    if (!p.body) return invalid(body, 'Escreva a mensagem.');
+    if (scheduled() && !(start > now))
+      return invalid(starts, 'Escolha um horário futuro ou selecione a opção imediata.');
+    if (p.ends && Date.parse(p.ends) <= start)
+      return invalid(ends, 'O término deve ser posterior ao início e ao horário atual.');
+    if (p.eta && Date.parse(p.eta) <= start)
+      return invalid(eta, 'A previsão deve ser posterior ao início e ao horário atual.');
+    if (!form.reportValidity()) return null;
+    return p;
+  };
+}
+
 async function publication(root, isPlan, s, reload) {
   const active = s.enabled;
-  root.innerHTML = `<form class="panel"><div class="row"><h2>${isPlan ? (s.paused ? 'Em manutenção' : active ? 'Manutenção agendada' : 'Nova manutenção') : 'Novo comunicado'}</h2>
- ${isPlan && active ? '<button id="stop" type="button">' + (s.paused ? 'Reabrir site' : 'Cancelar agenda') + '</button>' : ''}</div>
+  const later = active && !s.paused;
+  const phase = s.paused ? 'Em manutenção' : later ? 'Manutenção agendada' : 'Site aberto';
+  const info = s.paused
+    ? s.ends
+      ? 'Reabertura em ' + date(s.ends)
+      : 'Reabertura manual'
+    : later
+      ? 'Início em ' + date(s.starts)
+      : 'Nenhum bloqueio programado';
+  root.innerHTML = `<form class="panel"><div class="row"><div><h2>${isPlan ? phase : 'Novo comunicado'}</h2>
+ ${isPlan ? '<small>' + info + '</small>' : ''}</div>
+ ${isPlan && active ? '<button id="stop" class="primary stop" type="button">' + (s.paused ? 'Reabrir site' : 'Cancelar agenda') + '</button>' : ''}</div>
  ${
    isPlan
      ? ''
      : `<div class="grid">${select('Categoria', 'kind', Object.fromEntries(Object.entries(kinds).filter(([k]) => k !== 'scheduled')))}
- ${select('Formato', 'mode', modes)}</div>${field('UUID da conta destinatária', 'recipient', '', 'text', 'maxlength="36"')}`
+ ${select('Formato', 'mode', modes)}</div><div id="recipient-box" hidden>
+ <div class="filters">${field('ID da conta destinatária', 'recipient', '', 'text', 'maxlength="36" pattern="[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}" title="Informe o UUID completo da conta"')}
+ ${can('accounts') ? '<button type="button" id="find-account">Buscar conta</button>' : ''}</div><small id="recipient-name"></small></div>`
  }
  ${field('Título', 'title', s.title ?? (isPlan ? 'Sistema em manutenção' : ''), 'text', 'maxlength="120" required')}
  ${field('Mensagem', 'body', s.body ?? (isPlan ? 'O acesso aos arquivos foi temporariamente interrompido para atualização do sistema.' : ''), 'textarea', 'required maxlength="2000"')}
  ${isPlan ? field('Motivo público', 'reason', s.reason, 'text', 'maxlength="500"') : ''}
- <div class="grid">${field('Início · vazio para agora', 'starts', active ? s.starts : null, 'datetime-local')}
+ <div class="grid">${select('Quando', 'timing', { now: isPlan ? (s.paused ? 'Manter bloqueio' : 'Ativar agora') : 'Publicar agora', later: 'Agendar para depois' }, later ? 'later' : 'now')}
+ ${field('Data e hora de início', 'starts', later ? s.starts : null, 'datetime-local')}
+ ${isPlan ? select('Reabertura', 'returnMode', { manual: 'Manual', auto: 'Automática', estimate: 'Manual com previsão' }, active && s.ends ? 'auto' : active && s.eta ? 'estimate' : 'manual') : ''}
  ${field(isPlan ? 'Reabertura automática' : 'Expiração', 'ends', active ? s.ends : null, 'datetime-local')}
  ${
    isPlan
@@ -137,44 +294,48 @@ async function publication(root, isPlan, s, reload) {
        )
      : ''
  }</div>
- <p class="hint">Horário local deste dispositivo. ${isPlan ? 'A reabertura programada tem prioridade sobre a previsão. O acesso durante a pausa é definido em Segurança.' : ''}</p>
+ <p class="hint">Horário local · ${h(Intl.DateTimeFormat().resolvedOptions().timeZone)}. ${isPlan ? 'Apenas a reabertura automática libera o site no horário informado.' : ''}</p>
  ${isPlan ? field('Exibir contagem regressiva', 'countdown', s.countdown ?? true, 'checkbox') + field('Avisar com antecedência ao agendar', 'advance', s.advance ?? true, 'checkbox') : ''}
- <div class="actions"><button type="button" id="preview">Ver prévia</button><button class="primary">${isPlan ? (active ? 'Atualizar manutenção' : 'Ativar ou agendar') : 'Publicar ou agendar'}</button></div></form>`;
+ <div class="schedule-summary" id="time-summary" aria-live="polite"></div><div class="actions"><button type="button" id="preview">Ver prévia</button><button type="submit" class="${isPlan && active ? '' : 'primary'}">Salvar</button></div></form>`;
   const form = root.querySelector('form');
-  if (!isPlan) {
-    const recipient = form.elements.recipient;
-    const change = () => {
-      recipient.required = form.elements.kind.value === 'individual';
-      recipient.disabled = !recipient.required;
-      recipient.parentNode.hidden = recipient.disabled;
-    };
-    form.elements.kind.onchange = change;
-    change();
-  }
+  if (!isPlan) recipientPicker(form);
+  const payload = publicationTiming(form, isPlan, s);
+  const assertCurrent = async () => {
+    if (!isPlan) return;
+    const latest = await rpc('plan');
+    if (JSON.stringify(latest) === JSON.stringify(s)) return;
+    throw Error('A manutenção mudou desde a abertura da página. Atualize os dados antes de continuar.');
+  };
   if (root.querySelector('#stop'))
     bind(root.querySelector('#stop'), 'click', async () => {
       if (!confirm('Desativar a manutenção e cancelar avisos automáticos?')) return;
+      await assertCurrent();
       await rpc('reopen');
       feedback('Manutenção desativada.');
       reload();
     });
   root.querySelector('#preview').onclick = () => {
-    if (form.reportValidity()) preview(read(form), isPlan);
+    const p = payload();
+    if (p) preview(p, isPlan);
   };
   bind(form, 'submit', async () => {
-    const p = read(form);
-    if (p.ends && Date.parse(p.ends) <= Math.max(Date.now(), Date.parse(p.starts) || 0))
-      throw Error('O término deve ser futuro e posterior ao início.');
-    if (
-      !confirm(
-        isPlan
-          ? 'Aplicar manutenção? O bloqueio será imediato se não houver início futuro.'
-          : 'Confirmar publicação para o público escolhido?',
-      )
-    )
-      return;
+    const p = payload();
+    if (!p) return;
+    const audience = isPlan ? '' : p.recipient ? ' para ' + p.recipient : ' para todos';
+    const when = form.elements.timing.value === 'later' ? ' em ' + date(p.starts) : ' agora';
+    const question = isPlan
+      ? form.elements.timing.value === 'later'
+        ? 'Agendar bloqueio' + when + (s.paused ? ' e liberar o site até lá' : '')
+        : s.paused
+          ? 'Salvar a manutenção atual'
+          : 'Bloquear o site agora'
+      : 'Publicar “' + p.title + '”' + audience + when;
+    if (!confirm(question + '?')) return;
+    await assertCurrent();
+    if (form.elements.timing.value === 'later' && Date.parse(p.starts) <= Date.now())
+      throw Error('O horário de início passou. Escolha um novo horário.');
     await rpc(isPlan ? 'schedule' : 'publish', p);
-    feedback('Publicação registrada.');
+    feedback(isPlan ? 'Manutenção salva.' : 'Publicação registrada.');
     reload();
   });
   if (!isPlan) {

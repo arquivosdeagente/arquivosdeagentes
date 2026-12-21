@@ -30,7 +30,11 @@ async function auth() {
   const {
     data: { session },
   } = await db.auth.getSession();
-  if (!session) return gate('Entre com sua conta administrativa para continuar.', '<a href="./#conta">Entrar na conta</a>');
+  if (!session)
+    return gate(
+      'Entre com sua conta administrativa para continuar.',
+      '<a href="./#conta">Entrar na conta</a>',
+    );
   sessionId = session.user.id;
   const { data: status, error } = await db.rpc('op_account_status');
   if (error) throw Error('Falha ao verificar sessão. Confira a conexão e a instalação da central.');
@@ -66,10 +70,10 @@ async function auth() {
 }
 function verify(factors, totp) {
   const qr = totp?.qr_code;
-  const secret = typeof totp?.secret === 'string' && /^[A-Z2-7]{16,128}={0,6}$/i.test(totp.secret)
-    ? totp.secret
-    : '';
-  const manual = secret ? `<details class="mfa-manual">
+  const secret =
+    typeof totp?.secret === 'string' && /^[A-Z2-7]{16,128}={0,6}$/i.test(totp.secret) ? totp.secret : '';
+  const manual = secret
+    ? `<details class="mfa-manual">
     <summary>Configurar no mesmo celular</summary>
     <p>No Google Authenticator, toque em <b>+</b>, escolha <b>Inserir chave de configuração</b>
     e adicione a chave como <b>Baseada no tempo</b>. Não compartilhe a chave.</p>
@@ -78,7 +82,8 @@ function verify(factors, totp) {
       <input readonly autocomplete="off" autocapitalize="off" spellcheck="false">
     </label>
     <p id="mfa-copy-status" role="status"></p>
-  </details>` : '';
+  </details>`
+    : '';
 
   gate(
     qr
@@ -130,6 +135,9 @@ function verify(factors, totp) {
 const visible = (key) => pages[key] && (!pages[key][1] || can(pages[key][1]));
 async function enter() {
   Object.assign(me, await rpc('open'));
+  $('#drawer').onclose = () => {
+    if (!$('#drawer').open) $('#drawer').replaceChildren();
+  };
   $('#gate').replaceChildren();
   $('#gate').hidden = true;
   $('#shell').hidden = false;
@@ -160,6 +168,10 @@ async function enter() {
     }
   };
   $('#veil').onclick = reset;
+  $('#close-menu').onclick = () => {
+    reset();
+    $('#toggle').focus();
+  };
   $('nav').onclick = reset;
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') reset();
@@ -185,6 +197,8 @@ async function load() {
   let key = location.hash.slice(1);
   if (!Object.hasOwn(pages, key) || !visible(key)) key = Object.keys(pages).find(visible);
   $('#drawer').close();
+  window.scrollTo(0, 0);
+  document.title = pages[key][0] + ' • Central DEV';
   for (const a of $('nav').children) a.setAttribute('aria-current', a.hash === '#' + key ? 'page' : 'false');
   $('#title').textContent = pages[key][0];
   $('#section').textContent = 'ARQUIVO  /  ' + String(Object.keys(pages).indexOf(key) + 1).padStart(2, '0');
@@ -198,9 +212,18 @@ async function load() {
       : ['accounts', 'online', 'sheets', 'audit'].includes(key)
         ? import('./lists.js')
         : import('./controls.js'));
-    if (token === revision) await module.render(root, key, load);
+    if (token === revision)
+      await module.render(root, key, () => {
+        if (token === revision) return load();
+      });
   } catch (err) {
-    if (token === revision) root.textContent = err.message;
+    if (token === revision) {
+      root.textContent = err.message;
+      const retry = document.createElement('button');
+      retry.textContent = 'Tentar novamente';
+      retry.onclick = load;
+      root.append(retry);
+    }
   }
 }
 auth().catch((err) => gate(err.message));

@@ -55,8 +55,10 @@ export function feedback(message, error = false) {
 }
 export function showError(err) {
   const msg = err.message || 'Falha de conexão';
-  if ($('#drawer')?.open) $('#drawer .error').textContent = msg;
-  else feedback(msg, true);
+  if ($('#drawer')?.open) {
+    $('#drawer .error').textContent = msg;
+    $('#drawer .error').scrollIntoView({ block: 'nearest' });
+  } else feedback(msg, true);
 }
 export async function rpc(op, p = {}) {
   const { data, error } = await db.rpc('op_dev', { op, p });
@@ -94,7 +96,7 @@ export function select(label, key, options, value = '') {
 export function read(form) {
   const obj = Object.fromEntries(new FormData(form));
   for (const input of form.elements) {
-    if (!input.name) continue;
+    if (!input.name || input.disabled) continue;
     if (input.type === 'checkbox') obj[input.name] = input.checked;
     if (input.type === 'datetime-local')
       obj[input.name] = input.value ? new Date(input.value).toISOString() : null;
@@ -106,13 +108,21 @@ export function bind(el, event, fn) {
   el.addEventListener(event, async (e) => {
     if (event === 'submit') e.preventDefault();
     const btn = e.submitter || e.target.closest('button');
-    if (btn) btn.disabled = true;
+    if (btn?.disabled) return;
+    if ($('#drawer').open) $('#drawer .error').textContent = '';
+    if (btn) {
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+    }
     try {
       await fn(e);
     } catch (err) {
       showError(err);
     } finally {
-      if (btn) btn.disabled = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+      }
     }
   });
 }

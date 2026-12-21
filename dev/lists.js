@@ -53,7 +53,9 @@ function account(u) {
     `<b>${h(u.name)}</b><small>${h(u.email)}</small><code>${h(u.id)}</code>`,
     tiers[u.tier],
     date(u.created_at),
-    date(u.seen || u.last_sign_in_at),
+    date(
+      Date.parse(u.seen) > Date.parse(u.last_sign_in_at) || !u.last_sign_in_at ? u.seen : u.last_sign_in_at,
+    ),
     u.sheets,
     presence(u),
     states[u.state],
@@ -75,7 +77,9 @@ function log(a) {
     `<code>${h(a.actor || 'Sistema')}</code>`,
     h(labels[a.action] || a.action),
     `<code>${h(a.target)}</code>`,
-    h(a.result),
+    a.result === 'OK'
+      ? '<span class="good">Sucesso</span>'
+      : '<span class="error">Falha · ' + h(a.result) + '</span>',
     h(a.reason),
   ];
 }
@@ -115,8 +119,10 @@ export async function table(root, key, params, row, action) {
      .join('')}</tbody></table></div>
    ${data.total ? '' : '<p>Nenhum registro encontrado.</p>'}
    <div class="pager"><span>${data.total} registros · Página ${page + 1}</span><button ${page ? '' : 'disabled'}>Anterior</button><button ${data.total > (page + 1) * 25 ? '' : 'disabled'}>Próxima</button></div>`;
+    if (page) root.scrollIntoView({ block: 'start' });
     const [back, next] = root.querySelectorAll('.pager button');
     back.onclick = () => {
+      root.scrollIntoView({ block: 'start' });
       page--;
       load();
     };
@@ -135,7 +141,10 @@ function showUser(u, reload) {
     tierList.filter((r, i) => 5 - i < me.priority).map((r) => [r, tiers[r]]),
   );
   const actions = {
-    assign: select('Novo cargo', 'tier', choices, u.tier),
+    assign: select('Novo cargo', 'tier', {
+      '': 'Escolha outro cargo',
+      ...Object.fromEntries(Object.entries(choices).filter(([tier]) => tier !== u.tier)),
+    }),
     suspend: field('Suspender até', 'until', '', 'datetime-local', 'required'),
     ban: '',
     release: '',
@@ -154,6 +163,8 @@ function showUser(u, reload) {
     (k) =>
       allowed &&
       can(['suspend', 'release', 'ban'].includes(k) ? 'moderate' : k) &&
+      (k !== 'assign' || u.state !== 'pending') &&
+      (!['ban', 'suspend'].includes(k) || u.state !== 'banned') &&
       (k !== 'release' || ['banned', 'suspended'].includes(u.state)) &&
       (k !== 'reset' || u.state === 'active'),
   );
@@ -183,6 +194,7 @@ function showUser(u, reload) {
   for (const b of dlg.querySelectorAll('[data-op]'))
     b.onclick = () => {
       const op = b.dataset.op;
+      dlg.querySelector('.error').textContent = '';
       const hint = {
         delete: 'A conta e o acesso serão apagados. O arquivo ficará em custódia restrita.',
         ban: 'Bloqueio permanente até liberação manual.',
@@ -194,6 +206,13 @@ function showUser(u, reload) {
       $('#operation').scrollIntoView({ block: 'nearest' });
       bind($('#operation form'), 'submit', async ({ target }) => {
         const p = read(target);
+        if (op === 'assign' && (!p.tier || p.tier === u.tier))
+          throw Error('Selecione um cargo diferente do atual.');
+        if (
+          op === 'suspend' &&
+          !(Date.parse(p.until) > Date.now() && Date.parse(p.until) <= Date.now() + 365 * 86400000)
+        )
+          throw Error('Escolha uma data futura em até 365 dias.');
         if (op === 'delete' && p.confirm !== 'EXCLUIR ' + u.id)
           throw Error('A confirmação não corresponde à conta.');
         if (!confirm(labels[op] + ' para ' + (u.email || u.id) + '?')) return;
@@ -256,7 +275,11 @@ function showSheet(s, reload) {
 function showReport(r, reload) {
   const dlg = dialog(
     'Denúncia · ' + r.code,
-    details({ Data: date(r.stamp), Motivo: r.reason, Resultado: r.resolution }) +
+    details({
+      Data: date(r.stamp),
+      Motivo: r.reason,
+      Resultado: { dismiss: 'Arquivada', hide: 'Tornada privada' }[r.resolution] || 'Aberta',
+    }) +
       (r.resolution
         ? ''
         : '<div class="actions"><button data-act="dismiss">Arquivar</button><button data-act="hide">Tornar privada</button></div>'),
@@ -295,12 +318,17 @@ export async function render(root, key) {
  ${field(accounts ? 'Nome, ID' + (can('email') ? ' ou e-mail' : '') : audit ? 'Responsável, ação ou alvo' : 'Ficha, proprietário ou código', 'q', query, 'search', 'maxlength="140"')}
  ${online ? '' : select('Filtro', 'filter', { '': 'Todos', ...filter })}
  ${audit ? field('De', 'since', '', 'datetime-local') + field('Até', 'until', '', 'datetime-local') : select('Ordem', 'sort', sort)}
- <button class="primary">Pesquisar</button></form><div id="records"></div></section>`;
+ <button class="primary">Pesquisar</button><button type="button" id="clear-search">Limpar filtros</button></form><div id="records"></div></section>`;
   const form = root.querySelector('form');
-  let params;
-  function search() {
-    params = read(form);
+  function currentFilters() {
+    const params = read(form);
+    if (params.since && params.until && params.until <= params.since)
+      throw Error('O fim do período precisa ser posterior ao início.');
     if (online) params.filter = 'online';
+    return params;
+  }
+  function search() {
+    const params = currentFilters();
     const dest = document.createElement('div');
     root.querySelector('#records').replaceChildren(dest);
     return table(
@@ -312,14 +340,21 @@ export async function render(root, key) {
     );
   }
   bind(form, 'submit', search);
-  form.onchange = (e) => {
-    if (e.target.tagName === 'SELECT' || (e.target.type === 'search' && !e.target.value)) search();
-  };
+  bind(form.querySelector('#clear-search'), 'click', () => {
+    form.reset();
+    form.elements.q.value = '';
+    form.elements.q.focus();
+    return search();
+  });
+  bind(form, 'change', (e) => {
+    if (e.target.tagName === 'SELECT' || (e.target.type === 'search' && !e.target.value)) return search();
+  });
   if (audit && can('export')) {
     $('#tools').innerHTML = '<button>Exportar registros filtrados</button>';
     bind($('#tools button'), 'click', async () => {
+      const filter = currentFilters();
       if (!confirm('Baixar o histórico filtrado em JSON? Proteja os dados pessoais.')) return;
-      const filter = { ...params };
+
       const first = await rpc('export', filter),
         records = first.rows;
       for (let i = 25; i < first.total; i += 25) {
@@ -346,7 +381,12 @@ export async function render(root, key) {
         root.querySelector('#reports'),
         'reports',
         {},
-        (r) => [h(r.code), date(r.stamp), h(r.reason), h(r.resolution || 'Aberta')],
+        (r) => [
+          h(r.code),
+          date(r.stamp),
+          h(r.reason),
+          h({ dismiss: 'Arquivada', hide: 'Tornada privada' }[r.resolution] || 'Aberta'),
+        ],
         async (r, reload) =>
           showReport(r, async () => {
             await reload();

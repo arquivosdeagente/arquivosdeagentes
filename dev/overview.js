@@ -2,8 +2,11 @@ import { $, rpc, fmt, icon, field, read, bind, date, saveFile, can } from './ui.
 import { authConfig } from '../account-config.js';
 const series = ['Cadastros', 'Acessos', 'Fichas'];
 const colors = ['var(--accent-hi)', '#81d9ba', '#eac17f'];
-const card = (label, value, more, i) =>
-  `<section class="panel metric"><div class="row">${label}${icon(i)}</div><strong>${value}</strong><small>${more}</small></section>`;
+function card(label, value, more, i) {
+  const go = can(i === 'online' ? 'accounts' : i);
+  const tag = go ? 'a' : 'section';
+  return `<${tag} class="panel metric" ${go ? 'href="#' + i + '"' : ''}><div class="row">${label}${icon(i)}</div><strong>${value}</strong><small>${more}</small></${tag}>`;
+}
 function graph(root, points) {
   const area = root.querySelector('.graph');
   const keys = new Set([0, 1, 2]);
@@ -70,12 +73,22 @@ export async function render(root, key) {
     custom.hidden = days !== 0;
     for (const b of $('#tools').querySelectorAll('button'))
       b.setAttribute('aria-pressed', Number(b.dataset.days) === days);
-    if (!days && !params) return;
+    if (!days && !params) {
+      target.innerHTML = '<p>Escolha o início e o fim do período de até 366 dias.</p>';
+      custom.elements.since.focus();
+      return;
+    }
+    if (
+      params &&
+      (params.until <= params.since || Date.parse(params.until) - Date.parse(params.since) > 366 * 86400000)
+    )
+      throw Error('Escolha um intervalo positivo de até 366 dias.');
     target.innerHTML = '<p class="loading">Calculando indicadores…</p>';
     let data;
     try {
       data = await rpc('stats', params || { days });
     } catch {
+      if (ticket !== attempt) return;
       target.textContent = 'Indicadores indisponíveis. Confira o período (até 366 dias) e sua conexão.';
       return;
     }
@@ -87,7 +100,7 @@ export async function render(root, key) {
     ${card('Fichas', fmt(total), fmt(data.public) + ' públicas · ' + fmt(total - data.public) + ' privadas', 'sheets')}
     ${card('Armazenamento', (data.bytes / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' MiB', 'Fichas, índices e cópias', 'storage')}
    </div>
-   <div class="split"><section class="panel"><h2>Movimentação</h2><div class="graph"></div></section>
+   <div class="split"><section class="panel"><div class="row"><h2>Movimentação</h2><small>${days === 1 ? 'Últimas 24 horas' : days ? 'Últimos ' + days + ' dias' : date(params.since) + ' — ' + date(params.until)}</small></div><div class="graph"></div></section>
    <section class="panel health"><h2>Estado do sistema</h2>
     <div class="stamp">${icon('roles')}<b>${data.paused ? 'Manutenção' : 'Site aberto'}</b></div>
     <div class="row">Banco de dados <span class="good">Conectado</span></div>
