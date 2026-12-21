@@ -952,35 +952,44 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 2px;
 }
 .sk-name strong {
   font-size: 13.5px;
   font-weight: 500;
   color: var(--text);
-  transition: color 0.12s;
-}
-.sk-name:hover strong {
-  color: var(--accent-hi);
 }
 .sk-dots {
   display: flex;
+  position: relative;
   align-items: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 3px;
-  min-height: 14px;
+  max-width: 100%;
+  min-width: 24px;
+  min-height: 18px;
+  padding: 0;
+  border-radius: var(--r-ctrl);
+  gap: 2px;
+}
+/* Ampliar o toque até o limite do nome, sem cobrir a linha seguinte. */
+.sk-dots::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0 -4px -4px;
 }
 .sk-die-ico {
-  width: 13px;
-  height: 13px;
+  width: 16px;
+  height: 16px;
   display: inline-block;
   flex: none;
   background-color: var(--text);
   -webkit-mask: var(--icone-d20) center/contain no-repeat;
   mask: var(--icone-d20) center/contain no-repeat;
 }
-.sk-row:hover .sk-die-ico {
-  transform: scale(1.12);
+.sk-dots:is(:hover, :focus-visible) .sk-die-ico {
+  background-color: var(--accent-hi);
+  transform: scale(1.1);
 }
 .sk-die-ico.zero {
   opacity: 0.32;

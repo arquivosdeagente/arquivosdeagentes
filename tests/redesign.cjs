@@ -81,10 +81,36 @@ async function run() {
       await click('.sub-tabs-sk [data-a=all]');
       assert(await p.isVisible('#sc .sk-row'));
       await shot('pericias');
+      const die = p.getByRole('button', { name: 'Rolar teste de Acrobacia', exact: true });
+      assert.equal(await p.locator('#sc .sk-name strong').evaluateAll((names) =>
+        names.some((n) => n.closest('button, [data-a]') !== null)), false);
+      await click('#sc .sk-name strong');
+      assert(!(await p.isVisible('#dlg[open]')));
+      await p.locator('#sc .sk-name').first()[mobile ? 'tap' : 'click']({ position: { x: 36, y: 26 } });
+      assert(!(await p.isVisible('#dlg[open]')));
+      await click('#sc .sk-die-ico');
+      assert.equal(await p.textContent('#dialogTitle'), 'Acrobacia');
+      await shot('rolagem');
+      await click('#dlg .dlg-x');
       await click('#sc .star-btn');
+      assert(!(await p.isVisible('#dlg[open]')));
       await click('.sub-tabs-sk [data-a=only]');
       assert.equal(await p.locator('#sc .sk-row').count(), 1);
       assert.equal(await p.locator('#sc .sheet-empty').count(), 0);
+      if (mobile) await click('#pnav [data-i=left]');
+      await p.fill('[data-k="attr.AGI"]', '3');
+      await p.locator('[data-k="attr.AGI"]').blur();
+      if (mobile) await click('#pnav [data-i=mid]');
+      await die.locator('.sk-die-ico').nth(2).waitFor();
+      await click('#sc .sk-name strong');
+      assert(!(await p.isVisible('#dlg[open]')));
+      for (const key of ['Enter', 'Space']) {
+        await die.press(key);
+        const rolls = (await p.innerText('#dlg .dlg-row span >> nth=0')).split(';')[0].split(',').map(Number);
+        assert.equal(rolls.length, 3);
+        assert.equal(Number(await p.innerText('#dlg .dlg-stat strong')), Math.max(...rolls) + 5);
+        await p.keyboard.press('Escape');
+      }
       if (mobile) await click('#pnav [data-i=left]');
       for (const close of ['.dlg-foot [data-a=close]', '.dlg-x', 'Escape']) {
         await click('[data-a=cfg]:visible');

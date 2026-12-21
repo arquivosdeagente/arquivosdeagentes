@@ -410,10 +410,6 @@ html body #app .sec-hd > span::after {
   display: inline-block;
   white-space: nowrap;
 }
-#app .sk-dots {
-  min-height: 0;
-  gap: 2px;
-}
 #app .sk-extra input {
   width: 100%;
   min-width: 0;

@@ -1783,14 +1783,15 @@ function skills() {
           const av = Number(S.attr[s.a]) || 0;
           const count = av > 0 ? Math.min(av, 10) : 2;
           const zeroCls = av > 0 ? '' : ' zero';
-          const dots = `<i class="sk-die-ico${zeroCls}" role="img" aria-label="d20"></i>`.repeat(count);
+          const dots = `<i class="sk-die-ico${zeroCls}" aria-hidden="true"></i>`.repeat(count);
           const tier = TRAIN_TIERS[s.t];
           return `
         <div class="sk-row">
-          <button class="sk-name" data-a="skill" data-i="${n}" title="Rolar teste de ${n}">
-            <strong>${n}${condTag(sk(n).a, n)}${loadSkillTag(n)}</strong>
-            <span class="sk-dots">${dots}</span>
-          </button>
+          <div class="sk-name">
+            <strong>${n}${condTag(s.a, n)}${loadSkillTag(n)}</strong>
+            <button type="button" class="sk-dots" data-a="skill" data-i="${n}"
+              aria-label="Rolar teste de ${n}" title="Rolar teste de ${n}">${dots}</button>
+          </div>
           <button class="star-btn" data-a="train" data-i="${n}" title="${tier.name}" aria-label="${n}: ${tier.name}">
             ${tier.svg}
           </button>
@@ -7319,9 +7320,17 @@ ACTIONS.monsel = (el) => {
   }
   render();
 };
+// Em telas de toque, o navegador pode redirecionar um toque no nome para
+// o botão mais próximo. O pointerdown conserva as coordenadas originais.
+let missedSkillDie = null;
+document.addEventListener('pointerdown', (e) => {
+  const die = e.target.closest('.sk-dots');
+  missedSkillDie = die && !die.contains(document.elementFromPoint(e.clientX, e.clientY)) ? die : null;
+});
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-a]');
   if (btn && ACTIONS[btn.dataset.a]) {
+    if (btn === missedSkillDie && e.detail > 0) return;
     if (btn.matches('.preview-item') && (btn.disabled || e.detail > 1)) return;
     ACTIONS[btn.dataset.a](btn.dataset.i, btn.dataset.l, btn);
     return;
