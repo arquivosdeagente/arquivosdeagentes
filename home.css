@@ -13,7 +13,7 @@
   z-index: 550;
   overflow: auto;
   color: var(--text);
-  font: 15px/1.5 var(--f-body);
+  font: 15px/var(--leading-copy) var(--f-body);
   text-align: left;
   color-scheme: dark;
   --page-width: min(89%, 1200px);
@@ -34,9 +34,9 @@
   letter-spacing: normal;
   text-transform: none;
   transition:
-    background 0.2s,
-    border-color 0.2s,
-    color 0.2s;
+    background var(--motion-ui),
+    border-color var(--motion-ui),
+    color var(--motion-ui);
   min-height: 40px;
   font: 700 14px/1.25 var(--f-body);
   border-radius: var(--r-ctrl);
@@ -71,7 +71,7 @@
 #portal .panelHeading {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 
 #portal header {
@@ -163,7 +163,7 @@
   height: 2px;
   transform: scaleX(0);
   background: var(--accent-hi);
-  transition: transform 0.25s;
+  transition: transform var(--motion-ui);
 }
 #portal nav button:is(:first-child, :hover, :focus-visible):after {
   transform: scaleX(1);
@@ -253,7 +253,7 @@
 #portal .authorized {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 #portal .eyebrow:before {
   content: '';
@@ -412,15 +412,15 @@
 
 #portal .tile {
   justify-content: flex-start;
-  gap: 17px;
+  gap: var(--sp-4);
   min-height: 112px;
-  padding: 21px 32px 21px 21px;
+  padding: var(--sp-5) 32px var(--sp-5) var(--sp-5);
   background: linear-gradient(110deg, var(--surface), var(--bg-panel));
   color: var(--soft-text);
   transition:
-    transform 0.22s,
-    border-color 0.22s,
-    box-shadow 0.22s;
+    color var(--motion-ui),
+    border-color var(--motion-ui),
+    box-shadow var(--motion-ui);
 }
 #portal .tile svg:first-child {
   width: 45px;
@@ -452,8 +452,7 @@
 #portal .tile:hover {
   border-color: var(--accent);
   background: linear-gradient(110deg, var(--accent-soft), var(--bg-panel));
-  transform: translateY(-2px);
-  box-shadow: 0 5px 24px #0004;
+  box-shadow: 0 4px 16px #0003;
 }
 #portal .tile:hover svg:last-child {
   opacity: 1;
@@ -482,7 +481,7 @@
 #portal .filters {
   display: grid;
   grid-template-columns: minmax(135px, 34%) 1fr;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 #portal .filters label {
   position: relative;
@@ -561,7 +560,7 @@
 #portal footer p {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--sp-3);
   flex-wrap: wrap;
 }
 #portal footer .version {
@@ -648,8 +647,8 @@
   max-height: 86dvh;
   overflow: auto;
   padding: 26px;
-  border-radius: 6px;
-  font: 15px/1.5 var(--f-body);
+  border-radius: var(--r-ctrl);
+  font: 15px/var(--leading-copy) var(--f-body);
   animation: rise 0.3s;
 }
 #portal dialog::backdrop {
@@ -682,7 +681,7 @@
   color: var(--text);
   border: var(--bd-ctrl);
   border-radius: 3px;
-  font: 400 16px/1.35 var(--f-body);
+  font: var(--field-font);
 }
 #portal dialog details {
   padding: 12px 0;
@@ -842,7 +841,7 @@
   }
   #portal .ctas {
     justify-content: center;
-    gap: 8px;
+    gap: var(--sp-2);
   }
   #portal .ctas button {
     font-size: clamp(12px, 3.5vw, 14px);
@@ -863,7 +862,7 @@
   #portal .tile {
     min-height: 91px;
     padding: 14px 28px 14px 14px;
-    gap: 12px;
+    gap: var(--sp-3);
   }
   #portal .tile strong {
     font-size: 18px;
@@ -879,7 +878,7 @@
     margin-bottom: 14px;
   }
   #portal footer {
-    gap: 12px;
+    gap: var(--sp-3);
   }
   #portal footer .links {
     gap: 0 15px;

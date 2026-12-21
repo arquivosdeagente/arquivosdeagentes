@@ -125,6 +125,23 @@ async function run() {
     await page.waitForSelector('.stage:not([inert])');
     await page.evaluate(() => document.fonts.ready);
     await shot('ficha');
+    // Detectar regressões de geometria mesmo quando a página oculta o excesso.
+    assert(await page.locator('.nex-chip').evaluate(el => el.scrollWidth <= el.clientWidth));
+    const dimensions = await page.locator('.sub-tabs-sk button').evaluateAll(buttons =>
+      buttons.map(b => [b.offsetHeight, b.offsetWidth]),
+    );
+    assert.equal(dimensions.length, 2);
+    assert.equal(dimensions[0][0], dimensions[1][0]);
+    assert(Math.abs(dimensions[0][1] - dimensions[1][1]) <= 1);
+    for (const tab of ['hab', 'anot', 'rit']) {
+      await page.click(`.main-tabs [data-i="${tab}"]`);
+      if (tab !== 'rit') {
+        assert.equal((await page.locator('#app .sec-add:visible').first().textContent()).trim(), 'Adicionar');
+      }
+    }
+    assert(await page.locator('#app .search-box:visible').first().evaluate(el =>
+      el.offsetHeight === parseFloat(getComputedStyle(el).getPropertyValue('--h-search')),
+    ));
     await page.click('[data-a=cfg]:visible');
     await page.click('[data-a=settheme][data-i=carmesim]');
     await page.click('[data-a=cfgtab][data-i=tela]');

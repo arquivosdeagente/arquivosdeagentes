@@ -2154,7 +2154,7 @@ function previewCard({ name, badge = '', icon = '', detail, action, i, group, ow
   const id = 'details-' + ++detailId;
   const add = action ? `<button type="button" class="preview-add" data-a="${action}" data-i="${i}"
     ${group ? `data-l="${group}"` : ''} aria-label="Adicionar ${esc(name)} à ficha"
-    ${blocked ? 'disabled' : ''}>${blocked ? esc(blocked) : '+'}</button>` : '';
+    ${blocked ? 'disabled' : ''}>${blocked ? esc(blocked) : 'Adicionar'}</button>` : '';
   return `<article class="preview-card${library ? ' hb-card' : ''}${owned ? ' on' : ''}">
     <div class="preview-row">
       <button type="button" class="preview-toggle" aria-expanded="false" aria-controls="${id}">
@@ -2416,7 +2416,7 @@ function abilityPanel() {
   const hClsRaw = classAbilitiesHtml();
   const hTrRaw = S.classe === 'Mundano' || Number(S.nex) < 10 ? '' : trackProgressionHtml();
   const pwBtn = PODERES[S.classe]
-    ? '<button class="sec-add" data-a="pwrlib" title="Adicionar poderes e paranormais">Poderes</button>'
+    ? '<button class="sec-add" data-a="pwrlib" title="Adicionar poderes e paranormais">Adicionar</button>'
     : '';
   const present = { hcls: !!hClsRaw, htr: !!hTrRaw, hpow: true };
   /* mistura livre: qualquer bloco com qualquer bloco; o resultado não depende de quem foi arrastado sobre quem */
@@ -2710,15 +2710,19 @@ function right() {
 
 /* 27-navegacao */
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-function slideTabs(nav, content, previous, current, distance, duration) {
+function motionDuration() {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-ui')) || 180;
+}
+function slideTabs(nav, content, previous, current, distance) {
   if (reducedMotion.matches) return;
   const easing = 'cubic-bezier(.22,.8,.3,1)';
+  const duration = motionDuration();
   const indicator = document.querySelector(nav + ' .mt-ind');
   const pane = document.querySelector(content);
   if (indicator?.animate) {
     const offset = (previous - current) * indicator.offsetWidth;
     indicator.animate([{ transform: `translateX(${offset}px)` }, { transform: 'none' }], {
-      duration: 380,
+      duration,
       easing,
     });
   }
@@ -2740,7 +2744,7 @@ function selectTraining(trained) {
   only = trained;
   render(['mid']);
   if (focus) $('.sub-tabs-sk .on')?.focus({ preventScroll: true });
-  slideTabs('.sub-tabs.sub-tabs-sk', '#sc', previous, Number(trained), 16, 280);
+  slideTabs('.sub-tabs.sub-tabs-sk', '#sc', previous, Number(trained), 12);
 }
 
 function selectActionPanel(key) {
@@ -2751,7 +2755,7 @@ function selectActionPanel(key) {
   tab = key;
   render(['right']);
   if (focus) $('.main-tabs .on')?.focus({ preventScroll: true });
-  slideTabs('.main-tabs', '.col-right > .panel-scroll', previous, tabPosition(key), 28, 320);
+  slideTabs('.main-tabs', '.col-right > .panel-scroll', previous, tabPosition(key), 12);
 }
 
 /* 28-renderizacao */
@@ -2776,7 +2780,7 @@ function enterAnim(el, dir) {
         { opacity: 0, transform: `translateX(${dir * 28}px)` },
         { opacity: 1, transform: 'none' },
       ],
-      { duration: 320, easing: 'cubic-bezier(.22,.8,.3,1)' },
+      { duration: motionDuration(), easing: 'cubic-bezier(.22,.8,.3,1)' },
     );
   }
 }
@@ -3604,7 +3608,7 @@ function openForm(list, idx) {
         if (list === 'anot' && k === 'desc') {
           return `<div class="form-span-2 an-field"><span>${label}</span>
         <div id="f_desc" class="an-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da anotação" data-ph="Escreva aqui. Toque no ponto do texto e adicione uma imagem.">${anotHtml(formState, true)}</div>
-        <button type="button" class="mini-btn an-add" id="anAdd">+ Imagem</button>
+        <button type="button" class="mini-btn an-add" id="anAdd" aria-label="Adicionar imagem">Adicionar</button>
         <input type="file" id="anFile" accept="image/*" hidden></div>`;
         }
         if (Array.isArray(type)) {
@@ -6917,6 +6921,7 @@ function orgMove(l, i, d) {
 
   // anima os cartões que mudam de lugar
   const flip = (grid, mutate) => {
+    if (reducedMotion.matches) return mutate();
     const els = [...grid.children].filter((c) => c.hasAttribute('data-org'));
     const first = new Map(els.map((c) => [c, c.getBoundingClientRect()]));
     els.forEach((c) =>
@@ -6932,7 +6937,7 @@ function orgMove(l, i, d) {
         dy = f.top - r.top;
       if (dx || dy)
         c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], {
-          duration: 280,
+          duration: motionDuration(),
           easing: 'cubic-bezier(.2,.8,.2,1)',
           id: 'org-flip',
         });
@@ -7525,7 +7530,7 @@ function hbListHtml() {
     (o) => !q || qNorm([o.n, hbMeta(hbSub, o), hbDesc(hbSub, o)].join(' ')).includes(q),
   );
   if (!all.length)
-    return `<div class="hb-empty">Nada criado em <b>${t.label}</b> ainda.<br>${esc(t.dica)}<br>Use <b>+ ${esc(t.novo)}</b> para montar o primeiro.</div>`;
+    return `<div class="hb-empty">Nada criado em <b>${t.label}</b> ainda.<br>${esc(t.dica)}<br>Use <b>Adicionar</b> para montar o primeiro.</div>`;
   if (!list.length) return `<div class="hb-empty">Nada encontrado para "<b>${esc(hbQ)}</b>".</div>`;
   return list
     .map(
@@ -7551,7 +7556,7 @@ function hbBodyHtml() {
     .join('');
   return `<div class="hb-subs">${subs}</div>
     <div class="hb-actions">
-      <button type="button" class="slot-action-card accent" data-a="hbnew" data-l="${hbSub}">+ ${esc(t.novo)}</button>
+      <button type="button" class="slot-action-card accent" data-a="hbnew" data-l="${hbSub}">Adicionar</button>
       <div class="search-box">
         <input id="hbSearch" placeholder="Buscar em ${esc(t.label)}…" value="${esc(hbQ)}" aria-label="Buscar na biblioteca">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>

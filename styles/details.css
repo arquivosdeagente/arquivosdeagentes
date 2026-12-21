@@ -36,11 +36,11 @@ html body #app .use-grid .use-btn :is(b, em) {
 }
 html body #app .wp-ammo {
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 html body #app .wp-ammo .wp-am-line {
   flex: 3 1 84px;
-  margin-block: 8px;
+  margin-block: var(--sp-2);
 }
 html body #app .wp-ammo .use-btn.sm {
   flex: 1 1 auto;

@@ -6,18 +6,17 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-rows 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
-    opacity 0.2s ease,
-    visibility 0s linear 0.28s;
+    grid-template-rows var(--motion-ui) cubic-bezier(0.22, 0.8, 0.3, 1),
+    opacity var(--motion-ui) ease,
+    visibility 0s linear var(--motion-ui);
 }
-.xp-open > .xp-body,
-.xp-open > .xp-body.xp-body {
+.xp-open > .xp-body {
   grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;
   transition:
-    grid-template-rows 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
-    opacity 0.24s ease 0.04s,
+    grid-template-rows var(--motion-ui) cubic-bezier(0.22, 0.8, 0.3, 1),
+    opacity var(--motion-ui) ease 0.04s,
     visibility 0s;
 }
 .xp-in {
@@ -42,20 +41,20 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease;
+    background-color var(--motion-ui) ease,
+    border-color var(--motion-ui) ease;
 }
 .xp-chev svg,
 .rit-chev svg {
   pointer-events: none;
-  width: 14px;
-  height: 14px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.4;
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1);
+  transition: transform var(--motion-ui) cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 .xp-chev.xp-on svg {
   transform: rotate(180deg);
@@ -67,7 +66,7 @@
   }
 }
 .xp-chev:focus-visible {
-  outline: 2px solid var(--accent-hi);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 .xp-head {
@@ -81,7 +80,7 @@
   border-top: 0 !important;
 }
 .rit-card .rit-drawer .xp-pad {
-  padding: 10px 12px 12px;
+  padding: 10px var(--sp-3) var(--sp-3);
   border-top: 1px solid var(--line-soft);
 }
 .rit-card .rit-chev {
@@ -126,15 +125,15 @@
 #app .xp-card > :is(.wp-top, .inv-card-top, .hab2-top) .xp-chev,
 #app .rit-card .rit-chev {
   transition:
-    opacity 0.2s ease,
-    transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
-    background-color 0.18s ease;
+    opacity var(--motion-ui) ease,
+    transform var(--motion-ui) cubic-bezier(0.22, 0.8, 0.3, 1),
+    background-color var(--motion-ui) ease;
 }
 #app .xp-card > .org-x {
   opacity: 0 !important;
   visibility: hidden;
   pointer-events: none !important;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--motion-ui) ease;
 }
 #app .xp-card.xp-xshow > .org-x {
   opacity: 0.9 !important;
@@ -156,7 +155,7 @@
 #app .rit-card :is(.rit-main, .rit-chev, .rit-sigil, .roll-col, .rit-body):focus-visible,
 #app .rit-card :is(.rit-chev, .rit-main):active {
   outline: none !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 #app .rit-card .rit-chev,
 #app .rit-card .rit-chev:hover,
@@ -260,7 +259,7 @@ html body #app .rit-card .rit-main {
 }
 #app :is([data-ord='cbOrder'], [data-ord='habOrder']) .org-ghost {
   outline: none !important;
-  box-shadow: none !important;
+  box-shadow: none;
   opacity: 1 !important;
 }
 html body #app :is([data-ord='cbOrder'], [data-ord='habOrder']) [data-org].org-ph {

@@ -1,29 +1,15 @@
 /* 13-busca-e-animacoes */
-/* ===== Busca de ritual (fina) ===== */
-.rit-top .rit-search.search-box {
-  width: 100%;
-  box-sizing: border-box;
-  gap: 6px;
-  padding: 0 3px 0 9px;
-  align-self: center;
-}
+/* O tamanho e a tipografia da busca são compartilhados com o catálogo. */
 .rit-search {
-  flex: 0 0 auto !important;
-  align-self: center !important;
   width: 100%;
-  box-sizing: border-box;
-  gap: 6px;
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 0 3px 0 9px;
-  border-radius: var(--r-sm, 6px);
-  align-self: center;
+  flex: 0 0 auto;
+  position: relative;
 }
 .rit-search > svg:first-child {
   width: 13px;
   height: 13px;
   stroke: var(--muted);
-  transition: stroke 0.15s;
+  transition: stroke var(--motion-ui);
 }
 .rit-search:focus-within > svg:first-child {
   stroke: var(--accent-hi);
@@ -35,7 +21,7 @@
   background: transparent;
   border: 0;
   outline: none;
-  box-shadow: none !important;
+  box-shadow: none;
   -webkit-appearance: none;
   appearance: none;
 }
@@ -89,36 +75,6 @@
 .rit-search .rs-clear:hover {
   background: var(--accent-soft);
 }
-.rit-search {
-  position: relative;
-  justify-content: center;
-}
-.rit-search > svg:first-child {
-  position: absolute;
-  left: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-.rit-search input {
-  flex: 1 1 auto;
-  text-align: center;
-  padding: 0 26px;
-}
-.rit-search input::placeholder {
-  text-align: center;
-}
-.rit-search .rs-count {
-  position: absolute;
-  right: 28px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-.rit-search .rs-clear {
-  position: absolute;
-  right: 3px;
-  top: 50%;
-  transform: translateY(-50%);
-}
 /* retrato: folga para sombra/borda não serem cortadas pelo overflow da coluna */
 .id-wrap {
   padding: 6px 0 6px 6px !important;
@@ -133,8 +89,8 @@
 .col-right .main-tabs,
 .col-right .rit-top {
   box-sizing: border-box;
-  width: calc(100% - 4px) !important;
-  max-width: calc(100% - 4px) !important;
+  width: calc(100% - 4px);
+  max-width: calc(100% - 4px);
 }
 #dlg .rule-warn {
   display: block;
@@ -146,15 +102,9 @@
   align-self: stretch !important;
   justify-content: stretch !important;
 }
-.rit-top .rit-search.search-box {
-  flex: 1 1 auto !important;
-  align-self: stretch !important;
-}
 .rit-top .rit-search {
-  flex: 1 1 auto !important;
-  align-self: stretch !important;
-  height: auto !important;
-  min-height: 0 !important;
+  flex: 1 1 auto;
+  align-self: stretch;
 }
 /* sem desfoque nas linhas de perícia: nomes nítidos */
 .sk-row {
@@ -182,7 +132,7 @@
   display: block;
   width: min(260px, 70vw);
   aspect-ratio: 1;
-  margin: 0 auto 12px;
+  margin: 0 auto var(--sp-3);
   border-radius: 50%;
   background: var(--avatar-bg);
   border: 2px solid rgba(255, 255, 255, 0.26);
@@ -196,7 +146,7 @@
 .av-tools {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: var(--sp-2);
   margin-top: 12px;
 }
 .trail-card .rit-actions .mini-btn {
@@ -206,7 +156,7 @@
 /* Patente centralizada (seta fora do fluxo, texto no centro exato) */
 .com-inv .inv-load-top > .inv-pat {
   align-items: center !important;
-  text-align: center !important;
+  text-align: center;
 }
 .com-inv .inv-pat .csel {
   position: relative;
@@ -220,8 +170,8 @@
   display: flex;
   justify-content: center !important;
   align-items: center;
-  text-align: center !important;
-  padding: 2px 8px !important;
+  text-align: center;
+  padding: 2px var(--sp-2) !important;
 }
 .com-inv .inv-pat .csel-btn .csel-val {
   flex: none;
@@ -242,7 +192,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3, 12px);
+  gap: var(--sp-3, var(--sp-3));
   min-width: 0;
 }
 .cb.com-inv {
@@ -250,7 +200,7 @@
   flex-direction: row !important;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--sp-3, 12px) 8px;
+  gap: var(--sp-3, var(--sp-3)) var(--sp-2);
 }
 .cb.com-inv > .cb-blk {
   flex: 0 0 100% !important;
@@ -286,9 +236,8 @@
   user-select: text;
 }
 .cb-blk.blk-drag {
-  opacity: 0.92;
+  opacity: 1;
   z-index: 20;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
   touch-action: none;
 }
 .cb-blk {
@@ -328,7 +277,7 @@
   flex-direction: row !important;
   flex-wrap: wrap;
   align-items: stretch;
-  gap: 0 8px;
+  gap: 0 var(--sp-2);
 }
 .cb-row > .cb-blk {
   flex: 0 0 100%;
@@ -365,7 +314,7 @@
   top: -14px;
   z-index: 3;
   margin: -14px 0 10px;
-  padding: 14px 0 8px;
+  padding: 14px 0 var(--sp-2);
   background: var(--dlg-bg);
 }
 @media (max-width: 520px) {
@@ -408,11 +357,11 @@ dialog[open]::backdrop {
   .main-tabs > button
 ) {
   transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    box-shadow 0.2s ease,
-    transform 0.16s var(--anim-ease);
+    background-color var(--motion-ui) ease,
+    border-color var(--motion-ui) ease,
+    color var(--motion-ui) ease,
+    box-shadow var(--motion-ui) ease,
+    transform var(--motion-ui) var(--anim-ease);
 }
 @media (hover: hover) {
   :is(.mini-btn, .sec-add, .hab2-chip, .use-btn, .dice-btn, .btn-outline, .sm-btn, .dlg-foot button):not(
@@ -444,9 +393,9 @@ dialog[open]::backdrop {
 .inv-card,
 .anot-card {
   transition:
-    border-color 0.2s ease,
-    box-shadow 0.25s ease,
-    background-color 0.2s ease;
+    border-color var(--motion-ui) ease,
+    box-shadow var(--motion-ui) ease,
+    background-color var(--motion-ui) ease;
 }
 @media (hover: hover) {
   .hab2:hover,
@@ -463,13 +412,13 @@ dialog[open]::backdrop {
 [class*='fill'] {
   transition:
     width 0.45s var(--anim-ease),
-    background-color 0.3s ease;
+    background-color var(--motion-ui) ease;
 }
 /* Menus */
 /* ===== Animações no restante da ficha ===== */
 /* perícias, campos, menus e seletores: transições suaves */
 .sk-row {
-  transition: background-color 0.2s ease;
+  transition: background-color var(--motion-ui) ease;
 }
 @media (hover: hover) {
   .sk-row:hover {
@@ -481,9 +430,9 @@ textarea,
 .csel-btn,
 .csel {
   transition:
-    border-color 0.2s ease,
-    box-shadow 0.25s ease,
-    background-color 0.2s ease;
+    border-color var(--motion-ui) ease,
+    box-shadow var(--motion-ui) ease,
+    background-color var(--motion-ui) ease;
 }
 input:focus,
 textarea:focus {
@@ -491,8 +440,8 @@ textarea:focus {
 }
 .attr-node input {
   transition:
-    transform 0.2s var(--anim-ease),
-    border-color 0.2s ease;
+    transform var(--motion-ui) var(--anim-ease),
+    border-color var(--motion-ui) ease;
 }
 @media (hover: hover) {
   .attr-node:hover input {
@@ -505,10 +454,10 @@ textarea:focus {
 .slot-action-card,
 .cat-tile {
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.25s ease,
-    transform 0.16s var(--anim-ease);
+    background-color var(--motion-ui) ease,
+    border-color var(--motion-ui) ease,
+    box-shadow var(--motion-ui) ease,
+    transform var(--motion-ui) var(--anim-ease);
 }
 @media (hover: hover) {
   .cat-tile:hover,
@@ -552,10 +501,10 @@ html body .sk-row > .sk-tot {
 /* abas principais: troca de cor suave */
 .main-tabs > button {
   transition:
-    background-color 0.25s ease,
-    color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
+    background-color var(--motion-ui) ease,
+    color var(--motion-ui) ease,
+    border-color var(--motion-ui) ease,
+    box-shadow var(--motion-ui) ease;
 }
 #dlg .pp-grp {
   display: flex;
@@ -579,7 +528,7 @@ html body .sk-row > .sk-tot {
 #dlg .pp-grp b {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   flex: 1;
   min-width: 0;
 }
@@ -625,7 +574,7 @@ html body #app .cls-tiers {
 html body #app .anot-more {
   display: block;
   margin: 0;
-  padding: 4px 0;
+  padding: var(--sp-1) 0;
   border: 0;
   background: none;
   color: var(--accent-hi);
@@ -643,7 +592,7 @@ html body #app .anot-more {
 html body #app :is(.inv-chip, .hab2-tag):not(.pe) {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 2px var(--sp-2);
   border-radius: 999px;
   border: 1px solid var(--line);
   background: transparent;
@@ -671,16 +620,15 @@ html body #app .rit-card .roll-col.bonus:hover {
    O recorte das pontas fica na faixa; os botões são retângulos inteiros. */
 html body .stage .sub-tabs:not(.rit-filter),
 html body .stage .main-tabs {
-  display: flex !important;
-  align-items: stretch !important;
-  gap: 0 !important;
-  height: 40px !important;
-  margin: 2px 0 8px !important;
-  padding: 0 !important;
-  border: 0 !important;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  height: 40px;
+  margin: 2px 0 var(--sp-2);
+  padding: 0;
+  border: 0;
   background:
-    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)),
-    var(--plate, var(--dlg-bg, #111)) !important;
+    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)), var(--plate, var(--dlg-bg, #111));
   clip-path: polygon(
     10px 0,
     calc(100% - 10px) 0,
@@ -696,64 +644,15 @@ html body .stage .main-tabs {
     0 22%
   );
 }
-html body .stage .sub-tabs:not(.rit-filter) > button,
-html body .stage .main-tabs > button {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  box-sizing: border-box;
-  height: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 0 2px !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  clip-path: none !important;
-  line-height: 1 !important;
-  letter-spacing: 0 !important;
-  white-space: nowrap;
-}
-html body .stage .sub-tabs:not(.rit-filter) > button {
-  flex: 1 1 0 !important;
-}
-/* largura conforme o tamanho da palavra, para HABILIDADES não cortar */
-html body .stage .main-tabs > button {
-  flex: 1 1 auto !important;
-  font-size: clamp(8.5px, 2.6vw, 12px) !important;
-}
-html body .stage .sub-tabs:not(.rit-filter) > button:not(.on),
-html body .stage .main-tabs > button:not(.on) {
-  background: transparent !important;
-}
-html body .stage .sub-tabs:not(.rit-filter) > button:not(.on) + button:not(.on),
-html body .stage .main-tabs > button:not(.on) + button:not(.on) {
-  box-shadow: inset 1px 0 rgba(255, 255, 255, 0.1) !important;
-}
-html body .stage .sub-tabs:not(.rit-filter) > button.on,
-html body .stage .main-tabs > button.on {
-  background: var(--tab-active-bg) !important;
-  color: var(--tab-active-fg) !important;
-}
-html body .stage .sub-tabs:not(.rit-filter) > button:first-child,
-html body .stage .main-tabs > button:first-child {
-  padding-left: 8px !important;
-}
-html body .stage .sub-tabs:not(.rit-filter) > button:last-child,
-html body .stage .main-tabs > button:last-child {
-  padding-right: 8px !important;
-}
 /* Faixa Defesa / NEX / PE por turno / Deslocamento: mesmo acabamento das abas */
 html body .stage .status-strip {
   height: 50px !important;
-  padding: 0 8px !important;
+  padding: 0 var(--sp-2) !important;
   gap: 0 !important;
   border: 0 !important;
   align-items: stretch !important;
   background:
-    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)),
-    var(--plate, var(--dlg-bg, #111)) !important;
+    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)), var(--plate, var(--dlg-bg, #111)) !important;
   clip-path: polygon(
     10px 0,
     calc(100% - 10px) 0,
@@ -776,8 +675,8 @@ html body .stage .status-strip > div {
   align-items: center !important;
   margin: 0 !important;
   padding: 0 2px !important;
-  clip-path: none !important;
-  border-radius: 0 !important;
+  clip-path: none;
+  border-radius: 0;
 }
 .an-field {
   display: flex;
@@ -871,11 +770,11 @@ html body #app .cb .cb-head > .cb-add {
   font:
     700 var(--fs-sm) 'Special Elite',
     'Courier New',
-    monospace !important;
+    monospace;
   color: var(--text) !important;
   border: 1px solid var(--line) !important;
   min-height: 30px;
-  padding: 0 12px;
+  padding: 0 var(--sp-3);
 }
 /* catálogo: janela sempre do mesmo tamanho, só a lista rola */
 html body #dlg.cat-dlg {
@@ -942,7 +841,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
 /* ===== Aba Habilidades v2 ===== */
 .hab2-bar {
   display: flex;
-  gap: 8px;
+  gap: var(--sp-2);
   align-items: stretch;
   margin-bottom: 8px;
 }
@@ -1000,9 +899,9 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   color: var(--muted);
   cursor: pointer;
   transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
+    background var(--motion-ui),
+    border-color var(--motion-ui),
+    color var(--motion-ui);
 }
 .hab2-chip:hover {
   border-color: var(--accent-hi);
@@ -1016,7 +915,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
 .hab2 {
   position: relative;
   margin-bottom: 10px;
-  padding: 11px 13px 8px 17px;
+  padding: 11px 13px var(--sp-2) 17px;
   border: 1px solid var(--line-soft);
   border-radius: 10px;
   overflow: hidden;
@@ -1062,7 +961,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   gap: 5px;
 }
 .hab2-tag {
-  padding: 2px 8px;
+  padding: 2px var(--sp-2);
   border-radius: 999px;
   border: 1px solid var(--line);
   font:
@@ -1093,8 +992,8 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   align-items: center;
   justify-content: center;
   min-width: 64px;
-  padding: 6px 12px;
-  border-radius: 9px;
+  padding: 6px var(--sp-3);
+  border-radius: var(--r-panel);
   border: 1px solid var(--accent-hi);
   background: var(--accent);
   color: #fff;
@@ -1102,7 +1001,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   cursor: pointer;
   line-height: 1.1;
   transition:
-    filter 0.15s,
+    filter var(--motion-ui),
     transform 0.1s;
 }
 .hab2-use b {
@@ -1155,7 +1054,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--sp-2);
   margin-top: 8px;
   padding-top: 7px;
   border-top: 1px solid var(--line-soft);
@@ -1182,7 +1081,7 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
 html body #app .com-inv .org-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 8px;
+  gap: 0 var(--sp-2);
   align-items: start;
 }
 html body #app .com-inv .org-grid > article {
@@ -1191,14 +1090,14 @@ html body #app .com-inv .org-grid > article {
 }
 html body #app .com-inv .org-grid > article.tam-p {
   grid-column: auto;
-  padding: 10px 9px 10px 12px;
+  padding: 10px 9px 10px var(--sp-3);
 }
 .com-inv .tam-p :is(.inv-desc, .inv-medal),
 .com-inv .tam-m .inv-desc {
   display: none;
 }
 html body #app .com-inv .tam-p h4 {
-  font-size: 14px !important;
+  font-size: 14px;
 }
 .com-inv .tam-p .cb-rolls {
   grid-template-columns: 1fr !important;
@@ -1298,7 +1197,7 @@ html body #app .com-inv .tam-p h4 {
   outline: none;
 }
 .com-inv .org-grid > article[data-org]:focus-visible {
-  outline: 2px solid var(--accent-hi);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 .com-inv .org-grid > article.org-ph {
@@ -1334,7 +1233,7 @@ body.org-dragging * {
   opacity: 0.97 !important;
   box-shadow:
     0 16px 36px rgba(0, 0, 0, 0.65),
-    0 0 0 2px var(--accent-hi) !important;
+    0 0 0 2px var(--accent-hi);
 }
 .org-drop {
   position: fixed;
@@ -1365,7 +1264,7 @@ body.org-dragging * {
   gap: 0 !important;
 }
 .res-list {
-  gap: 4px !important;
+  gap: var(--sp-1) !important;
 }
 .res-row {
   height: 40px !important;
@@ -1393,11 +1292,11 @@ body.org-dragging * {
 /* Remover: sem círculo em volta do X */
 #app .org-x {
   border: 0 !important;
-  border-radius: 50% !important;
-  box-shadow: none !important;
+  border-radius: 50%;
+  box-shadow: none;
 }
 #app .org-x.holding {
-  box-shadow: 0 0 14px 4px rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 0 14px 4px rgba(255, 255, 255, 0.45);
 }
 /* Anotações: título centralizado na altura do X */
 #app .anot-card[data-org]:has(> .org-x) > .item-top,
@@ -1436,8 +1335,8 @@ html
   ) {
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%) !important;
   border: 1px solid var(--line-soft) !important;
-  border-radius: 10px !important;
-  box-shadow: var(--hair) !important;
+  border-radius: 10px;
+  box-shadow: var(--hair);
 }
 html
   body
@@ -1468,10 +1367,10 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org] > :first-ch
   margin-top: 0 !important;
 }
 html body #app .col-right .item-card.anot-card h4 {
-  font-family: 'Special Elite', 'Courier New', ui-monospace, monospace !important;
-  font-weight: 400 !important;
-  font-size: 18.5px !important;
-  line-height: 23px !important;
+  font-family: 'Special Elite', 'Courier New', ui-monospace, monospace;
+  font-weight: 400;
+  font-size: 18.5px;
+  line-height: 23px;
   margin: 0 !important;
 }
 html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-x) > :first-child {
@@ -1527,7 +1426,7 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
   flex: none;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--sp-2);
   width: 100%;
   text-align: left;
   box-sizing: border-box;
@@ -1549,7 +1448,7 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
 }
 #cselMenu .csel-opt {
   min-height: 32px;
-  padding: 6px 12px !important;
+  padding: 6px var(--sp-3) !important;
   white-space: nowrap;
 }
 #cselMenu.csel-medium .csel-opt {
@@ -1562,7 +1461,7 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
 }
 #cselMenu.csel-compact .csel-opt {
   min-height: 26px;
-  padding: 4px 10px !important;
+  padding: var(--sp-1) 10px !important;
   gap: 6px;
   justify-content: center;
   font-size: 12.5px;
@@ -1605,7 +1504,7 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
 .hb-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--sp-2);
   align-items: center;
   margin-bottom: 10px;
 }
@@ -1618,11 +1517,11 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
 .hb-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .hb-card {
   position: relative;
-  padding: 10px 12px 10px 16px;
+  padding: 10px var(--sp-3) 10px var(--sp-4);
   border: 1px solid var(--line-soft);
   border-radius: 10px;
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
@@ -1700,11 +1599,11 @@ html body .use-btn {
   text-align: center;
   cursor: pointer;
   transition:
-    background 0.15s,
-    color 0.15s,
+    background var(--motion-ui),
+    color var(--motion-ui),
     transform 0.1s,
-    opacity 0.15s,
-    border-color 0.15s;
+    opacity var(--motion-ui),
+    border-color var(--motion-ui);
   -webkit-tap-highlight-color: transparent;
 }
 html body .use-btn b {
@@ -1761,7 +1660,7 @@ html body .use-grid {
   display: grid;
   grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
   gap: 6px;
-  margin: 12px 0 0;
+  margin: var(--sp-3) 0 0;
   justify-content: center;
 }
 html body .use-grid[style*='--n:1'] {
@@ -1846,7 +1745,7 @@ html body #app .rit-fil .rf-lbl {
 }
 html body #app .rit-fil .rf-clear {
   display: block;
-  margin: 8px auto 0;
+  margin: var(--sp-2) auto 0;
 }
 html body #app .dt-box {
   text-align: center;
@@ -1886,11 +1785,11 @@ html body #app .hab2 .use-grid {
   flex-wrap: wrap;
   max-width: none;
   width: 100%;
-  margin: 8px 0 0;
+  margin: var(--sp-2) 0 0;
 }
 html body #app .hab2 .use-grid[style*='--n:1'] {
   max-width: none;
-  margin: 8px 0 0;
+  margin: var(--sp-2) 0 0;
 }
 html body #app .hab2 .use-grid .use-btn {
   flex: none;
@@ -1928,7 +1827,7 @@ html body #app .hab2-tit {
 html body #app .hab2-tit h4,
 html body #app .col-right .hab2 h4 {
   text-align: left;
-  margin: 0 0 4px !important;
+  margin: 0 0 var(--sp-1) !important;
   padding: 0 26px 0 0;
 }
 html body #app .hab2-desc {
@@ -2062,14 +1961,14 @@ html body .use-btn[class*='el-']:disabled {
 html body #app .rit-sigil {
   border: 0 !important;
   background: none !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 html body .rom,
 html body .rit-title .rom,
 html body .lib-title .rom {
   border: 0 !important;
   background: none !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 /* círculo (numeração) maior e igual no cartão do ritual e no Grimório */
 html body #app .rom,
@@ -2109,7 +2008,7 @@ html body #app .rit-body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 /* título: coluna fixa para o círculo + nome sempre no mesmo ponto */
 html body #app .rit-title {
@@ -2148,7 +2047,7 @@ html body #app .rit-card .roll-col {
   min-width: 0;
   min-height: 44px;
   padding: 6px;
-  border-radius: 6px;
+  border-radius: var(--r-ctrl);
   background: rgba(0, 0, 0, 0.28);
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   flex: none;
@@ -2175,7 +2074,7 @@ html body #app .roll-col span {
 /* ===== Refino de alinhamento (só ajustes finos; mesmo visual) ===== */
 /* Defesa, Bloqueio e Esquiva compartilham uma linha. */
 html body #app .cb.com-inv {
-  gap: 8px !important;
+  gap: var(--sp-2) !important;
 }
 html body #app .cb.com-inv > .cb-blk.cb-statblk {
   flex: 1 1 0 !important;
@@ -2273,7 +2172,7 @@ html body #app .dt-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 html body #app .dt-box strong {
   font-size: 18px;
@@ -2683,7 +2582,7 @@ html body .stage .status-strip,
 html body .stage .col-left .status-strip {
   height: auto !important;
   padding: 0 !important;
-  clip-path: none !important;
+  clip-path: none;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   align-items: stretch !important;
 }
@@ -2694,15 +2593,14 @@ html body .stage .status-strip > div:nth-child(n) {
   box-sizing: border-box;
   margin: 0 !important;
   padding: var(--sp-2) var(--sp-1) !important;
-  box-shadow: var(--hair);
-  clip-path: none !important;
+  clip-path: none;
   justify-content: center !important;
   align-items: center !important;
   gap: 2px;
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.25s ease;
+    background-color var(--motion-ui) ease,
+    border-color var(--motion-ui) ease,
+    box-shadow var(--motion-ui) ease;
 }
 @media (hover: hover) {
   html body .stage .status-strip > div:hover {
@@ -2712,120 +2610,10 @@ html body .stage .status-strip > div:nth-child(n) {
       0 4px 16px rgba(0, 0, 0, 0.35);
   }
 }
-/* Combate / Habilidades / Rituais / Anotações: grupo único no padrão de cartões do site, com marcador que desliza entre as opções */
-html body .stage .main-tabs {
-  position: relative;
-  display: flex !important;
-  align-items: stretch !important;
-  gap: 0 !important;
-  height: 44px !important;
-  padding: 3px !important;
-  margin: 2px 0 var(--sp-3) !important;
-  border: 1px solid var(--line-soft) !important;
-  border-radius: var(--r-md) !important;
-  background: var(--row) !important;
-  box-shadow: var(--hair);
-  clip-path: none !important;
-  box-sizing: border-box;
-}
-html body .stage .main-tabs .mt-ind {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: calc(3px + (100% - 8px) / 4 * var(--i, 0));
-  width: calc((100% - 8px) / 4);
-  border-radius: var(--r-sm);
-  background: var(--tab-active-bg);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-}
-html body .stage .main-tabs > button,
-html body .stage .main-tabs > button:nth-child(n) {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 0 !important;
-  min-width: 0;
-  margin: 0 !important;
-  padding: 0 4px !important;
-  border: 0 !important;
-  border-radius: var(--r-sm) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  clip-path: none !important;
-  color: var(--muted);
-}
-html body .stage .main-tabs > button.on {
-  background: transparent !important;
-  color: var(--tab-active-fg) !important;
-  box-shadow: none !important;
-}
-@media (hover: hover) {
-  html body .stage .main-tabs > button:not(.on):hover {
-    background: rgba(255, 255, 255, 0.08) !important;
-    color: var(--text);
-  }
-}
-html body .stage .main-tabs > button:not(.on) + button:not(.on) {
-  box-shadow: none !important;
-}
-html body .stage .sub-tabs.sub-tabs-sk {
-  position: relative;
-  display: flex !important;
-  align-items: stretch !important;
-  gap: 0 !important;
-  height: 44px !important;
-  padding: 3px !important;
-  margin: 2px 0 var(--sp-3) !important;
-  border: 1px solid var(--line-soft) !important;
-  border-radius: var(--r-md) !important;
-  background: var(--row) !important;
-  box-shadow: var(--hair);
-  clip-path: none !important;
-  box-sizing: border-box;
-}
-html body .stage .sub-tabs.sub-tabs-sk .mt-ind {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: calc(3px + (100% - 6px) / 2 * var(--i, 0));
-  width: calc((100% - 6px) / 2);
-  border-radius: var(--r-sm);
-  background: var(--tab-active-bg);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-}
-html body .stage .sub-tabs.sub-tabs-sk > button,
-html body .stage .sub-tabs.sub-tabs-sk > button:nth-child(n) {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 0 !important;
-  min-width: 0;
-  margin: 0 !important;
-  padding: 0 4px !important;
-  border: 0 !important;
-  border-radius: var(--r-sm) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  clip-path: none !important;
-  color: var(--muted);
-}
-html body .stage .sub-tabs.sub-tabs-sk > button.on {
-  background: transparent !important;
-  color: var(--tab-active-fg) !important;
-  box-shadow: none !important;
-}
-html body .stage .sub-tabs.sub-tabs-sk > button:not(.on):hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: var(--text);
-}
-html body .stage .sub-tabs.sub-tabs-sk > button:not(.on) + button:not(.on) {
-  box-shadow: none !important;
-}
-
 /* 18-espacamento */
 /* ===== Padronização de espaçamentos ===== */
 header {
-  gap: 8px;
+  gap: var(--sp-2);
   margin-bottom: 8px;
 }
 .hdr-tools {
@@ -2836,43 +2624,50 @@ header {
   gap: 10px;
 }
 .id-fields {
-  gap: 4px;
+  gap: var(--sp-1);
 }
 .sk-scroll {
   gap: 6px;
 }
 .panel-scroll {
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .inv-titulo {
-  margin: 12px 0 8px;
+  margin: var(--sp-3) 0 var(--sp-2);
 }
 dialog h3 {
   margin-bottom: 12px;
   padding-bottom: 8px;
 }
 
+#app .main-tabs {
+  --tab-count: 4;
+}
+#app .sub-tabs-sk {
+  --tab-count: 2;
+}
 /* ===== Padronização visual: abas de perícias = abas de ações e rituais ===== */
 html body .stage .sub-tabs.sub-tabs-sk,
 html body .stage .main-tabs {
   position: relative;
-  display: flex !important;
-  align-items: stretch !important;
-  gap: 0 !important;
-  height: 44px !important;
-  padding: 3px !important;
-  border: 1px solid var(--line-soft) !important;
-  border-radius: var(--r-md) !important;
-  background: var(--row) !important;
-  box-shadow: var(--hair) !important;
-  clip-path: none !important;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  height: 44px;
+  padding: 3px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--row);
+  box-shadow: var(--hair);
+  clip-path: none;
   box-sizing: border-box;
 }
 html body .stage .sub-tabs.sub-tabs-sk .mt-ind,
 html body .stage .main-tabs .mt-ind {
   position: absolute;
-  top: 3px;
-  bottom: 3px;
+  inset-block: 3px;
+  width: calc((100% - 6px) / var(--tab-count));
+  left: calc(3px + (100% - 6px) / var(--tab-count) * var(--i, 0));
   border-radius: var(--r-sm);
   background: var(--tab-active-bg);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
@@ -2882,24 +2677,26 @@ html body .stage .sub-tabs.sub-tabs-sk > button,
 html body .stage .main-tabs > button {
   position: relative;
   z-index: 1;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: var(--r-sm) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  clip-path: none !important;
+  height: 100%;
+  white-space: nowrap;
+  margin: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
   color: var(--muted);
 }
 html body .stage .sub-tabs.sub-tabs-sk > button.on,
 html body .stage .main-tabs > button.on {
-  background: transparent !important;
-  color: var(--tab-active-fg) !important;
-  box-shadow: none !important;
+  background: transparent;
+  color: var(--tab-active-fg);
+  box-shadow: none;
 }
 @media (hover: hover) {
   html body .stage .sub-tabs.sub-tabs-sk > button:not(.on):hover,
   html body .stage .main-tabs > button:not(.on):hover {
-    background: rgba(255, 255, 255, 0.08) !important;
+    background: rgba(255, 255, 255, 0.08);
     color: var(--text);
   }
 }
@@ -2912,31 +2709,31 @@ html body .stage .status-strip,
 html body .stage .col-left .status-strip {
   gap: 0 !important;
   border: 1px solid var(--line-soft) !important;
-  border-radius: var(--r-md) !important;
+  border-radius: var(--r-md);
   background: var(--row) !important;
-  box-shadow: var(--hair) !important;
+  box-shadow: var(--hair);
   box-sizing: border-box;
 }
 html body .stage .status-strip > div,
 html body .stage .status-strip > div:nth-child(n) {
   border: 0 !important;
-  border-radius: 0 !important;
+  border-radius: 0;
   background: transparent !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 html body .stage .status-strip > div:nth-child(n + 2) {
   border-left: 1px solid var(--line-soft) !important;
 }
 html body .stage .status-strip > div:first-child {
-  border-radius: var(--r-md) 0 0 var(--r-md) !important;
+  border-radius: var(--r-md) 0 0 var(--r-md);
 }
 html body .stage .status-strip > div:last-child {
-  border-radius: 0 var(--r-md) var(--r-md) 0 !important;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
 }
 @media (hover: hover) {
   html body .stage .status-strip > div:hover {
     background: var(--accent-soft) !important;
-    box-shadow: none !important;
+    box-shadow: none;
   }
   html body .stage .status-strip > div:nth-child(n + 2):hover {
     border-left-color: var(--line-soft) !important;
@@ -2947,11 +2744,11 @@ html body .stage .status-strip > div:last-child {
    então a barra não "pula" ao trocar de Perícias para Rituais & Ações. */
 html body .stage .col-mid > .sub-tabs.sub-tabs-sk,
 html body .stage .col-right > .main-tabs {
-  margin-bottom: 0 !important;
-  height: 44px !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
-  max-width: 100% !important;
+  margin-bottom: 0;
+  height: 44px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
 }
 
 /* Alinhar as bordas das abas, da linha de títulos e dos painéis roláveis. */
@@ -2979,7 +2776,7 @@ html body .stage .col-right > .main-tabs {
   margin-block: 0;
 }
 #app .col-right .panel-scroll.cb-row {
-  row-gap: 12px;
+  row-gap: var(--sp-3);
 }
 #app .cb-row .cb-blk .rit-top,
 #app .cb-row .cb-blk .rit-fil {
@@ -2997,7 +2794,7 @@ html body .stage .col-right > .main-tabs {
 #dlg select.form-sel {
   width: 100%;
   box-sizing: border-box;
-  padding: 8px 10px;
+  padding: var(--sp-2) 10px;
   margin-top: 4px;
   font:
     600 13px 'Courier Prime',
@@ -3006,7 +2803,7 @@ html body .stage .col-right > .main-tabs {
   color: var(--text);
   background: var(--row);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--r-ctrl);
   cursor: pointer;
   appearance: auto;
 }
@@ -3019,16 +2816,16 @@ html body .stage .col-right > .main-tabs {
 .criar-menu {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2, 8px);
+  gap: var(--sp-2, var(--sp-2));
 }
 .criar-menu button {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
   width: 100%;
   box-sizing: border-box;
   min-height: 56px;
-  padding: var(--sp-2, 8px) var(--sp-3, 12px);
+  padding: var(--sp-2, var(--sp-2)) var(--sp-3, var(--sp-3));
   border: 1px solid var(--line-soft);
   border-radius: var(--r-md, 8px);
   background: var(--row);
@@ -3037,10 +2834,10 @@ html body .stage .col-right > .main-tabs {
   text-align: left;
   cursor: pointer;
   transition:
-    background 0.18s var(--ease),
-    border-color 0.18s var(--ease),
-    transform 0.18s var(--ease),
-    box-shadow 0.18s var(--ease);
+    background var(--motion-ui) var(--ease),
+    border-color var(--motion-ui) var(--ease),
+    transform var(--motion-ui) var(--ease),
+    box-shadow var(--motion-ui) var(--ease);
 }
 .criar-menu button::before {
   content: '+';
@@ -3089,7 +2886,7 @@ html body .stage .col-right > .main-tabs {
   transform: translateY(1px);
 }
 :is(#app, #dlg, header) :is(button, input, textarea, [tabindex='0']):focus-visible {
-  outline: 2px solid var(--accent-hi);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 #app .wp-ammo .wp-am-line {
@@ -3129,7 +2926,7 @@ html body .stage .col-right > .main-tabs {
 #dlg .hb-subs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--sp-2);
 }
 #dlg .creation-options h3 {
   grid-column: 1/-1;
@@ -3159,7 +2956,7 @@ html body .stage .col-right > .main-tabs {
 }
 #dlg .form-grid-2 input:focus-visible,
 #dlg .creation-options button:focus-visible {
-  outline: 2px solid var(--accent-hi);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 @media (min-width: 560px) {
@@ -3176,64 +2973,6 @@ html body .stage .col-right > .main-tabs {
   }
 }
 /* Controles da ficha e do catálogo usam os mesmos contornos da interface. */
-html body .stage .status-progress .csel {
-  width: 100%;
-  min-width: 0;
-}
-html body .stage .status-progress .csel-btn {
-  width: 100%;
-  height: 22px;
-  max-width: 100%;
-  min-width: 0;
-  gap: var(--sp-1);
-  padding: 0 var(--sp-1) !important;
-  border: 1px solid transparent;
-  border-radius: var(--r-ctrl);
-  font-size: clamp(11px, 3.1vw, 15px) !important;
-  line-height: 1 !important;
-  font-variant-numeric: tabular-nums;
-}
-html body .stage .status-progress .csel-btn .csel-val {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-html body .stage .status-progress .csel-btn .csel-arrow {
-  position: static !important;
-  flex: none;
-  transform: none;
-}
-html body .stage .status-progress .csel.open .csel-arrow {
-  transform: rotate(180deg);
-}
-html body .stage .status-progress .csel-btn:is(:hover, :focus-visible, [aria-expanded='true']) {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  outline: none;
-}
-.status-progress .nex-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-1);
-  max-width: 100%;
-  min-width: 0;
-}
-.status-progress .nex-chip::after {
-  content: '';
-  position: absolute;
-  inset: -2px -4px;
-  pointer-events: none;
-  border: 1px solid transparent;
-  border-radius: var(--r-ctrl);
-}
-.status-progress .csel-btn:is(:hover, :focus-visible, [aria-expanded='true']) .nex-chip::after {
-  border-color: var(--accent-hi);
-}
 #cselMenu,
 .csel-opt {
   border-radius: var(--r-ctrl);
@@ -3274,57 +3013,80 @@ html body .stage .status-progress .csel-btn:is(:hover, :focus-visible, [aria-exp
   mask: var(--icone-ordem) center/contain no-repeat;
 }
 /* ===== NEX: mesma tipografia dos demais campos da faixa e área de toque = célula inteira ===== */
-html body .stage .status-strip .status-progress {
+
+/* NEX: área de toque da célula e indicador compacto independente. */
+#app .status-progress {
   position: relative;
   -webkit-tap-highlight-color: transparent;
 }
-html body .stage .status-strip .status-progress .csel {
+#app .status-progress .csel,
+#app .status-progress .csel-btn {
   position: static;
-  height: 22px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  height: 22px;
 }
-html body .stage .status-strip .status-progress .csel-btn {
-  position: static;
-  height: 22px !important;
-  font-size: 17px !important;
-  line-height: 22px !important;
-  font-family: inherit;
-  font-weight: inherit;
-  color: inherit;
+#app .status-progress .csel-btn {
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-ctrl);
+  background: transparent;
+  outline: none;
+  box-shadow: none;
   cursor: pointer;
   touch-action: manipulation;
 }
-html body .stage .status-strip .status-progress .csel-btn::before {
+#app .status-progress .csel-btn::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
-  border-radius: inherit;
-  min-height: 44px;
 }
-html body .stage .status-strip .status-progress .csel-btn:focus-visible::before {
-  outline: 2px solid var(--accent-hi);
-  outline-offset: -3px;
-  border-radius: var(--r-sm);
+#app .status-progress .nex-chip {
+  display: grid;
+  grid-template-columns: 10px auto 10px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-ctrl);
+  color: var(--accent-hi);
+  height: 22px;
+  box-shadow: inset 0 0 0 1px var(--accent-soft);
+  transition:
+    box-shadow var(--motion-fast),
+    background-color var(--motion-fast);
 }
-html body .stage .status-strip .status-progress .csel-btn .csel-val,
-html body .stage .status-strip .status-progress .nex-chip {
-  font-size: inherit;
-  line-height: inherit;
+#app .status-progress .csel-val {
+  grid-column: 2;
+  text-align: center;
+  color: inherit;
 }
-html body .stage .status-strip .status-progress .csel-btn .csel-arrow {
-  font-size: 10px !important;
-  line-height: 1;
+#app .status-progress :is(.csel-btn, .nex-chip, .csel-val) {
+  font: 600 16px/22px var(--f-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
-html body .stage .status-strip .status-progress .nex-chip::after {
-  display: none;
+#app .status-progress .nex-chip .csel-arrow {
+  position: static;
+  font: 10px/1 var(--f-body);
+  transform: none;
+  margin: 0;
 }
-@media (hover: hover) {
-  html body .stage .status-strip .status-progress:hover {
-    background: var(--accent-soft) !important;
-  }
+#app .status-progress .open .csel-arrow {
+  transform: rotate(180deg);
+}
+#app .status-progress .csel-btn:is(:hover, :focus-visible, [aria-expanded='true']) .nex-chip {
+  box-shadow: inset 0 0 0 1px var(--accent-hi);
+  background: var(--accent-soft);
+}
+#app .status-progress .csel-btn:focus-visible .nex-chip {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
 }
 html body .stage .status-strip input {
-  font-size: 17px !important;
+  font-size: 17px;
 }
 /* ===== Padronização: barra de navegação do retrato = mesma placa das barras Combate / Perícias ===== */
 html body #pnav {
@@ -3332,9 +3094,9 @@ html body #pnav {
   box-sizing: border-box;
   align-items: stretch;
   border: 1px solid var(--line-soft) !important;
-  border-radius: var(--r-md) !important;
+  border-radius: var(--r-md);
   background: linear-gradient(var(--row), var(--row)), var(--dlg-bg, #111) !important;
-  box-shadow: var(--hair) !important;
+  box-shadow: var(--hair);
 }
 html body #pnav::before {
   border-radius: var(--r-sm);
@@ -3342,21 +3104,21 @@ html body #pnav::before {
 }
 html body #pnav button:nth-child(n) {
   min-height: 36px;
-  padding: 0 4px !important;
+  padding: 0 var(--sp-1) !important;
   border: 0 !important;
-  border-radius: var(--r-sm) !important;
-  font-size: var(--fs-tab) !important;
-  letter-spacing: var(--ls-tab) !important;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-tab);
+  letter-spacing: var(--ls-tab);
   line-height: 1;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 html body #pnav button span {
   letter-spacing: inherit;
 }
 html body .stage .main-tabs > button:nth-child(n),
 html body .stage .sub-tabs > button:nth-child(n) {
-  font-size: var(--fs-tab) !important;
-  letter-spacing: var(--ls-tab) !important;
+  font-size: var(--fs-tab);
+  letter-spacing: var(--ls-tab);
 }
 /* ===== Padronização: seletor de atributo das perícias com o raio dos demais controles ===== */
 html body .csel-attr .csel-btn {
@@ -3403,32 +3165,6 @@ html body #dlg .dlg-x::after {
   }
 }
 /* ===== NEX: mesma fonte, peso e centralização do valor das outras colunas ===== */
-html body .stage .status-strip .status-progress :is(.csel-btn, .csel-val, .nex-chip) {
-  font-family: 'Special Elite', 'Courier New', ui-monospace, monospace !important;
-  font-size: 17px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.07px !important;
-  font-variant-numeric: lining-nums tabular-nums !important;
-  line-height: 22px !important;
-}
-html body .stage .status-strip .status-progress .nex-chip {
-  display: inline-block;
-  position: relative;
-  flex: none;
-}
-html body .stage .status-strip .status-progress .nex-chip .csel-arrow {
-  position: absolute !important;
-  left: 100%;
-  top: 50%;
-  transform: translateY(-50%);
-  margin-left: 3px;
-  font-family: inherit;
-  font-size: 10px !important;
-  font-weight: 400 !important;
-}
-html body .stage .status-strip .status-progress .csel.open .nex-chip .csel-arrow {
-  transform: translateY(-50%) rotate(180deg);
-}
 /* ===== Catálogo de poderes (mesmo padrão do catálogo de itens) e melhorias ===== */
 html body #dlg .cat-tile-pw .cat-tile-desc {
   display: block;

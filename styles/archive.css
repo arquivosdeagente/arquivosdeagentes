@@ -33,7 +33,7 @@ html.switch-agent * {
 #archive .archive-shell {
   max-width: 1220px;
   margin: auto;
-  padding: clamp(18px, 5vh, 58px) clamp(12px, 4vw, 38px) 40px;
+  padding: clamp(18px, 5vh, 58px) clamp(var(--sp-3), 4vw, 38px) 40px;
   display: grid;
   gap: var(--sp-4);
 }
@@ -49,7 +49,7 @@ html.switch-agent * {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--sp-4);
-  padding: clamp(16px, 4vw, 34px);
+  padding: clamp(var(--sp-4), 4vw, 34px);
   border-inline-start: 3px solid var(--accent-hi);
   background: linear-gradient(110deg, var(--accent-soft), transparent 65%), var(--bg-panel);
 }
@@ -179,7 +179,7 @@ html.switch-agent * {
   border:var(--bd-ctrl);
   border-radius:var(--r-ctrl);
   background:var(--bg-well);
-  padding:8px;
+  padding:var(--sp-2);
   max-width:100%;
 }
 #archiveSort option {background:var(--dlg-bg)}
@@ -221,13 +221,13 @@ html.switch-agent * {
   font-weight: var(--fw-strong);
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    border-color 0.15s;
+    background-color var(--motion-ui),
+    border-color var(--motion-ui);
 }
 #dlg .dlg-foot button,
 #dlg .slot-action-card {
   min-height: 44px;
-  padding: 10px 16px;
+  padding: 10px var(--sp-4);
 }
 #archive .mini-btn {
   min-height: 44px;
@@ -319,7 +319,7 @@ html.switch-agent * {
   opacity: 0.55;
 }
 #archive :focus-visible {
-  outline: 2px solid var(--accent-hi);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 @media (max-width: 880px) {
@@ -341,7 +341,7 @@ html.switch-agent * {
   }
   #archive .archive-masthead {
     grid-template-columns:minmax(0,1fr) auto;
-    padding:16px;
+    padding:var(--sp-4);
     gap: var(--sp-3);
   }
 }
@@ -533,7 +533,7 @@ html.switch-agent * {
   content: '−';
 }
 #dlg .cloud-secondary summary:focus-visible {
-  outline: 2px solid var(--accent-hi);
+  outline: var(--focus-ring);
   outline-offset: 2px;
   border-radius: var(--r-ctrl);
 }
@@ -589,7 +589,7 @@ html.switch-agent * {
     min-height: 0;
   }
   #archive .archive-masthead {
-    padding: clamp(10px, 2vh, 20px) clamp(14px, 2vw, 26px);
+    padding: clamp(10px, 2vh, var(--sp-5)) clamp(14px, 2vw, 26px);
   }
   #archive .archive-seal {
     width: clamp(44px, 8vh, 72px);

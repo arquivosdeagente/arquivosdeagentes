@@ -21,6 +21,18 @@
   src: url(../dev/font2.woff2) format('woff2');
 }
 :root {
+  --motion-fast: 140ms;
+  --motion-ui: 180ms;
+  --icon-sm: 16px;
+  --icon-stroke: 1.8;
+  --fs-copy: 13px;
+  --leading-copy: 1.5;
+  --h-search: 41px;
+  --btn-font: 700 var(--fs-ctrl)/1.25 var(--f-body);
+  --field-font: 400 16px/1.35 var(--f-body);
+  --focus-ring: 2px solid var(--accent-hi);
+  --sp-5: 20px;
+  --sp-6: 24px;
   --icone-d20: url('../assets/d20.png');
   --icone-pin: url('../assets/pin.png');
   --icone-pv: url('../assets/pv.png');
@@ -207,14 +219,14 @@ header {
   gap: 6px;
   margin-bottom: 10px;
   background: var(--panel);
-  padding: 4px;
+  padding: var(--sp-1);
   border-radius: 8px;
   border: 1px solid var(--line);
   flex: none;
 }
 .portrait-nav button {
-  padding: 8px 6px;
-  border-radius: 6px;
+  padding: var(--sp-2) 6px;
+  border-radius: var(--r-ctrl);
   font:
     700 11.5px/1.1 'Courier Prime',
     'Courier New',
@@ -222,7 +234,7 @@ header {
     monospace;
   text-transform: uppercase;
   color: var(--muted);
-  transition: all 0.15s;
+  transition: all var(--motion-ui);
 }
 .portrait-nav button.on {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
@@ -256,8 +268,8 @@ body {
   z-index: 1;
 }
 .stage > header {
-  border-bottom:var(--bd-soft);
-  padding-bottom:6px;
+  border-bottom: var(--bd-soft);
+  padding-bottom: 6px;
   display: flex;
   justify-content: flex-end;
   align-items: center;
@@ -450,7 +462,7 @@ body {
   }
   .stage #app .rit-fil {
     padding: 6px 9px;
-    gap: 8px;
+    gap: var(--sp-2);
   }
   .stage #app .rf-lbl {
     margin-bottom: 3px;
@@ -534,10 +546,10 @@ body {
   text-align: left;
   color: var(--text);
   transition:
-    border-color 0.15s,
-    background 0.15s,
-    color 0.15s,
-    box-shadow 0.15s;
+    border-color var(--motion-ui),
+    background var(--motion-ui),
+    color var(--motion-ui),
+    box-shadow var(--motion-ui);
 }
 .csel-btn .csel-val {
   overflow: hidden;
@@ -549,7 +561,7 @@ body {
   color: var(--accent-hi);
   opacity: 0.88;
   flex: none;
-  transition: transform 0.16s;
+  transition: transform var(--motion-ui);
 }
 .csel.open .csel-arrow {
   transform: rotate(180deg);
@@ -632,7 +644,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .csel-opt:hover {
   border-color: rgba(255, 255, 255, 0.16);
@@ -665,8 +677,8 @@ body {
   position: relative;
   overflow: hidden;
   transition:
-    border-color 0.15s,
-    transform 0.15s;
+    border-color var(--motion-ui),
+    transform var(--motion-ui);
 }
 .avatar:hover {
   border-color: var(--accent-hi);
@@ -687,8 +699,8 @@ body {
   border-bottom: 2px solid rgba(255, 255, 255, 0.26);
   border-radius: 3px 3px 0 0;
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--motion-ui),
+    background var(--motion-ui);
 }
 .id-fields input::placeholder {
   color: var(--muted);
@@ -700,7 +712,7 @@ body {
 }
 .id-row-split {
   display: grid;
-  gap: 4px;
+  gap: var(--sp-1);
 }
 /* Attribute Pentagram */
 .pentagram-box {
@@ -835,7 +847,7 @@ body {
   width: var(--fill);
   z-index: 0;
   pointer-events: none;
-  transition: width 0.55s cubic-bezier(0.22, 0.8, 0.3, 1);
+  transition: width var(--motion-ui) cubic-bezier(0.22, 0.8, 0.3, 1);
   will-change: width;
 }
 .res-pv::before {
@@ -923,7 +935,10 @@ body {
   color: #fff;
 }
 .res-vals {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: center;
+  font-variant-numeric: tabular-nums;
   align-items: center;
   justify-content: center;
   gap: 2px;
@@ -941,9 +956,11 @@ body {
   padding: 0;
 }
 .res-vals input:first-child {
+  justify-self: end;
   text-align: right;
 }
 .res-vals input:last-child {
+  justify-self: start;
   text-align: left;
 }
 /* Inline Condition Dots inside Resource Bars */
@@ -951,7 +968,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 1px 4px;
+  padding: 1px var(--sp-1);
   vertical-align: middle;
 }
 .res-dot {
@@ -1016,14 +1033,14 @@ body {
 }
 .sub-tabs button {
   flex: 1;
-  padding: 7px 8px;
+  padding: 7px var(--sp-2);
   font-weight: 700;
   text-transform: uppercase;
   color: var(--text);
   border-radius: 4px 4px 0 0;
   transition:
-    background 0.15s,
-    color 0.15s;
+    background var(--motion-ui),
+    color var(--motion-ui);
 }
 .sk-head {
   display: grid;
@@ -1112,7 +1129,7 @@ body {
   height: 28px;
   margin: 0 auto;
   border-radius: 50%;
-  transition: transform 0.14s;
+  transition: transform var(--motion-ui);
 }
 .star-btn:hover {
   transform: scale(1.18);
@@ -1157,8 +1174,8 @@ body {
   color: var(--text);
   border-radius: 4px 4px 0 0;
   transition:
-    background 0.15s,
-    color 0.15s;
+    background var(--motion-ui),
+    color var(--motion-ui);
 }
 .rit-top {
   display: grid;
@@ -1200,8 +1217,8 @@ body {
   color: var(--text);
   backdrop-filter: blur(6px);
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background var(--motion-ui),
+    border-color var(--motion-ui);
 }
 .btn-outline:hover {
   background: var(--accent-soft);
@@ -1405,13 +1422,13 @@ body {
 .stat-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: var(--sp-2);
   flex: none;
 }
 .stat-card {
   background: var(--row);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--r-ctrl);
   padding: 7px;
   text-align: center;
   backdrop-filter: blur(6px);
@@ -1446,7 +1463,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .item-top h4 {
   font:
@@ -1477,8 +1494,8 @@ body {
   height: 100%;
   background: var(--accent);
   transition:
-    width 0.3s,
-    background-color 0.3s;
+    width var(--motion-ui),
+    background-color var(--motion-ui);
 }
 .inv-cap-fill.overloaded {
   background: #ff5b6e;
@@ -1508,7 +1525,7 @@ dialog h3 {
   color: var(--text);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 dialog h3::before {
   content: '❖';
@@ -1529,9 +1546,9 @@ dialog label textarea {
   border-left: 2px solid var(--accent);
   color: var(--text);
   transition:
-    border-color 0.15s,
-    background 0.15s,
-    box-shadow 0.15s;
+    border-color var(--motion-ui),
+    background var(--motion-ui),
+    box-shadow var(--motion-ui);
 }
 dialog label input:focus,
 dialog label textarea:focus {

@@ -34,8 +34,8 @@ small,
   border-radius: 0;
   padding: 5px 2px;
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--motion-ui),
+    background var(--motion-ui);
 }
 .id-fields input:focus,
 .sk-extra input:focus {
@@ -52,8 +52,8 @@ small,
 }
 .attr-node button {
   transition:
-    color 0.15s,
-    transform 0.15s var(--ease);
+    color var(--motion-ui),
+    transform var(--motion-ui) var(--ease);
 }
 /* Perícias */
 .sk-head {
@@ -70,8 +70,8 @@ small,
 }
 .sk-die-ico {
   transition:
-    transform 0.15s var(--ease),
-    opacity 0.15s;
+    transform var(--motion-ui) var(--ease),
+    opacity var(--motion-ui);
 }
 /* Diálogos: cabeçalho, seções, linhas e rodapé */
 dialog {
@@ -120,8 +120,8 @@ dialog label {
 }
 .cfg-tab-btn {
   transition:
-    background 0.15s,
-    color 0.15s;
+    background var(--motion-ui),
+    color var(--motion-ui);
 }
 .cfg-tab-btn.on {
   background: var(--tab-active-bg);
@@ -167,7 +167,7 @@ dialog label {
   color: var(--accent-hi) !important;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   flex: 1;
 }
 .cb .cb-head span::before {
@@ -190,13 +190,13 @@ dialog label {
   margin-bottom: var(--sp-2);
 }
 .cb-stat {
-  clip-path: none !important;
+  clip-path: none;
   box-shadow: var(--hair);
 }
 .cb-load,
 .cb-cat {
-  clip-path: none !important;
-  border-radius: var(--r-md) !important;
+  clip-path: none;
+  border-radius: var(--r-md);
   background: var(--panel);
   border: 1px solid var(--line-soft) !important;
   box-shadow: var(--hair);
@@ -207,22 +207,22 @@ dialog label {
   font:
     600 var(--fs-xs) 'Special Elite',
     'Courier New',
-    monospace !important;
-  letter-spacing: 0.06em !important;
+    monospace;
+  letter-spacing: 0.06em;
 }
 .cb-stat strong {
   font:
     700 24px/1.1 'Special Elite',
     'Courier New',
-    monospace !important;
+    monospace;
   font-variant-numeric: tabular-nums;
 }
 .cb-stat em {
   font:
     500 var(--fs-xs) 'Special Elite',
     'Courier New',
-    monospace !important;
-  letter-spacing: 0 !important;
+    monospace;
+  letter-spacing: 0;
 }
 .cb-load {
   padding: var(--sp-3) var(--sp-4);
@@ -237,7 +237,7 @@ dialog label {
 }
 .cb-bar,
 .cb-bar div {
-  clip-path: none !important;
+  clip-path: none;
   border-radius: 999px;
 }
 .cb-meter {
@@ -254,13 +254,13 @@ dialog label {
   font:
     700 13px 'Courier Prime',
     'Courier New',
-    monospace !important;
+    monospace;
 }
 .cb-cat em {
   font:
     700 12px 'Courier Prime',
     'Courier New',
-    monospace !important;
+    monospace;
 }
 /* Armas e itens = item-card (mesmo cartão dos Rituais/Habilidades) */
 .cb-w,
@@ -281,9 +281,9 @@ dialog label {
 .cb-w h4,
 .cb-i-main h4,
 .cb .cb-i .item-top h4 {
-  font: 700 18.5px/1.2 var(--f-name, 'Special Elite', 'Courier New', monospace) !important;
-  letter-spacing: 0.2px !important;
-  text-transform: none !important;
+  font: 700 18.5px/1.2 var(--f-name, 'Special Elite', 'Courier New', monospace);
+  letter-spacing: 0.2px;
+  text-transform: none;
   color: var(--text);
   margin: 0;
 }
@@ -307,7 +307,7 @@ dialog label {
 }
 .cb-i-esp {
   flex-direction: row;
-  gap: 4px;
+  gap: var(--sp-1);
   font-size: var(--fs-xs);
   color: var(--muted);
   font-weight: 600;
@@ -324,9 +324,9 @@ dialog label {
 .cb-roll,
 .cb-roll:first-child,
 .cb-roll:last-child {
-  clip-path: none !important;
+  clip-path: none;
   margin: 0 !important;
-  border-radius: var(--r-sm) !important;
+  border-radius: var(--r-sm);
   background: rgba(0, 0, 0, 0.3) !important;
   border: 0 !important;
   min-height: 44px;
@@ -336,23 +336,23 @@ dialog label {
   justify-content: center;
   gap: 2px;
   transition:
-    background 0.15s,
-    color 0.15s,
+    background var(--motion-ui),
+    color var(--motion-ui),
     transform 0.12s var(--ease);
 }
 .cb-roll b {
   font:
     700 15px/1.1 'Special Elite',
     'Courier New',
-    monospace !important;
-  letter-spacing: 0.02em !important;
+    monospace;
+  letter-spacing: 0.02em;
 }
 .cb-roll i {
   font:
     600 9px/1 'Courier Prime',
     'Courier New',
-    monospace !important;
-  letter-spacing: 0.1em !important;
+    monospace;
+  letter-spacing: 0.1em;
 }
 .cb-roll:hover {
   background: var(--tab-active-bg) !important;
@@ -363,8 +363,8 @@ dialog label {
   font:
     400 13px/1.5 'Courier Prime',
     'Courier New',
-    monospace !important;
-  letter-spacing: 0 !important;
+    monospace;
+  letter-spacing: 0;
   color: #e8e4ec;
 }
 .cb-w footer,
@@ -445,15 +445,15 @@ dialog label {
     linear-gradient(var(--strip-line, var(--tab-active-bg)), var(--strip-line, var(--tab-active-bg))) 16px
       89% / calc(100% - 32px) 2px no-repeat,
     linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)),
-    var(--seg, var(--dlg-bg, #111)) !important;
+    var(--seg, var(--dlg-bg, #111));
 }
 /* ===== Losango do tema -> emblema (sem fundo, assume a cor de cada tema) ===== */
 .theme-swatch {
   width: 24px !important;
   height: 24px !important;
   border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  border-radius: 0;
+  box-shadow: none;
   transform: none !important;
   flex: none;
   -webkit-mask: var(--icone-ordem) center/contain no-repeat;
@@ -491,7 +491,7 @@ dialog h3::after {
 /* ===== Meus temas (salvos pelo usuário) ===== */
 .sv-theme-new {
   display: flex;
-  gap: 8px;
+  gap: var(--sp-2);
   align-items: center;
   margin-bottom: 10px;
 }
@@ -506,11 +506,11 @@ dialog h3::after {
 .sv-theme-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .sv-theme-row {
   display: flex;
-  gap: 4px;
+  gap: var(--sp-1);
   min-width: 0;
 }
 .sv-theme-pill {
@@ -563,7 +563,7 @@ dialog h3::after {
 .panel-scroll .item-card.hab-card,
 .panel-scroll .item-card.trail-card {
   position: relative;
-  padding: 12px 14px 10px 17px;
+  padding: var(--sp-3) 14px 10px 17px;
   margin-bottom: 10px;
   border-radius: 10px;
   overflow: hidden;
@@ -606,7 +606,7 @@ dialog h3::after {
 .hab-card .rit-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   padding-top: 8px;
   border-top: 1px solid var(--line-soft);
 }
@@ -648,8 +648,8 @@ dialog h3::after {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 22px 16px;
+  gap: var(--sp-1);
+  padding: 22px var(--sp-4);
   border: 1px dashed var(--line);
   border-radius: 10px;
   background: transparent;
@@ -672,8 +672,8 @@ dialog h3::after {
   margin-top: 4px;
   border-style: dashed;
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background var(--motion-ui),
+    border-color var(--motion-ui);
 }
 .btn-outline[data-l='hab']:hover {
   background: var(--accent-soft);
@@ -738,7 +738,7 @@ dialog h3::after {
   top: -14px;
   z-index: 3;
   margin: -14px -16px 10px;
-  padding: 12px 16px 10px;
+  padding: var(--sp-3) var(--sp-4) 10px;
   background: var(--dlg-bg);
   border-bottom: 1px solid var(--line-soft);
 }
@@ -762,11 +762,11 @@ dialog h3::after {
 .cat-list {
   max-height: none !important;
   overflow: visible !important;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .cat-row {
   align-items: flex-start;
-  padding: 10px 12px;
+  padding: 10px var(--sp-3);
   border-radius: 10px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent 70%);
   border-left: 3px solid var(--accent);
@@ -774,7 +774,7 @@ dialog h3::after {
 .cat-info b {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   font:
     700 14px 'Courier Prime',
     'Courier New',
@@ -795,7 +795,7 @@ dialog h3::after {
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--sp-1);
   margin-top: 5px;
 }
 .chip {
@@ -803,8 +803,8 @@ dialog h3::after {
     600 10.5px 'Courier Prime',
     'Courier New',
     monospace;
-  padding: 2px 8px;
-  border-radius: 6px;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-ctrl);
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--line-soft);
   color: #ddd;
@@ -849,7 +849,7 @@ dialog h3::after {
 }
 .qm-step .mini-btn {
   width: 28px;
-  padding: 4px 0;
+  padding: var(--sp-1) 0;
   text-align: center;
 }
 .cb-empty b {
@@ -902,8 +902,8 @@ button,
 .com-inv .inv-load {
   position: relative;
   overflow: hidden;
-  padding: 12px 14px 14px 17px;
-  margin: 0 0 12px;
+  padding: var(--sp-3) 14px 14px 17px;
+  margin: 0 0 var(--sp-3);
   border-radius: 10px;
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
   border: 1px solid var(--line-soft);
@@ -958,7 +958,7 @@ button,
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-align: center;
-  padding: 4px 9px;
+  padding: var(--sp-1) 9px;
   border-radius: 999px;
   border: 1px solid currentColor;
   background: color-mix(in srgb, currentColor 14%, transparent);
@@ -975,7 +975,7 @@ button,
 .com-inv .inv-pat {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--sp-1);
   flex: none;
 }
 .com-inv .inv-bar {
@@ -989,7 +989,7 @@ button,
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--accent), var(--accent-hi));
-  transition: width 0.25s var(--ease);
+  transition: width var(--motion-ui) var(--ease);
 }
 .com-inv .inv-bar div.over {
   background: linear-gradient(90deg, #c2283f, var(--bad));
@@ -997,7 +997,7 @@ button,
 .com-inv .inv-cats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--sp-2);
   margin-top: 12px;
 }
 .com-inv .inv-cat {
@@ -1006,8 +1006,8 @@ button,
   grid-template-columns: auto 1fr;
   grid-template-rows: auto auto;
   align-items: center;
-  gap: 6px 8px;
-  padding: 7px 8px 8px;
+  gap: 6px var(--sp-2);
+  padding: 7px var(--sp-2) var(--sp-2);
 }
 .com-inv .inv-cat:nth-child(1) {
   --c: var(--cat-I);
@@ -1073,7 +1073,7 @@ button,
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 12px 14px 10px 17px;
+  padding: var(--sp-3) 14px 10px 17px;
   margin: 0 0 10px;
   border-radius: 10px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--c) 13%, transparent) 0%, var(--panel) 62%);
@@ -1105,7 +1105,7 @@ button,
 .com-inv .inv-card-top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 .com-inv .inv-medal {
   flex: none;
@@ -1140,9 +1140,9 @@ button,
 .com-inv .inv-card-title h4 {
   margin: 0;
   line-height: 1.15;
-  font-family: var(--f-name) !important;
+  font-family: var(--f-name);
   font-weight: 700;
-  font-size: 18.5px !important;
+  font-size: 18.5px;
   letter-spacing: 0.2px;
   overflow-wrap: anywhere;
   color: var(--text);
@@ -1162,7 +1162,7 @@ button,
     monospace;
   letter-spacing: 0.02em;
   color: var(--muted);
-  padding: 3px 8px;
+  padding: 3px var(--sp-2);
   border-radius: 999px;
   background: var(--row);
   border: 1px solid var(--line-soft);
@@ -1187,7 +1187,7 @@ button,
 .com-inv .inv-card-act {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--sp-2);
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px solid var(--line-soft);
@@ -1244,7 +1244,7 @@ button,
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px 12px;
+  gap: var(--sp-1) var(--sp-3);
   margin: -5px 0 10px;
   color: var(--muted);
   font:
@@ -1257,7 +1257,7 @@ button,
   font-weight: 700;
 }
 .com-inv .inv-status-row {
-  gap: 8px;
+  gap: var(--sp-2);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -1270,7 +1270,7 @@ button,
   align-items: center;
   gap: 10px;
   text-align: left;
-  padding: 8px 10px !important;
+  padding: var(--sp-2) 10px !important;
   position: relative;
   min-width: 0;
   height: auto;
@@ -1393,7 +1393,7 @@ body,
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 12px 14px 10px 17px;
+  padding: var(--sp-3) 14px 10px 17px;
   margin: 0 0 10px;
   border-radius: 10px;
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
@@ -1415,7 +1415,7 @@ body,
 .com-inv .wp-top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
   padding-bottom: 10px;
   margin-bottom: 10px;
   border-bottom: 1px solid var(--line-soft);
@@ -1426,9 +1426,9 @@ body,
 .com-inv .wp-card h4 {
   margin: 0;
   line-height: 1.15;
-  font-family: var(--f-name) !important;
+  font-family: var(--f-name);
   font-weight: 700;
-  font-size: 18.5px !important;
+  font-size: 18.5px;
   letter-spacing: 0.2px;
   color: var(--text);
   overflow-wrap: anywhere;
@@ -1456,7 +1456,7 @@ body,
 .com-inv .wp-card footer {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px solid var(--line-soft);
@@ -1497,8 +1497,8 @@ body,
   grid-column: 1/-1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 8px 0 0;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 0;
   font: 700 11px/1 var(--f-nav);
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -1534,7 +1534,7 @@ body,
 .ct-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--sp-1);
 }
 .ct-stats b,
 .ct-stats i {
@@ -1583,7 +1583,7 @@ body,
   display: block;
   height: 100%;
   background: var(--accent);
-  transition: width 0.25s;
+  transition: width var(--motion-ui);
 }
 .wp-ammo .mini-btn {
   flex: none;
@@ -1601,7 +1601,7 @@ body,
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 12px 14px 12px 17px;
+  padding: var(--sp-3) 14px var(--sp-3) 17px;
   margin: 0 0 10px;
   border-radius: 10px;
   background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
@@ -1622,7 +1622,7 @@ body,
 .com-inv .item-card .inv-card-top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
   margin: 0;
   padding: 0 0 10px;
   border-bottom: 1px solid var(--line-soft);
@@ -1647,7 +1647,7 @@ body,
   background: var(--dlg-bg);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  padding: 4px;
+  padding: var(--sp-1);
   box-shadow: var(--shadow-2);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1660,7 +1660,7 @@ body,
 .csel-opt {
   position: relative;
   min-height: 36px;
-  padding: 8px 12px;
+  padding: var(--sp-2) var(--sp-3);
   border: 0;
   border-radius: var(--r-sm);
   background: transparent;
@@ -1708,7 +1708,7 @@ body,
   gap: 10px;
   flex: none;
   margin: 0 0 10px;
-  padding: 10px 10px 12px;
+  padding: 10px 10px var(--sp-3);
   border-radius: var(--r-md);
   border: 1px solid var(--line-soft);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.18));
@@ -1758,9 +1758,9 @@ body,
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background 0.15s,
-    color 0.15s,
-    border-color 0.15s,
+    background var(--motion-ui),
+    color var(--motion-ui),
+    border-color var(--motion-ui),
     transform 0.1s;
 }
 .rf-chip img {
@@ -1768,7 +1768,7 @@ body,
   height: 26px;
   object-fit: contain;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
-  transition: filter 0.15s;
+  transition: filter var(--motion-ui);
 }
 .rf-chip b {
   font:
@@ -1803,7 +1803,7 @@ body,
 }
 .rf-clear {
   align-self: center;
-  padding: 4px 14px;
+  padding: var(--sp-1) 14px;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -1824,8 +1824,8 @@ body,
   margin-top: 4px;
   border-style: dashed;
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background var(--motion-ui),
+    border-color var(--motion-ui);
 }
 .btn-outline[data-l='anot']:hover {
   background: var(--accent-soft);
@@ -1850,7 +1850,7 @@ body,
 .anot-more {
   display: block;
   margin: 6px 0 0;
-  padding: 4px 0;
+  padding: var(--sp-1) 0;
   border: 0;
   background: transparent;
   color: var(--accent-hi);
@@ -1882,7 +1882,7 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--sp-2);
   border: 1px solid var(--accent-hi);
   border-radius: var(--r-sm);
   background: linear-gradient(180deg, var(--accent-soft), rgba(0, 0, 0, 0.38));
@@ -1897,8 +1897,8 @@ body,
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background 0.15s,
-    color 0.15s,
+    background var(--motion-ui),
+    color var(--motion-ui),
     transform 0.1s;
 }
 .rit-top .rit-btns .rit-grim:active {
@@ -1927,7 +1927,7 @@ body,
 .sec-hd span {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   flex: 1;
   min-width: 0;
   color: var(--accent-hi);
@@ -1962,8 +1962,8 @@ body,
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background var(--motion-ui),
+    border-color var(--motion-ui);
 }
 .sec-add:active {
   background: var(--tab-active-bg);
@@ -1981,8 +1981,8 @@ body,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 22px 16px;
+  gap: var(--sp-1);
+  padding: 22px var(--sp-4);
   border: 1px dashed var(--line);
   border-radius: 10px;
   background: transparent;
@@ -2026,7 +2026,7 @@ dialog h3::after {
 }
 /* ===== Conjurar (harmonizado) ===== */
 .rit-drawer {
-  padding: 12px 14px 14px;
+  padding: var(--sp-3) 14px 14px;
 }
 .rit-desc {
   margin-bottom: 0;
@@ -2068,17 +2068,17 @@ dialog h3::after {
   justify-content: center;
   gap: 5px;
   min-height: 54px;
-  padding: 9px 4px;
-  border-radius: 6px;
+  padding: 9px var(--sp-1);
+  border-radius: var(--r-ctrl);
   border: 1px solid var(--accent-hi);
   background: linear-gradient(180deg, var(--accent-soft), rgba(0, 0, 0, 0.38));
   color: var(--text);
   cursor: pointer;
   transition:
-    background 0.15s,
-    color 0.15s,
+    background var(--motion-ui),
+    color var(--motion-ui),
     transform 0.1s,
-    opacity 0.15s;
+    opacity var(--motion-ui);
   -webkit-tap-highlight-color: transparent;
 }
 .cast-btn b {
@@ -2121,7 +2121,7 @@ dialog h3::after {
 .sub-tabs.rit-filter {
   display: flex;
   width: 100%;
-  margin: 0 0 8px !important;
+  margin: 0 0 var(--sp-2) !important;
 }
 .sub-tabs.rit-filter button {
   flex: 1 1 0;
@@ -2130,7 +2130,7 @@ dialog h3::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px !important;
+  padding: var(--sp-1) !important;
 }
 .sub-tabs.el-row button img {
   width: 24px;
@@ -2170,7 +2170,7 @@ dialog,
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: var(--sp-2);
   min-width: 0;
 }
 .rit-title h3 {
@@ -2196,7 +2196,7 @@ dialog,
 .lib-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   min-width: 0;
 }
 .lib-title .rom {
@@ -2213,8 +2213,8 @@ dialog,
 .sub-tabs button,
 .main-tabs button,
 .tabs button {
-  letter-spacing: 0 !important;
-  font-size: clamp(9px, 2.7vw, 12px) !important;
+  letter-spacing: 0;
+  font-size: clamp(9px, 2.7vw, 12px);
 }
 .rit-title .rom,
 .lib-title .rom {
@@ -2302,7 +2302,7 @@ th {
   background: var(--plate, var(--dlg-bg, #111)) !important;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
-  clip-path: none !important;
+  clip-path: none;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
 }
 #pnav[data-sec='mid'] {
@@ -2334,17 +2334,17 @@ th {
   margin: 0 !important;
   padding: 3px 2px 2px !important;
   border: 0 !important;
-  border-radius: 10px !important;
-  clip-path: none !important;
+  border-radius: 10px;
+  clip-path: none;
   background: transparent !important;
-  box-shadow: none !important;
+  box-shadow: none;
   color: var(--muted);
   font-family: 'Special Elite', 'Courier New', monospace;
-  font-size: clamp(9px, 2.7vw, 11px) !important;
+  font-size: clamp(9px, 2.7vw, 11px);
   line-height: 1.1;
   transition:
-    color 0.2s,
-    background-color 0.2s;
+    color var(--motion-ui),
+    background-color var(--motion-ui);
 }
 #pnav button svg {
   width: 15px;
@@ -2371,7 +2371,7 @@ th {
   transform: scale(0.88);
 }
 #pnav button:focus-visible {
-  outline: 2px solid var(--accent-hi);
+  outline: var(--focus-ring);
   outline-offset: -3px;
 }
 #app {
@@ -2398,9 +2398,9 @@ th {
 .main-tabs button.main-tabs-x,
 .main-tabs button,
 .sub-tabs button {
-  margin: 6px 0 7px !important;
-  padding-top: 9px !important;
-  padding-bottom: 8px !important;
+  margin: 6px 0 7px;
+  padding-top: 9px;
+  padding-bottom: 8px;
 }
 /* título da janela no centro exato, sem o ✕ empurrar */
 #dlg .dlg-head {
@@ -2431,7 +2431,7 @@ th {
 .com-inv .inv-load-top > .inv-pat {
   align-items: center !important;
   justify-content: center;
-  text-align: center !important;
+  text-align: center;
 }
 .com-inv .inv-load-top > .inv-pat {
   border-left: 1px solid var(--line-soft);
