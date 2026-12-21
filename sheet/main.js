@@ -738,9 +738,8 @@ function spendPE(cost) {
 }
 function habList() {
   const list = habMatches();
-  if (!S.hab.length) return '';
-  if (!list.length)
-    return `<div class="hab-empty"><b>Nada encontrado</b><span>Nenhuma habilidade${hq.trim() ? ` para “${esc(hq.trim())}”` : ' com esse filtro'}.</span></div>`;
+  if (!list.length && S.hab.length && hq.trim())
+    return `<div class="cb-empty">Nenhuma habilidade encontrada para “${esc(hq.trim())}”.</div>`;
   return habCards(list);
 }
 /* poderes de classe aparecem dentro de "Habilidades de classe" */
@@ -1781,7 +1780,6 @@ function skills() {
       <span>TOTAL</span>
     </div>
     <div class="sk-scroll" id="sc">
-      ${!list.length ? '<div class="sheet-empty" role="status"><b>Nenhuma perícia treinada</b><span>Em Todas as Perícias, toque na estrela para definir o treino.</span></div>' : ''}
       ${list
         .map(([n]) => {
           const s = sk(n);
@@ -1849,8 +1847,7 @@ function ritList() {
   const filtered = ritMatches();
 
   if (!filtered.length) {
-    if (!S.rit.length) return '<div class="sheet-empty"><span class="arq-sym" aria-hidden="true"></span><b>Nenhum ritual na ficha</b>Abra o Grimório para escolher seu primeiro ritual.</div>';
-    return `<div class="cb-empty">Nenhum ritual encontrado${q.trim() ? ` para “${esc(q.trim())}”` : ' com esses filtros'}.</div>`;
+    return S.rit.length && q.trim() ? `<div class="cb-empty">Nenhum ritual encontrado para “${esc(q.trim())}”.</div>` : '';
   }
 
   return filtered
@@ -2309,7 +2306,7 @@ function ppCountLabel() {
 function ppLista() {
   const pw = ppMode === 'par' ? [] : pwMatches();
   const pr = ppMode === 'pow' ? [] : parMatches();
-  if (!pw.length && !pr.length) return '<div class="cb-empty">Nada encontrado para essa busca.</div>';
+  if (!pw.length && !pr.length) return pwQ.trim() ? '<div class="cb-empty">Nada encontrado para essa busca.</div>' : '';
   const grp = (t, n) =>
     ppMode === 'all' ? `<div class="cat-group"><span>${t}</span><i>${n}</i></div>` : '';
   return (
@@ -2369,7 +2366,7 @@ function ritualPreview(r) {
 }
 function libLista() {
   const rows = libMatches().filter(({ r }) => (!libC || r.c === libC) && (!libE || r.el === libE));
-  if (!rows.length) return '<div class="cb-empty">Nada encontrado para essa busca.</div>';
+  if (!rows.length) return libQ.trim() ? '<div class="cb-empty">Nada encontrado para essa busca.</div>' : '';
   const tile = ({ r, i }) => previewCard({
     name: r.n, i, action: 'add', badge: ROM[r.c - 1],
     element: r.el,
@@ -2597,7 +2594,7 @@ function notesPanel() {
   if (aPin.length && aRest.length)
     aB.apin = `<div class="cb-blk" data-blk="apin">${secHead('Fixadas', aPin.length)}${aPin.map(anotCard).join('')}</div>`;
   const aMain = aPin.length && aRest.length ? aRest : [...aPin, ...aRest];
-  aB.alist = `<div class="cb-blk" data-blk="alist">${secHead('Anotações', S.anot.length, '<button class="sec-add" data-a="new" data-l="anot">Adicionar</button>')}${aMain.map(anotCard).join('') || '<div class="sheet-empty"><b>Nenhuma anotação</b>Use Adicionar para registrar pistas e acontecimentos.</div>'}</div>`;
+  aB.alist = `<div class="cb-blk" data-blk="alist">${secHead('Anotações', S.anot.length, '<button class="sec-add" data-a="new" data-l="anot">Adicionar</button>')}${aMain.map(anotCard).join('')}</div>`;
   return `<div class="panel-scroll cb-col" data-ord="anotOrder" data-cnt="${Object.keys(aB).length}">${ordBlocks('anotOrder', aB)}</div>`;
 }
 
@@ -4363,7 +4360,7 @@ function pkBuild() {
           '"></button>'
         );
       })
-      .join('') || '<div class="cpk-empty">Nenhuma cor recente ainda</div>';
+      .join('');
   closeCsel();
   $('#cpDlg').innerHTML =
     '<h3>Selecionar Cor</h3><div class="cpk-sub">' +
@@ -4377,9 +4374,7 @@ function pkBuild() {
     '<div class="color-group-lbl">Paleta</div><div class="cpk-pal">' +
     pal +
     '</div>' +
-    '<div class="color-group-lbl">Cores recentes</div><div class="cpk-themes">' +
-    th +
-    '</div>' +
+    (th ? `<div class="color-group-lbl">Cores recentes</div><div class="cpk-themes">${th}</div>` : '') +
     '<div class="cpk-foot"><button type="button" class="mini-btn" data-a="cpcancel">Cancelar</button><button type="button" class="mini-btn cpk-ok" data-a="cpok">Aplicar</button></div>';
   const sv = $('#cpkSv');
   const mv = function (e) {
@@ -4746,7 +4741,7 @@ function catEntries(g) {
 }
 function catListHtml() {
   const rows = catEntries(catG);
-  if (!rows.length) return '<div class="cb-empty">Nada encontrado para essa busca.</div>';
+  if (!rows.length) return catQ.trim() ? '<div class="cb-empty">Nada encontrado para essa busca.</div>' : '';
   const tile = ({ e, i, group }) => {
     const n = (group === 'arm' ? S.arm : S.inv).filter((x) => x.n === e[0]).length;
     if (group === 'arm') {
@@ -7789,14 +7784,12 @@ function hbDetails(type, o) {
   return previewInfo(hbMeta(type, o), ...extra) + (showText ? previewText(o.desc) : '');
 }
 function hbListHtml() {
-  const t = HB_TYPES[hbSub],
-    q = qNorm(hbQ);
+  const q = qNorm(hbQ);
   const all = HB[hbSub];
   const list = all.filter(
     (o) => !q || qNorm([o.n, hbMeta(hbSub, o), hbDesc(hbSub, o)].join(' ')).includes(q),
   );
-  if (!all.length)
-    return `<div class="hb-empty">Nada criado em <b>${t.label}</b> ainda.<br>${esc(t.dica)}<br>Use <b>Adicionar</b> para montar o primeiro.</div>`;
+  if (!all.length) return '';
   if (!list.length) return `<div class="hb-empty">Nada encontrado para "<b>${esc(hbQ)}</b>".</div>`;
   return list
     .map(

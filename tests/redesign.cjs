@@ -49,6 +49,7 @@ async function run() {
       await shot('importar');
       await click('#panel [aria-label=Fechar]');
       await click('.tile[data-route=games]');
+      assert.doesNotMatch(await p.innerText('#panel'), /nenhuma campanha/i);
       for (let title of ['Primeira sessão', 'Segunda sessão']) {
         await p.fill('#panel [name=title]', title);
         await click('#panel form button.primary');
@@ -66,6 +67,19 @@ async function run() {
       await click('#panel [aria-label=Fechar]');
       await click('.ctas [data-route=new]');
       await shot('ficha');
+      if (mobile) await click('#pnav [data-i=right]');
+      for (const [key, action] of [['rit','lib'], ['anot','new'], ['com','cat'], ['hab','pwrlib']]) {
+        await click('.main-tabs [data-i=' + key + ']');
+        const panel = p.locator('#app .col-right');
+        assert.doesNotMatch(await panel.innerText(), /nenhum|nada encontrado|ainda não/i);
+        if (key !== 'hab') assert(await panel.locator('[data-a=' + action + ']').first().isVisible());
+        await shot(key);
+      }
+      await click('.main-tabs [data-i=rit]');
+      await click('#app [data-a=lib]');
+      await p.fill('#libQ', 'zzzzzzzzz');
+      await p.waitForSelector('#dlg .cb-empty');
+      await click('#dlg .dlg-x');
       await click('[data-a=inicio]:visible');
       await shot('minhas-fichas');
       await click('.agent-record');
@@ -76,7 +90,7 @@ async function run() {
       await click('[data-field=classe] .csel-btn');
       await click('#cselMenu [data-l=Combatente]');
       if (mobile) await click('#pnav [data-i=mid]');
-      assert(await p.isVisible('#sc .sheet-empty'));
+      assert.equal((await p.innerText('#sc')).trim(), '');
       await shot('pericias-vazias');
       await click('.sub-tabs-sk [data-a=all]');
       assert(await p.isVisible('#sc .sk-row'));

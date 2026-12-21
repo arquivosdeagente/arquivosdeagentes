@@ -108,7 +108,7 @@ async function run() {
   assert.equal((await sql('select public.op_account_status() data')).maintenance, false);
   await page.goto('http://localhost/');
   await page.waitForSelector('.profile');
-  await page.getByText('Nenhum agente recente.').waitFor();
+  await page.waitForSelector('#recent:empty', { state: 'attached' });
   await page.click('.ctas [data-route=files]');
   assert(await page.isVisible('#archiveStart'));
   assert.equal(await page.locator('.agent-entry').count(), 0);

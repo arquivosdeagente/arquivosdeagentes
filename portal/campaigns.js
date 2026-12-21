@@ -20,7 +20,7 @@ export function campaignView(list, index, synced) {
     ${current ? btn('games', 'Cancelar edição') : ''}
   </form>`;
   const cards = list.map((g, i) => (i === index ? fields : record(g, i, !!current))).join('');
-  return `<div class="campaign-list">${cards || '<p class="empty-message">Nenhuma campanha cadastrada.</p>'}</div>
+  return `${cards ? `<div class="campaign-list">${cards}</div>` : ''}
     ${current ? '' : fields}
     <p class="storage-note">${synced ? 'Campanhas sincronizadas com sua conta.' : 'Suas campanhas de visitante ficam salvas neste navegador.'}</p>`;
 }

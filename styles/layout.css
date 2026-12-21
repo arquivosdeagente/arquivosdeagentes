@@ -960,9 +960,6 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   background: rgba(255, 80, 110, 0.16);
   border-color: #ff8da1;
 }
-.panel-scroll .hab-empty {
-  margin-top: 6px;
-}
 .trail-card .rit-desc {
   white-space: pre-wrap;
 }

@@ -74,6 +74,10 @@ function recent() {
         .sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0) || b.ts - a.ts)
         .slice(0, 3)
     : [];
+  if (state.scope && !list.length) {
+    root.replaceChildren();
+    return;
+  }
   replaceContent(
     root,
     '<h2>Agentes recentes' +
@@ -88,11 +92,7 @@ function recent() {
         })
         .join('') ||
         '<p class="empty-message">' +
-          (state.scope
-            ? 'Nenhum agente recente.'
-            : state.status === null
-              ? 'Sincronização indisponível.'
-              : 'Sincronizando fichas…') +
+          (state.status === null ? 'Sincronização indisponível.' : 'Sincronizando fichas…') +
           '</p>') +
       '</div>',
   );
@@ -144,7 +144,7 @@ function render() {
             (n) =>
               `<article><small>${n.pinned ? '★ Destaque · ' : ''}${kinds[n.kind] || 'Comunicado'} · ${new Date(n.starts).toLocaleDateString('pt-BR')}</small><strong>${h(n.title)}</strong>${h(n.body)}</article>`,
           )
-          .join('') || 'Nenhum comunicado publicado.'
+          .join('')
       : status === null
         ? 'Comunicados indisponíveis.'
         : 'Consultando comunicados…',

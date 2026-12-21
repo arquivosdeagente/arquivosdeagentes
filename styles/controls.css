@@ -1247,12 +1247,6 @@ input.cpk-hue::-moz-range-thumb {
 .cpk-sw:active {
   transform: scale(0.92);
 }
-.cpk-empty {
-  grid-column: 1/-1;
-  font-size: 11px;
-  color: var(--muted);
-  padding: 6px 0;
-}
 .cpk-foot {
   display: flex;
   justify-content: flex-end;
