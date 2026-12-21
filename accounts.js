@@ -1,4 +1,3 @@
-import { icon } from './portal/ui.js';
 import { archiveAPI as archive } from './sheet/main.js';
 import { maintenanceView, notices } from './public-state.js';
 import { authConfig } from './account-config.js';
@@ -353,8 +352,7 @@ async function start(db) {
   function draw() {
     if (actor || !settings.signup || maintenance) createMode = false;
     dialog.replaceChildren();
-    const close = action('', () => dialog.close());
-    close.innerHTML = icon('close');
+    const close = action('✕', () => dialog.close());
     close.setAttribute('aria-label', 'Fechar');
     close.className = 'op-close';
     const title = node('h2', actor ? 'Minha conta' : createMode ? 'Criar conta' : 'Entrar na conta');

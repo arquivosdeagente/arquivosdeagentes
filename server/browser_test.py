@@ -55,10 +55,10 @@ def exercise(browser):
     home = page(320)
     actions = home.get_by_role('region', name='Ações do arquivo')
     library = home.get_by_role('region', name='Fichas salvas')
-    assert actions.locator('button').count() == 6
+    assert actions.locator('button').count() == 5
     assert home.locator('.stage').evaluate("el => el.inert && getComputedStyle(el).opacity === '0'")
     assert library.locator('#archiveCount').inner_text() == '1 ficha'
-    actions.get_by_role('button', name='Criar personagem', exact=True).click()
+    actions.get_by_role('button', name='Novo agente', exact=True).click()
     long_name = 'Érica ' + 'Investigadora' * 8
     home.fill('[data-k=personagem]', long_name)
     home.fill('[data-k=jogador]', 'Vitória')

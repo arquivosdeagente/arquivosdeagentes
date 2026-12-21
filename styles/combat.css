@@ -1180,6 +1180,7 @@ body {
 }
 /* Cartões e blocos: mesmo raio, borda e brilho */
 .stat-card,
+.sk-row,
 .item-card,
 .attr-node {
   border-radius: var(--r-md);
@@ -1206,6 +1207,7 @@ body {
   box-shadow: var(--hair);
 }
 .stat-card:hover,
+.sk-row:hover,
 .item-card:hover {
   border-color: color-mix(in srgb, var(--accent-hi) 60%, transparent);
   box-shadow:
@@ -1348,13 +1350,14 @@ textarea {
 }
 /* Perícias: linhas alinhadas e zebra suave */
 .sk-row {
-  transition: background-color var(--motion-ui), border-color var(--motion-ui);
+  min-height: 34px;
+  border-radius: var(--r-sm);
 }
 .sk-name {
   font-weight: 600;
   letter-spacing: 0.01em;
 }
-.sk-scroll > .sk-row:nth-child(even):not(:hover) {
+.sk-scroll > .sk-row:nth-child(even) {
   background: var(--row);
 }
 /* Diálogos */

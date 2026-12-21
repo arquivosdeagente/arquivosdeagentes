@@ -41,6 +41,13 @@ async function run() {
       };
       await p.goto(base);
       await shot('inicio');
+      await click('.tile[data-route=import]');
+      const choices = await p.locator('#panel .choice-list button').evaluateAll((nodes) =>
+        nodes.map((el) => el.getBoundingClientRect().toJSON()));
+      assert.equal(choices[0].width, choices[1].width);
+      assert(choices[0].bottom < choices[1].top);
+      await shot('importar');
+      await click('#panel [aria-label=Fechar]');
       await click('.tile[data-route=games]');
       for (let title of ['Primeira sessão', 'Segunda sessão']) {
         await p.fill('#panel [name=title]', title);
@@ -59,6 +66,26 @@ async function run() {
       await click('#panel [aria-label=Fechar]');
       await click('.ctas [data-route=new]');
       await shot('ficha');
+      await click('[data-a=inicio]:visible');
+      await shot('minhas-fichas');
+      await click('.agent-record');
+      if (mobile) await click('#pnav [data-i=mid]');
+      await click('.sub-tabs-sk [data-a=only]');
+      assert.deepEqual(await p.locator('#sc .sk-name strong').allTextContents(), ['Ocultismo', 'Vontade']);
+      if (mobile) await click('#pnav [data-i=left]');
+      await click('[data-field=classe] .csel-btn');
+      await click('#cselMenu [data-l=Combatente]');
+      if (mobile) await click('#pnav [data-i=mid]');
+      assert(await p.isVisible('#sc .sheet-empty'));
+      await shot('pericias-vazias');
+      await click('.sub-tabs-sk [data-a=all]');
+      assert(await p.isVisible('#sc .sk-row'));
+      await shot('pericias');
+      await click('#sc .star-btn');
+      await click('.sub-tabs-sk [data-a=only]');
+      assert.equal(await p.locator('#sc .sk-row').count(), 1);
+      assert.equal(await p.locator('#sc .sheet-empty').count(), 0);
+      if (mobile) await click('#pnav [data-i=left]');
       for (const close of ['.dlg-foot [data-a=close]', '.dlg-x', 'Escape']) {
         await click('[data-a=cfg]:visible');
         await click('[data-a=settheme][data-i=rosa_isthela]');
@@ -90,14 +117,21 @@ async function run() {
       await p.reload();
       await click('.ctas [data-route=files]');
       await click('.archive-actions summary');
-      await click('.archive-actions [data-a=library]');
+      await click('.archive-actions [data-a=criar]');
+      await click('#dlg [data-a=hbsub]');
       assert(await p.isVisible('.hub-dlg'));
       await click('.dlg-x');
       const old = await saved();
+      assert.equal(old.bonusRes.pv, 7);
+      assert.equal(old.theme, 'rosa_isthela');
       for (const confirm of [false, true]) {
         await click('.agent-options');
         await click('[data-a=bak]');
         assert(await p.isDisabled('#dlg [data-a=ok]'));
+        await p.fill('#bk', '{');
+        await click('#dlg [data-a=ok]');
+        assert(await p.isVisible('#dlg .load-warning'));
+        assert.deepEqual(await saved(), old);
         await p.fill('#bk', JSON.stringify({ ...old, personagem: 'Agente de teste' }));
         await click('#dlg [data-a=ok]');
         assert.equal((await saved()).personagem, old.personagem);

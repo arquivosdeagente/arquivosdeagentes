@@ -343,7 +343,7 @@ html body #dlg .dlg-head .dlg-x {
 }
 #dlg .backup-files {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-2);
   margin-bottom: var(--sp-3);
 }
@@ -396,8 +396,8 @@ html body #app .sec-hd > span::after {
   align-items: center;
 }
 #app .sk-row {
-  min-height: var(--h-action);
-  padding-block: 3px;
+  min-height: 44px;
+  padding-block: var(--sp-1);
 }
 #app .sk-name strong {
   line-height: 1.25;
@@ -426,6 +426,9 @@ html body #app .sec-hd > span::after {
     column-gap: var(--sp-1);
     padding-inline: 6px;
   }
+  #app .sk-name strong {
+    font-size: 12px;
+  }
   #app .sk-attr-wrap {
     padding-right: 0;
   }
@@ -441,6 +444,9 @@ html body #app .sec-hd > span::after {
     grid-template-columns: minmax(0, 1fr) 36px 46px 31px 30px;
     column-gap: 3px;
     padding-inline: var(--sp-1);
+  }
+  #app .sk-name strong {
+    font-size: 11.5px;
   }
 }
 html body #app .rit-main {
@@ -1134,9 +1140,9 @@ html body :is(#app, #dlg) .search-box:focus-within {
 }
 .stage #app .col-left .id-fields :is(input, .csel-btn) {
   min-height: 0;
-  height: var(--field-height, 28px);
+  height: var(--field-height, 26px);
   padding-block: 2px;
-  font-size: var(--fs-ctrl);
+  font-size: 12px;
 }
 .stage #app .col-left :is(.id-fields, .id-row-split) {
   row-gap: 2px;
@@ -1811,7 +1817,7 @@ html body #dlg.cat-dlg .cat-group i {
   gap: var(--sp-2);
   text-align: center;
   padding: var(--sp-6) var(--sp-4);
-  border: var(--bd-soft);
+  border: 1px dashed var(--line);
   border-radius: var(--r-panel);
   background: var(--empty-face);
   color: var(--muted);
@@ -1823,9 +1829,8 @@ html body #dlg.cat-dlg .cat-group i {
   font: 400 var(--fs-title-card)/1.4 var(--f-title);
 }
 .sheet-empty .arq-sym {
-  opacity: .64;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
 }
 #app .sk-row > .sk-tot {
   min-height: 28px;
@@ -1845,7 +1850,7 @@ html body #dlg.cat-dlg .cat-group i {
   font-weight: bold;
   color: var(--accent-hi);
 }
-#app :is(.status-strip, .rit-fil, .sub-tabs, .main-tabs) {
+#app :is(.status-strip, .rit-fil, .sub-tabs, .main-tabs, .sk-row) {
   border-radius: var(--r-panel);
 }
 
@@ -1854,7 +1859,7 @@ html body #dlg.cat-dlg .cat-group i {
 #dlg {
   --card-gap: var(--sp-2);
   --card-inset: var(--sp-3);
-  --card-height: 48px;
+  --card-height: 46px;
 }
 html body #app .col-right .xp-card {
   min-width: 0;

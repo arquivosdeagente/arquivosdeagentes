@@ -1,5 +1,3 @@
-import { skillPanel, skillRow, tabs, dialogView } from './views.js';
-import { archiveEntry, portrait } from './archive-view.js';
 import { createStore, idbLoad, STORAGE_KEY_V3 } from './storage.js';
 import { pentagramSVG } from './emblem.js';
 import { DEFAULT_THEME, THEMES, BG_STYLES, THEME_GROUPS, BG_GROUPS, BG_PRESETS } from "./themes.js";
@@ -656,7 +654,7 @@ function startSettings() {
   // Apenas as opções mutáveis precisam de cópia. Os itens mantêm a identidade
   // usada para expandir cartões e anotações na sessão.
   const preview = { ...S };
-  for (const key of ['bonusRes','cur','max','powers','customBars','customColors']) {
+  for (const key of ['bonusRes', 'cur', 'max', 'powers', 'customBars', 'customColors']) {
     if (S[key]) preview[key] = { ...S[key] };
   }
   settingsDraft = { original: S, preview };
@@ -665,7 +663,7 @@ function startSettings() {
 }
 function finishSettings(commit) {
   if (!settingsDraft) return;
-  const {original, preview} = settingsDraft;
+  const { original, preview } = settingsDraft;
   settingsDraft = null;
   if (commit || S !== preview) return;
   S = original;
@@ -676,10 +674,11 @@ function finishSettings(commit) {
 function readBonuses() {
   if (!$('#bpv')) return;
   const previous = max();
-  S.bonusRes = Object.fromEntries(['pv','pe','san'].map(key => [key, Math.trunc(Number($('#b'+key).value)) || 0]));
+  const resources = ['pv', 'pe', 'san'];
+  S.bonusRes = Object.fromEntries(resources.map((key) => [key, Math.trunc(+$('#b' + key).value) || 0]));
   if (!S.auto) return;
   const next = max();
-  for (const key of ['pv','pe','san']) {
+  for (const key of resources) {
     if (S.cur[key] == null || S.cur[key] === previous[key]) S.cur[key] = next[key];
   }
 }
@@ -1648,7 +1647,7 @@ function left() {
   return `
   <section class="col-left ${pSec === 'left' ? 'p-active' : ''}">
     <div class="id-wrap">
-      <button class="avatar" data-a="avatar" ${bgImg(S.avatar)} aria-label="Editar retrato" title="Editar retrato">${portrait(S.avatar)}</button>
+      <button class="avatar" data-a="avatar" ${bgImg(S.avatar)} title="Clique para enviar ou ajustar a imagem do personagem">${S.avatar ? '' : 'Retrato'}</button>
       <div class="id-fields">
         ${inp('jogador', S.jogador, 'placeholder="Jogador" aria-label="Jogador"')}
         ${inp('personagem', S.personagem, 'placeholder="Personagem" aria-label="Personagem"')}
@@ -1762,21 +1761,49 @@ const skillGutter =
       });
 
 function skills() {
-  const rows = [];
-  for (const [name] of SK) {
-    const skill = sk(name);
-    if (only && skill.t <= 0) continue;
-    rows.push(skillRow({
-      name,
-      dice: Number(S.attr[skill.a]) || 0,
-      tier: TRAIN_TIERS[skill.t],
-      tags: condTag(skill.a, name) + loadSkillTag(name),
-      attribute: makeCsel({ key: `sk.${name}.a`, val: skill.a, options: Object.keys(AT), variant: 'csel-attr' }),
-      bonus: inp(`sk.${name}.x`, skill.x, 'type="number" aria-label="Bônus extra"'),
-      total: tot(name),
-    }));
-  }
-  return skillPanel(pSec === 'mid', only, rows);
+  const list = SK.filter(([n]) => !only || sk(n).t > 0);
+  return `
+  <section class="col-mid ${pSec === 'mid' ? 'p-active' : ''}">
+    <div class="sub-tabs sub-tabs-sk" style="--i:${only ? 1 : 0}"><i class="mt-ind" aria-hidden="true"></i>
+      <button data-a="all" aria-pressed="${!only}" class="${only ? '' : 'on'}">TODAS AS PERÍCIAS</button>
+      <button data-a="only" aria-pressed="${only}" class="${only ? 'on' : ''}">APENAS TREINADAS</button>
+    </div>
+    <div class="sk-head">
+      <span>PERÍCIA</span>
+      <span>TREINO</span>
+      <span>ATRIBUTO</span>
+      <span>EXTRA</span>
+      <span>TOTAL</span>
+    </div>
+    <div class="sk-scroll" id="sc">
+      ${!list.length ? '<div class="sheet-empty" role="status"><b>Nenhuma perícia treinada</b><span>Em Todas as Perícias, toque na estrela para definir o treino.</span></div>' : ''}
+      ${list
+        .map(([n]) => {
+          const s = sk(n);
+          const av = Number(S.attr[s.a]) || 0;
+          const count = av > 0 ? Math.min(av, 10) : 2;
+          const zeroCls = av > 0 ? '' : ' zero';
+          const dots = `<i class="sk-die-ico${zeroCls}" role="img" aria-label="d20"></i>`.repeat(count);
+          const tier = TRAIN_TIERS[s.t];
+          return `
+        <div class="sk-row">
+          <button class="sk-name" data-a="skill" data-i="${n}" title="Rolar teste de ${n}">
+            <strong>${n}${condTag(sk(n).a, n)}${loadSkillTag(n)}</strong>
+            <span class="sk-dots">${dots}</span>
+          </button>
+          <button class="star-btn" data-a="train" data-i="${n}" title="${tier.name}" aria-label="${n}: ${tier.name}">
+            ${tier.svg}
+          </button>
+          <div class="sk-attr-wrap">
+            ${makeCsel({ key: `sk.${n}.a`, val: s.a, options: Object.keys(AT), variant: 'csel-attr' })}
+          </div>
+          <div class="sk-extra">${inp(`sk.${n}.x`, s.x, 'type="number" aria-label="Bônus extra"')}</div>
+          <div class="sk-tot">${tot(n)}</div>
+        </div>`;
+        })
+        .join('')}
+    </div>
+  </section>`;
 }
 
 /* 17-conjuracao */
@@ -2743,7 +2770,9 @@ function right() {
   const body = position < 0 ? '' : panelTabs[position][2]();
   return `
   <section class="col-right ${pSec === 'right' ? 'p-active' : ''}">
-    ${tabs('main-tabs', 'Ações da ficha', panelTabs.map(([key, label]) => [key,label]), position)}
+    <div class="main-tabs" style="--i:${Math.max(0, position)}"><i class="mt-ind" aria-hidden="true"></i>
+      ${panelTabs.map(([k, lbl]) => `<button data-a="tab" aria-pressed="${tab === k}" data-i="${k}" class="${tab === k ? 'on' : ''}">${lbl}</button>`).join('')}
+    </div>
     ${body}
   </section>`;
 }
@@ -3320,7 +3349,17 @@ function modal(title, body, okFn, opts = {}) {
   const keepTop =
     dlg.open && dlg.dataset.title === title ? dlg.querySelector('.dlg-body')?.scrollTop || 0 : 0;
   dlg.dataset.title = title;
-  dlg.innerHTML = dialogView(title, body, Boolean(okFn), opts);
+  dlg.innerHTML = `
+    <header class="dlg-head">
+      <h3 id="dialogTitle">${title}</h3>
+      <button type="button" class="dlg-x" data-a="close" aria-label="Fechar janela">✕</button>
+    </header>
+    <div class="dlg-body">${body}</div>
+    ${opts.catalog ? '<span class="catalog-notice" role="status"></span>' : `
+    <footer class="dlg-foot">
+      <button type="button" data-a="close">${opts.closeLabel || (okFn ? 'Cancelar' : 'Fechar')}</button>
+      ${okFn ? `<button type="button" data-a="ok" class="primary${opts.danger ? ' danger' : ''}">${opts.okLabel || 'Salvar'}</button>` : ''}
+    </footer>`}`;
   onModalOk = okFn;
   dlg.classList.toggle('is-danger', !!opts.danger);
   dlg.classList.toggle('is-sm', opts.size === 'sm');
@@ -3398,7 +3437,6 @@ function updateArchiveActions(empty) {
   toolsMenu.open = false;
   const action = (name) => $('#archive [data-a="' + name + '"]');
   const create = action('criar');
-  $('#archive [data-a=library]').hidden = empty;
   const label = empty ? 'Minha biblioteca' : 'Criar conteúdo';
   create.querySelector('span').textContent = label;
   create.setAttribute('aria-label', empty ? label : 'Criar');
@@ -3432,12 +3470,40 @@ function archiveCards() {
     : `${slots.length} ${slots.length === 1 ? 'ficha' : 'fichas'}`;
   $('#archiveGrid').innerHTML =
     slots
-      .map((sheet, index) => archiveEntry(sheet, index, {
-        avatar: bgImg(sheet.avatar),
-        level: progressLabel(sheet),
-        className: classSummary(sheet),
-        bars: resourceSummary(sheet),
-      }))
+      .map((a, index) => {
+        const name = String(a.personagem || '').trim() || 'Agente sem nome';
+        const avatar = bgImg(a.avatar);
+        const date = new Date(a.ts);
+        return `<article class="agent-entry">
+      <div class="agent-identity">
+        <span class="avatar portrait" aria-hidden="true" ${avatar}>${avatar ? '' : '<span class="arq-sym"></span>'}</span>
+        <div class="agent-details">
+          <b>${esc(name)}</b>
+          <span class="agent-level">${esc(progressLabel(a))}</span>
+          <em>${esc(classSummary(a))}</em>
+          ${a.jogador ? `<small>Jogador · ${esc(a.jogador)}</small>` : ''}
+        </div>
+      </div>
+      ${resourceSummary(a)}
+      <div class="agent-stamp">
+        ${a.ts && Number.isFinite(date.getTime()) ? `<time datetime="${date.toISOString()}">Editada em ${date.toLocaleDateString('pt-BR')}</time>` : ''}
+        <details class="attribute-preview">
+          <summary><span class="wide-title">Atributos</span><span class="compact-title">Detalhes</span>${arrowIcon}</summary>
+          <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
+            ${pentagramSVG(false, {index, attr: a.attr})}
+          </div>
+        </details>
+      </div>
+      <div class="agent-actions">
+        <button type="button" class="agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">Abrir ficha
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" title="Opções" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>
+        </button>
+      </div>
+    </article>`;
+      })
       .join('') ||
     '<p class="archive-empty"><strong>Nenhum agente encontrado.</strong>Tente outro nome, classe ou palavra.</p>';
 }
@@ -3489,7 +3555,7 @@ function openAgent() {
   root.classList.remove('switch-agent');
 }
 function openCreationModal() {
-  catalogModal('Minha biblioteca', hbBodyHtml());
+  catalogModal('Central de Criação', hbBodyHtml());
   $('#dlg').classList.add('hub-dlg');
 }
 
@@ -3516,7 +3582,7 @@ function openAgentOptions(sheet) {
     `
     <div class="agent-menu">
       <div class="item-card agent-menu-id">
-        <span class="agent-menu-avatar" aria-hidden="true" ${avatar}>${portrait(avatar)}</span>
+        <span class="agent-menu-avatar" aria-hidden="true" ${avatar}>${avatar ? '' : esc(([...String(name)][0] || '').toUpperCase())}</span>
         <div><strong class="agent-menu-name">${esc(name)}</strong><span class="agent-menu-meta">${esc(sheet.classe)} · ${esc(progress)}</span></div>
       </div>
       <section class="agent-menu-group" aria-labelledby="agentMenuBackup">
@@ -3546,6 +3612,7 @@ function openAgentOptions(sheet) {
       </section>
     </div>`,
     null,
+    { closeLabel: 'Fechar' },
   );
 }
 
@@ -3719,7 +3786,7 @@ function openForm(list, idx) {
         if (list === 'anot' && k === 'desc') {
           return `<div class="form-span-2 an-field"><span>${label}</span>
         <div id="f_desc" class="an-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da anotação" data-ph="Escreva aqui. Toque no ponto do texto e adicione uma imagem.">${anotHtml(formState, true)}</div>
-        <button type="button" class="mini-btn an-add" id="anAdd" aria-label="Adicionar imagem">Adicionar imagem</button>
+        <button type="button" class="mini-btn an-add" id="anAdd" aria-label="Adicionar imagem" title="Adicionar imagem">Adicionar</button>
         <input type="file" id="anFile" accept="image/*" hidden></div>`;
         }
         if (Array.isArray(type)) {
@@ -5120,6 +5187,7 @@ function nuvemTela(focusTarget) {
       }
     </div>`,
     null,
+    { closeLabel: 'Fechar' },
   );
   const panel = $('#cloudPanel');
   if (focusAction)
@@ -5166,6 +5234,7 @@ function abrirImportacaoCodigo() {
       <button type="button" class="slot-action-card accent" data-a="nuvimportar">Importar ficha</button>
     </div>`,
     null,
+    { closeLabel: 'Fechar' },
   );
   const panel = $('#cloudImportPanel');
   panel.addEventListener('keydown', (event) => {
@@ -5435,8 +5504,8 @@ Object.assign(ACTIONS, {
       return;
     }
     modal(
-      `Excluir a ficha de ${esc(target.personagem || 'Agente sem nome')}?`,
-      confirmBody('Esta ação excluirá permanentemente a ficha selecionada.'),
+      `Excluir Slot: ${esc(target.personagem || 'Agente sem Nome')}?`,
+      confirmBody('Esta ação removerá permanentemente este agente dos seus slots salvos no navegador.'),
       () => {
         Store.deleteSlot(id);
         S = currentOrDefaults();
@@ -5451,7 +5520,6 @@ Object.assign(ACTIONS, {
 
 /* 47-ferramentas */
 Object.assign(ACTIONS, {
-  library: openCreationModal,
   criar: () => {
     if (!Store.slots.length) return openCreationModal();
     modal(
@@ -5469,6 +5537,7 @@ Object.assign(ACTIONS, {
       <button type="button" data-a="hbnew" data-l="trilhas"><span><b>Trilha</b><small>Criar habilidades por NEX na biblioteca</small></span></button>
     </div>`,
       null,
+      { closeLabel: 'Fechar' },
     );
   },
   fullscreen: async () => {
@@ -6385,9 +6454,9 @@ Object.assign(ACTIONS, {
           <div class="cfg-field" style="margin-bottom:0">
             <div class="cfg-lbl">Bônus permanentes<small>Itens, maldições, idade…</small></div>
             <div class="bonus-3">
-              <div><small>PV</small><input id="bpv" type="number" value="${bRes.pv || 0}"></div>
-              <div><small>PE</small><input id="bpe" type="number" value="${bRes.pe || 0}"></div>
-              <div><small>${S.noSan ? 'PD' : 'SAN'}</small><input id="bsan" type="number" value="${bRes.san || 0}"></div>
+              <div><small>PV</small><input id="bpv" type="number" aria-label="Bônus de vida" value="${bRes.pv || 0}"></div>
+              <div><small>PE</small><input id="bpe" type="number" aria-label="Bônus de esforço" value="${bRes.pe || 0}"></div>
+              <div><small>${S.noSan ? 'PD' : 'SAN'}</small><input id="bsan" type="number" aria-label="${S.noSan ? 'Bônus de determinação' : 'Bônus de sanidade'}" value="${bRes.san || 0}"></div>
             </div>
           </div>
         </div>
@@ -6408,7 +6477,7 @@ Object.assign(ACTIONS, {
     }
 
     modal(
-      'Configurações da ficha',
+      'Configurações',
       `
       <div class="cfg-tabs">
         <button type="button" class="cfg-tab-btn ${cTab === 'cores' ? 'on' : ''}" data-a="cfgtab" data-i="cores">Cores</button>
@@ -6477,25 +6546,31 @@ Object.assign(ACTIONS, {
           const next = sanitizeSheet(parsed);
           const current = S;
           next.id = current.id;
-          modal('Substituir ficha?', confirmBody(
-            `A ficha “${esc(current.personagem || 'Agente sem nome')}” será substituída por “${esc(next.personagem || 'Agente sem nome')}”. Baixe uma cópia antes de continuar.`),
+          modal(
+            'Substituir ficha?',
+            confirmBody(
+              `A ficha “${esc(current.personagem || 'Agente sem nome')}” será substituída por “${esc(next.personagem || 'Agente sem nome')}”. Esta ação é permanente.`,
+            ),
             () => {
               if (S !== current) return false;
               S = next;
             },
-            {size:'sm', danger:true, okLabel:'Substituir ficha'});
+            { size: 'sm', danger: true, okLabel: 'Substituir ficha' },
+          );
           return false;
         } catch (e) {
           showIssue('JSON inválido. A ficha foi mantida.');
           return false;
         }
       },
-      {okLabel:'Revisar restauração'},
+      { okLabel: 'Revisar restauração' },
     );
     const input = $('#bk');
     const review = $('#dlg [data-a=ok]');
     review.disabled = true;
-    input.oninput = () => { review.disabled = !input.value.trim() || input.value === original; };
+    input.oninput = () => {
+      review.disabled = !input.value.trim() || input.value === original;
+    };
   },
   bakdl: () => {
     downloadJsonFile(S, `ficha_${slugifyName(S.personagem)}.json`);

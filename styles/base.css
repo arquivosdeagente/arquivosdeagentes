@@ -221,7 +221,7 @@ body {
   place-items: center;
 }
 .stage #app .pentagram-box {
-  width: min(100cqw, 105cqh, 370px);
+  width: min(100cqw, 105cqh, 316px);
   height: auto;
   aspect-ratio: 288/274;
   container: wheel / inline-size;
@@ -247,13 +247,6 @@ body {
 }
 .stage[data-view='single'] #app > section:not(.p-active) {
   display: none;
-}
-@media (orientation: portrait) and (min-height: 900px) {
-  .stage[data-view='dual'] #app .col-left > .attribute-space {
-    flex-grow: 0;
-    height: min(43dvh, 420px);
-    margin-block: auto;
-  }
 }
 .stage[data-view='dual'] {
   --profile: minmax(290px, 38fr);
@@ -547,7 +540,7 @@ body {
   flex: none;
   border-radius: 50%;
   background: var(--avatar-bg) center/cover no-repeat;
-  border: var(--bd-ctrl);
+  border: 2px solid rgba(255, 255, 255, 0.26);
   display: grid;
   place-items: center;
   font-size: 11px;
@@ -559,11 +552,6 @@ body {
   transition:
     border-color var(--motion-ui),
     transform var(--motion-ui);
-}
-.avatar .arq-sym, .agent-menu-avatar .arq-sym {
-  width: 58%;
-  height: 58%;
-  opacity: .78;
 }
 .avatar:hover {
   border-color: var(--accent-hi);
@@ -951,9 +939,8 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 50px 58px 44px 44px;
   text-align: center;
-  background: var(--bg-well);
-  border: 1px solid transparent;
-  border-bottom: var(--bd-soft);
+  background: var(--row);
+  border: var(--bd-ctrl);
   flex: none;
 }
 .sk-row:hover {
@@ -963,10 +950,9 @@ body {
 .sk-name {
   text-align: left;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 3px var(--sp-2);
-  min-height: 36px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
 }
 .sk-name strong {
   font-size: 13.5px;

@@ -27,7 +27,7 @@
   --icon-stroke: 1.8;
   --fs-copy: 13px;
   --leading-copy: 1.5;
-  --h-search: 44px;
+  --h-search: 41px;
   --btn-font: 700 var(--fs-ctrl)/1.25 var(--f-body);
   --field-font: 400 16px/1.35 var(--f-body);
   --focus-ring: 2px solid var(--accent-hi);
@@ -73,7 +73,7 @@
   --f-title: 'Special Elite', 'Courier New', ui-monospace, monospace;
   --f-body: 'Courier Prime', 'Courier New', ui-monospace, monospace;
   --fs-ctrl: 13px;
-  --fs-title-window: 16px;
+  --fs-title-window: 15px;
   --fs-title-card: 18px;
   --fs-title-section: 13px;
   --fw-ctrl: 600;
@@ -83,8 +83,8 @@
   --ls-tab: 0.06em;
   --ls-window: 0.07em;
   /* raios */
-  --r-ctrl: 6px; /* botões, campos, abas, linhas */
-  --r-panel: 10px; /* painéis, cartões, janelas */
+  --r-ctrl: 5px; /* botões, campos, abas, linhas */
+  --r-panel: 8px; /* painéis, cartões, janelas */
   --r-pill: 999px;
   /* alturas */
   --h-ctrl: 38px; /* botões de ação e campos */
@@ -95,7 +95,7 @@
   --bd-ctrl: var(--bw) solid var(--line);
   --bd-soft: var(--bw) solid var(--line-soft);
   /* fundos */
-  --bg-ctrl: rgba(255, 255, 255, 0.055);
+  --bg-ctrl: rgba(255, 255, 255, 0.07);
   --bg-field: rgba(0, 0, 0, 0.32);
   --bg-card: rgba(255, 255, 255, 0.047);
   --bg-well: rgba(0, 0, 0, 0.3);
@@ -107,7 +107,7 @@
   --sp-4: 16px;
   --page-width: min(92%, 1240px);
   --page-gap: clamp(12px, 1.4vw, 20px);
-  --record-face: linear-gradient(105deg, var(--row), transparent 60%), var(--panel);
+  --record-face: linear-gradient(128deg, var(--row), transparent 75%), var(--panel);
   --pad-ctrl-x: 12px;
   --pad-field-x: 10px;
   --pad-panel: 12px;
@@ -121,7 +121,7 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.35);
   --shadow-2: 0 10px 32px rgba(0, 0, 0, 0.55);
-  --hair: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --hair: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
   --f-ordem: var(--f-title);
   --f-nav: var(--f-title);
@@ -257,15 +257,6 @@
   border: var(--bd-ctrl);
   border-radius: var(--r-ctrl);
   font: 400 16px/1 var(--f-body);
-}
-#dlg .dlg-x svg, :is(#portal #panel, #op-account-dialog) .window-heading button svg {
-  width: var(--icon-action);
-  height: var(--icon-action);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--icon-stroke);
-  stroke-linecap: round;
-  pointer-events: none;
 }
 :is(#portal #panel, #op-account-dialog) .window-heading button:hover {
   border-color: var(--accent-hi);
