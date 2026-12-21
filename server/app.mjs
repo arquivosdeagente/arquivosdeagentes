@@ -49,7 +49,7 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
     );`);
   const byCode=db.prepare('SELECT * FROM fichas WHERE codigo=?');
   const resources = new Map([
-    'home.js','home.css','evidence.webp','barlow.ttf','index.html','backup-schema.js','backup-config.js','accounts.js','account-config.js','accounts.css',
+    'home.js','home.css','index.html','backup-schema.js','backup-config.js','accounts.js','account-config.js','accounts.css',
     'vendor/supabase.min.js','public-state.js','public-state.css','dev.html','recuperar.html',
     'dev/central.css','dev/main.js','dev/transition.js','dev/ui.js','dev/lists.js','dev/controls.js','dev/overview.js',
     'dev/recovery.js','dev/font0.woff2','dev/font1.woff2','dev/font2.woff2','dev/ordem.png',
@@ -125,7 +125,7 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
       const asset=resources.get(path==='/'?'/index.html':path);
       if(method==='GET' && asset){
         res.setHeader('Content-Security-Policy',policy);
-        const types={webp:'image/webp',ttf:'font/ttf',js:'text/javascript',css:'text/css',png:'image/png',woff2:'font/woff2'};
+        const types={js:'text/javascript',css:'text/css',png:'image/png',woff2:'font/woff2'};
         res.setHeader('Content-Type',types[path.split('.').pop()]||'text/html; charset=utf-8');
         return res.end(asset);
       }

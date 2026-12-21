@@ -28,19 +28,19 @@ const cards = [
   ['import', 'Importar Ficha', 'Recupere personagens via JSON ou código de compartilhamento.'],
   ['settings', 'Configurações', 'Personalize sua experiência.'],
 ];
-const brand = '<img src="./dev/ordem.png" alt=""> <span>Arquivos <small>de Agentes</small></span>';
+const brand = '<span class="arq-sym" aria-hidden="true"></span><span><small>Ordem Paranormal</small><strong>Arquivos de Agentes</strong></span>';
 const nav = ['home', 'files', 'games', 'books', 'news', 'settings']
   .map((k, i) =>
     btn(k, ['Início', 'Minhas Fichas', 'Campanhas', 'Biblioteca', 'Atualizações', 'Configurações'][i]),
   )
   .join('');
-home.innerHTML = `<header><div class="wrap">${btn('menu', icon('menu'), 'burger')}${btn('home', brand, 'brand')}<nav>${nav}</nav><div id="identity">${btn('account', 'Entrar')}</div></div></header>
-<section class="hero"><div class="fog"></div><div class="dust"></div><div class="sigil" aria-hidden="true">✧</div><div class="wrap">
+home.innerHTML = `<header><div class="wrap">${btn('menu', icon('menu') + '<span>Menu</span>', 'burger')}${btn('home', brand, 'brand')}<nav>${nav}</nav><div id="identity">${btn('account', 'Entrar')}</div></div></header>
+<section class="hero"><div class="fog"></div><div class="dust"></div><div class="wrap"><div class="sigil" aria-hidden="true">${api.emblem()}</div>
 <div class="eyebrow">Sistema de gerenciamento de agentes</div>
-<h1>O IMPOSSÍVEL<br>É <span>REAL.</span></h1>
+<h1>O IMPOSSÍVEL<br>É REAL.</h1>
 <p>Crie seus agentes, organize suas campanhas e enfrente os mistérios do Outro Lado.</p>
-<div class="ctas">${btn('new', icon('plus') + 'Criar Personagem', 'red')}${btn('files', icon('files') + 'Minhas Fichas')}</div>
-<div class="authorized">◈ &nbsp; Acesso autorizado</div>${btn('audio', icon('sound'), 'audio')}</div></section>
+<div class="ctas">${btn('new', icon('plus') + 'Criar Personagem', 'primary')}${btn('files', icon('files') + 'Minhas Fichas')}</div>
+<div class="authorized">Acesso autorizado</div>${btn('audio', icon('sound'), 'audio')}</div></section>
 <div class="wrap">
 <section><h2>Acesso rápido</h2><div class="tiles">${cards.map(([id, title, subtitle]) => btn(id, icon(id) + `<span><strong>${title}</strong>${subtitle}</span>` + icon('arrow'), 'tile')).join('')}</div></section>
 <section id="recent"></section>
@@ -122,7 +122,7 @@ function recent() {
    })
    .join('')}
  ${a.ts ? 'Alterada em ' + new Date(a.ts).toLocaleString('pt-BR') : ''}
- ${btn('agent:' + h(a.id), 'Continuar', 'red')}</article>`;
+ ${btn('agent:' + h(a.id), 'Continuar', 'primary')}</article>`;
       })
       .join('') ||
       (state.scope
@@ -143,8 +143,8 @@ function render() {
         `<span>${/^data:image\//.test(avatar) ? `<img src="${h(avatar)}" alt="">` : h(name[0])}</span>${h(name)} ▾`,
         'profile',
       )
-    : btn('account', 'Entrar', status?.settings.signup ? '' : 'red') +
-      (status?.settings.signup ? btn('signup', 'Criar Conta', 'red') : '');
+    : btn('account', 'Entrar', status?.settings.signup ? '' : 'primary') +
+      (status?.settings.signup ? btn('signup', 'Criar Conta', 'primary') : '');
   $('.profile')?.setAttribute('aria-label', 'Minha conta');
   const code =
     !status || !navigator.onLine ? 0 : status.maintenance ? 4 : status.plan ? 3 : status.slow ? 2 : 1;
@@ -264,7 +264,7 @@ function games(index = -1) {
   show(
     'Campanhas',
     `<p>${owner ? 'Sincronizadas com sua conta.' : 'Salvas apenas neste navegador como visitante.'}</p>${list.map((v, i) => `<article><strong>${h(v.title)}</strong>${h(v.players)}<p>${h(v.sessions)}</p>${btn('edit:' + i, 'Editar')}${btn('delete:' + i, 'Excluir')}</article>`).join('') || 'Nenhuma campanha cadastrada.'}
- <form><label>Nome da campanha<input name="title" required maxlength="100" value="${h(g.title)}"></label><label>Jogadores<input name="players" maxlength="500" value="${h(g.players)}"></label><label>Sessões e datas<textarea name="sessions" maxlength="4000">${h(g.sessions)}</textarea></label><button class="red">${index < 0 ? 'Criar campanha' : 'Salvar alterações'}</button></form>`,
+ <form><label>Nome da campanha<input name="title" required maxlength="100" value="${h(g.title)}"></label><label>Jogadores<input name="players" maxlength="500" value="${h(g.players)}"></label><label>Sessões e datas<textarea name="sessions" maxlength="4000">${h(g.sessions)}</textarea></label><button class="primary">${index < 0 ? 'Criar campanha' : 'Salvar alterações'}</button></form>`,
   );
   $('#panel form').onsubmit = (e) => {
     e.preventDefault();
@@ -295,7 +295,7 @@ const info = {
   ],
   credits: [
     'Créditos',
-    'Ordem Paranormal RPG é uma criação de Cellbit. Arquivos de Agentes é um projeto independente de fãs. Tipografia Barlow Condensed por Jeremy Tribby.',
+    'Ordem Paranormal RPG é uma criação de Cellbit. Arquivos de Agentes é um projeto independente de fãs.',
   ],
 };
 home.onclick = (e) => {
@@ -323,7 +323,7 @@ home.onclick = (e) => {
   else if (id === 'settings') {
     show(
       'Configurações',
-      `<label><input type="checkbox" id="fx" ${!prefs.still ? 'checked' : ''}> Efeitos visuais</label><p>O movimento reduzido do dispositivo tem prioridade.</p>${btn('audio', audio ? 'Desativar som ambiente' : 'Ativar som ambiente')}${owner ? `<form><label>Nome de exibição<input name="displayName" maxlength="36" value="${h(prefs.displayName)}"></label><label>Foto de perfil<input type="file" accept="image/jpeg,image/webp,image/png"></label><button class="red">Salvar perfil</button></form>` : ''}`,
+      `<label><input type="checkbox" id="fx" ${!prefs.still ? 'checked' : ''}> Efeitos visuais</label><p>O movimento reduzido do dispositivo tem prioridade.</p>${btn('audio', audio ? 'Desativar som ambiente' : 'Ativar som ambiente')}${owner ? `<form><label>Nome de exibição<input name="displayName" maxlength="36" value="${h(prefs.displayName)}"></label><label>Foto de perfil<input type="file" accept="image/jpeg,image/webp,image/png"></label><button class="primary">Salvar perfil</button></form>` : ''}`,
     );
     if (owner)
       $('#panel form').onsubmit = async (ev) => {
