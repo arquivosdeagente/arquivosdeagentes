@@ -237,7 +237,7 @@ async function run() {
     await page.click('[data-a=settheme][data-i=carmesim]');
     await page.click('[data-a=cfgtab][data-i=tela]');
     await page.click('[data-a=bgpreset][data-i=floresta]');
-    await page.keyboard.press('Escape');
+    await page.click('#dlg [data-a=ok]');
     await page.waitForFunction(() =>
       performance.getEntriesByType('resource').some((r) => r.name.includes('bg-floresta-wide.webp')),
     );

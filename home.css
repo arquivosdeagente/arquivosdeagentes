@@ -142,50 +142,43 @@
 }
 
 #portal nav {
-  gap: clamp(12px, 1.65vw, 28px);
-}
-#portal nav svg {
-  display: none;
+  gap: clamp(12px, 1.55vw, 28px);
 }
 #portal nav button {
+  background: none;
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-  font: 700 14px/1.35 var(--f-body);
-  white-space: nowrap;
+  color: var(--soft-text);
+  position: relative;
+}
+#portal nav svg,
+#portal .burger,
+#portal .burger span,
+#portal .tile .short-label,
+#portal #panel .menu-sound {
+  display: none;
 }
 #portal nav button:first-child {
-  box-shadow: inset 0 -2px var(--accent-hi);
-  color: var(--text);
+  color: var(--accent-hi);
 }
-#portal nav button:hover,
-#portal button.brand:hover {
-  color: var(--text);
-  background: transparent;
+#portal nav button:first-child::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: currentColor;
+}
+#portal button:hover {
+  border-color: var(--accent);
+  color: var(--accent-hi);
 }
 #portal button.primary {
   color: var(--tab-active-fg);
   background: var(--tab-active-bg);
-  border-color: var(--tab-active-bg);
-}
-#portal .burger {
-  display: none;
-}
-#portal .burger span {
-  position: absolute;
-  clip-path: inset(100%);
-}
-#portal button:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-hi);
-  color: var(--text);
+  border-color: transparent;
 }
 #portal button.primary:hover {
-  background: var(--tab-active-bg);
-  color: var(--tab-active-fg);
-  filter: brightness(1.12);
+  filter: brightness(1.1);
 }
 #portal #identity .profile {
   max-width: 155px;
@@ -210,28 +203,49 @@
   flex: none;
 }
 
-/* Capa */
+/* A marca e o limbo compartilham a mesma origem, em todas as proporções. */
 #portal .hero {
-  position: relative;
-  background: var(--bg);
+  --seal: clamp(280px, 34vw, 480px);
+  --axis: calc(50% + min(23vw, 310px));
+  --level: 50%;
   isolation: isolate;
   overflow: hidden;
+  position: relative;
+  background:
+    radial-gradient(ellipse at var(--axis) var(--level), var(--accent-soft), transparent 49%), var(--bg);
+}
+#portal .hero::before,
+#portal .seal-frame {
+  position: absolute;
+  top: var(--level);
+  left: var(--axis);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: -1;
+  aspect-ratio: 1;
 }
 #portal .hero::before {
   content: '';
-  position: absolute;
-  z-index: -1;
-  width: clamp(192px, 22vw, 312px);
-  aspect-ratio: 1;
-  left: calc(50% + var(--spread) / 4);
-  top: 50%;
-  transform: translate(-50%, -50%);
-  background: url('./dev/ordem.png') center / contain no-repeat;
-  opacity: 0.95;
+  width: calc(var(--seal) * 0.65);
+  background: url('./dev/ordem.png') center/contain no-repeat;
+  mix-blend-mode: screen;
+}
+#portal .seal-frame {
+  width: var(--seal);
+  color: var(--accent-hi);
+  opacity: 0.46;
+}
+#portal .dial {
+  animation: orbit 210s linear infinite;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
 }
 #portal .hero .wrap {
-  padding-block: clamp(56px, 5.35vw, 84px);
-  animation: rise var(--motion-ui) ease-out;
+  padding-block: clamp(56px, 5.6vw, 90px);
+  animation: rise 180ms ease-out;
 }
 #portal .eyebrow,
 #portal article small,
@@ -244,79 +258,107 @@
 }
 #portal .eyebrow {
   display: flex;
-  gap: 12px;
   align-items: center;
+  gap: 12px;
+  color: var(--accent-hi);
 }
 #portal .eyebrow::before {
   content: '';
   width: 32px;
-  height: 2px;
-  background: var(--accent-hi);
+  height: 1px;
+  background: currentColor;
 }
 #portal h1 {
-  font: 400 clamp(52px, 5.5vw, 86px)/1.01 var(--f-title);
+  font: 400 clamp(48px, 5.65vw, 84px)/1.02 var(--f-title);
   letter-spacing: -0.045em;
   color: var(--text);
-  margin: 24px 0 12px;
-  animation: glitch 22s infinite;
+  margin: 28px 0 12px;
+  animation: glitch 30s infinite;
 }
 #portal h1 span {
   color: var(--accent-hi);
 }
 #portal .hero p {
-  max-width: min(43%, 470px);
-  font-size: 17px;
+  max-width: min(47%, 485px);
+  font: 400 18px/1.5 var(--f-body);
   color: var(--soft-text);
   margin: 0 0 28px;
 }
 #portal .ctas button {
-  min-height: 48px;
-  padding: 10px 21px;
-  font-size: 15px;
+  min-height: 50px;
+  padding: 12px 22px;
+  font-size: 16px;
 }
 #portal .ctas button:not(.primary) {
-  background: #111c;
-  border-color: #ffffff55;
-}
-#portal .ctas button:not(.primary):hover {
-  border-color: var(--accent-hi);
+  background: var(--bg-card);
+  border-color: var(--line);
 }
 #portal .shortcuts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-block: var(--bd-ctrl);
-  padding-block: 20px;
+  padding: 16px 0;
 }
 #portal .tile {
-  border: 0;
-  border-radius: 0;
-  justify-content: flex-start;
-  gap: 16px;
-  padding: 12px clamp(14px, 2vw, 32px);
+  gap: 14px;
+  padding: 14px clamp(12px, 2vw, 32px);
   font: 400 18px/1.3 var(--f-title);
+  border: none;
+  border-radius: 0;
   background: none;
+  justify-content: flex-start;
 }
 #portal .tile + .tile {
-  border-left: var(--bd-ctrl);
+  border-left: var(--bd-soft);
 }
 #portal .tile svg:first-child {
+  width: 24px;
+  height: 24px;
   color: var(--accent-hi);
-  width: 28px;
-  height: 28px;
-  stroke-width: 1.45;
+  stroke-width: 1.5;
 }
 #portal .tile svg:last-child {
-  margin-left: auto;
   width: 14px;
+  margin-left: auto;
   color: var(--muted);
 }
-#portal .tile:active {
-  background: var(--row);
+#portal .tile:hover {
+  background: var(--bg-card);
 }
-@media (hover: hover) {
-  #portal .tile:hover {
-    background: var(--row);
-  }
+#panel .choice-list,
+#panel .campaign-tools {
+  display: grid;
+  gap: var(--sp-2);
+}
+#panel .choice-list button {
+  justify-content: flex-start;
+}
+#panel .campaign-tools {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 12px;
+}
+#panel .campaign-tools button {
+  margin: 0;
+}
+#panel .danger {
+  color: #ffb4af;
+  border-color: #a65c59;
+  background: #451a1938;
+}
+
+#panel .edit-heading {
+  font: var(--font-brand);
+  overflow-wrap: anywhere;
+}
+#panel .campaign-list {
+  display: grid;
+  gap: 12px;
+}
+#panel .campaign-list article {
+  margin: 0;
+}
+#panel .campaign-list p {
+  margin: 4px 0;
 }
 #portal :is(#recent, #bulletins) {
   margin-top: 36px;
@@ -415,7 +457,29 @@
   padding: 4px 16px 16px;
 }
 #portal #results summary {
-  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: var(--h-action);
+  padding: var(--sp-3);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+#portal #results summary::-webkit-details-marker {
+  display: none;
+}
+#portal #results summary svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  width: var(--icon-sm);
+  flex: none;
+  transform: rotate(90deg);
+  transition: transform var(--motion-ui);
+}
+#portal #results details[open] svg {
+  transform: rotate(-90deg);
 }
 #portal [role='alert']:empty {
   display: none;
@@ -591,18 +655,18 @@
     transform: translateY(8px);
   }
 }
+
 @keyframes glitch {
   0%,
-  96%,
-  97%,
+  98%,
+  99%,
   100% {
-    transform: none;
+    opacity: 1;
   }
-  96.4% {
-    transform: translateX(2px) skew(-2deg);
+  98.5% {
+    opacity: 0.78;
   }
 }
-
 @media (max-width: 1250px) {
   #portal nav {
     display: none;
@@ -618,38 +682,31 @@
   #portal .tile {
     font-size: 16px;
     gap: 10px;
+    padding-inline: 12px;
   }
 }
 @media (max-width: 960px) {
   #portal .hero .wrap {
-    padding-block: 48px;
+    padding-block: 44px;
   }
   #portal .hero p {
     font-size: 16px;
     max-width: 49%;
   }
   #portal .ctas button {
-    padding: 10px 12px;
     font-size: 14px;
-  }
-  #portal .shortcuts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 12px 0;
-  }
-  #portal .tile:nth-child(odd) {
-    border: 0;
+    padding: 10px 12px;
   }
   #portal .tiles {
     grid-template-columns: 1fr;
   }
-  #portal footer .links {
-    gap: 0 16px;
+  #portal .tile svg:last-child {
+    display: none;
   }
-}
-#portal .seal-frame,
-#portal .tile .short-label,
-#portal #panel .menu-sound {
-  display: none;
+  #portal .tile {
+    justify-content: center;
+    font-size: 15px;
+  }
 }
 @media (max-width: 740px) {
   :is(#portal, #archive) {
@@ -735,103 +792,59 @@
     width: 34px;
     height: 34px;
   }
+
   #portal .hero {
-    --seal: clamp(130px, 38vw, 164px);
-    --seal-gap: clamp(16px, 5vw, 26px);
+    --seal: clamp(140px, 42vw, 184px);
+    --axis: 50%;
+    --level: calc(14px + var(--seal)/2);
     text-align: center;
-    background: radial-gradient(ellipse 65% 48% at 50% 16%, var(--row) 0%, transparent 100%), var(--bg);
-  }
-  #portal .hero::before {
-    width: calc(var(--seal) * 0.59);
-    left: 50%;
-    top: calc(var(--seal-gap) + var(--seal) / 2);
-  }
-  #portal .seal-frame {
-    display: block;
-    height: var(--seal);
-    width: 100%;
-    margin: var(--seal-gap) auto 12px;
-    color: var(--accent-hi);
-    opacity: 0.38;
   }
   #portal .hero .wrap {
-    padding: 0 0 26px;
+    padding: calc(var(--seal) + 28px) 0 24px;
   }
   #portal .eyebrow {
     display: none;
   }
   #portal h1 {
-    margin: 0 auto 12px;
-    font-size: clamp(40px, 12.5vw, 60px);
-    line-height: 1.03;
-    letter-spacing: -0.04em;
+    font-size: clamp(38px, 11.7vw, 58px);
+    margin: 0 0 10px;
   }
   #portal .hero p {
+    font-size: 15px;
     max-width: 36ch;
-    margin: 0 auto 24px;
-    font-size: clamp(14px, 3.9vw, 16px);
-    line-height: 1.45;
-    text-wrap: balance;
+    margin: 0 auto 20px;
   }
   #portal .ctas {
     display: grid;
-    gap: 10px;
-    max-width: 390px;
-    margin-inline: auto;
+    gap: 8px;
   }
   #portal .ctas button {
-    font-size: 16px;
-    gap: 12px;
-    min-height: 50px;
-  }
-  #portal .ctas button:not(.primary) {
-    background: var(--bg-card);
-    border: var(--bd-ctrl);
-  }
-  #portal .ctas svg {
-    width: 20px;
-    height: 20px;
+    min-height: 46px;
+    font-size: 15px;
   }
   #portal .shortcuts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-block: 16px;
-    border-top: 0;
-    border-bottom: var(--bd-soft);
+    padding: 12px 0;
   }
   #portal .tile {
     flex-direction: column;
-    justify-content: center;
+    gap: 8px;
     padding: 6px 0;
-    gap: 10px;
-    min-height: 68px;
-    font: 400 clamp(11px, 3.1vw, 14px)/1.2 var(--f-body);
-    color: var(--text);
+    font: 700 clamp(11px, 3vw, 14px)/1.25 var(--f-body);
   }
-  #portal .tile + .tile {
-    border-left: var(--bd-soft);
-  }
-  #portal .tile svg:first-child {
-    width: 26px;
-    height: 26px;
-  }
-  #portal .tile svg:last-child,
   #portal .tile .full-label {
     display: none;
   }
   #portal .tile .short-label {
     display: inline;
   }
-  #portal :is(#recent, #bulletins) {
-    margin-top: 24px;
-    gap: 6px;
-  }
-  #portal .wrap h2 {
-    font-size: 20px;
+  #portal .tile svg:first-child {
+    width: 22px;
+    height: 22px;
   }
   #portal #bulletins:not(:has(article)) {
-    display: grid;
+    display: block;
     text-align: center;
-    font-size: 14px;
+    margin-top: 24px;
   }
   #portal #bulletins:not(:has(article)) h2 {
     justify-content: center;
@@ -876,58 +889,35 @@
   :is(#portal, #archive) {
     --spread: calc(100% - 28px);
   }
-  #portal .hero {
-    --seal: 112px;
-  }
-  #portal .ctas button {
-    min-height: 46px;
-  }
 }
 @media (min-width: 540px) and (max-width: 960px) and (max-height: 480px) {
   :is(#portal, #archive) {
-    --spread: 92%;
-  }
-  #portal header .wrap,
-  #archive .archive-masthead {
-    min-height: 56px;
-    padding-block: 6px;
+    --spread: 93%;
   }
   #portal .hero {
-    background: var(--bg);
+    --seal: 30vw;
+    --axis: 76%;
+    --level: 50%;
     text-align: left;
   }
-  #portal .seal-frame,
-  #portal .eyebrow {
-    display: none;
-  }
-  #portal .hero::before {
-    width: clamp(100px, 21vw, 164px);
-    top: 50%;
-    left: 81%;
-  }
   #portal .hero .wrap {
-    padding-block: clamp(14px, 5vh, 24px);
+    padding: 20px 0;
   }
   #portal h1 {
-    font-size: clamp(36px, 5.4vw, 44px);
+    font-size: 5.6vw;
     margin: 0 0 8px;
   }
   #portal .hero p {
-    max-width: min(62%, 42ch);
-    margin: 0 0 14px;
     font-size: 14px;
-    line-height: 1.35;
-    text-wrap: balance;
+    margin: 0 0 12px;
+    max-width: 54%;
   }
   #portal .ctas {
     display: flex;
-    gap: 8px;
-    margin: 0;
   }
   #portal .ctas button {
-    padding: 8px 12px;
+    padding: 8px;
     min-height: 44px;
-    gap: 6px;
     font-size: 13px;
   }
 }

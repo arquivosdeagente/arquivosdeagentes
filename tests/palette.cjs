@@ -128,7 +128,7 @@ async function run() {
         });
       const colors = await palette();
       assert(colors[0].includes('dark') && colors[0].includes('only'));
-      await p.keyboard.press('Escape');
+      await p.tap('#dlg [data-a=ok]');
       await p.tap('[data-a=inicio]:visible');
       assert.deepEqual(await palette(), colors);
       assert.deepEqual(
@@ -155,7 +155,7 @@ async function run() {
     await rosa.tap();
     assert.equal(await rosa.locator('.theme-swatch').evaluate(el => getComputedStyle(el).backgroundColor),
       'rgb(250, 181, 212)');
-    await p.keyboard.press('Escape');
+    await p.tap('#dlg [data-a=ok]');
     await p.reload();
     await p.tap('.ctas [data-route=files]');
     await p.locator('.agent-record').first().tap();

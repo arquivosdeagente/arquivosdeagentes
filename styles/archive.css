@@ -76,16 +76,16 @@ html.switch-agent * {
   letter-spacing: normal;
 }
 #archive .archive-cover {
-  padding: 28px 0 24px;
+  padding: var(--sp-6) 0;
 }
 #archive .archive-cover::before {
   content: '';
   pointer-events: none;
   order: 1;
   flex: 1;
-  height: 96px;
+  height: 76px;
   background: url('../dev/ordem.png') center / contain no-repeat;
-  opacity: 0.13;
+  opacity: 0.19;
 }
 #archiveTitle {
   font: 400 clamp(36px, 4vw, 54px)/1.15 var(--f-title);
@@ -152,6 +152,8 @@ html.switch-agent * {
   position: absolute;
   z-index: 5;
   top: calc(100% + 6px);
+  max-height: min(50dvh, 360px);
+  overflow-y: auto;
   right: 0;
   padding: 6px;
   border-radius: var(--r-panel);
@@ -218,10 +220,10 @@ html.switch-agent * {
 }
 #archive .agent-entry {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(238px, 1fr) 174px auto;
+  grid-template-columns: minmax(0, 1.35fr) minmax(238px, 1fr) minmax(112px, .52fr) auto;
   align-items: center;
   gap: clamp(16px, 2.25vw, 36px);
-  padding: 24px;
+  padding: var(--sp-5);
   border: var(--bd-ctrl);
   background: var(--record-face);
   border-radius: var(--r-panel);
@@ -235,17 +237,12 @@ html.switch-agent * {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 18px;
+  gap: var(--sp-4);
   cursor: pointer;
 }
 #archive .portrait {
-  width: 76px;
-  height: 76px;
-}
-#archive .portrait .arq-sym {
-  width: 58%;
-  height: 58%;
-  opacity: 0.7;
+  width: 72px;
+  height: 72px;
 }
 #archive .agent-details {
   display: grid;
@@ -259,11 +256,14 @@ html.switch-agent * {
   color: var(--text);
 }
 #archive .agent-details .agent-level {
-  font: var(--font-label);
+  font: var(--font-kicker);
+  padding: 3px 7px;
+  border-radius: var(--r-ctrl);
+  background: var(--accent-soft);
   white-space: nowrap;
   color: var(--accent-hi);
 }
-#archive .agent-details :is(em, small) {
+#archive .agent-details :is(em, small, time) {
   grid-column: 1/-1;
 }
 #archive .agent-details em {
@@ -271,7 +271,7 @@ html.switch-agent * {
   color: var(--accent-hi);
 }
 #archive .agent-details small,
-#archive .agent-stamp time {
+#archive .agent-details time {
   font: 400 13px/1.35 var(--f-body);
   letter-spacing: normal;
   color: var(--muted);
@@ -279,7 +279,6 @@ html.switch-agent * {
 }
 #archive .agent-stamp {
   text-align: center;
-  padding-top: 10px;
 }
 #archive .attribute-preview summary {
   display: inline-flex;
@@ -306,9 +305,6 @@ html.switch-agent * {
 }
 #archive .agent-record:hover {
   background: var(--accent-soft);
-}
-#archive .attribute-preview .compact-title {
-  display: none;
 }
 /* Recursos do arquivo e de Agentes recentes. */
 .record-bars {
@@ -405,7 +401,7 @@ html.switch-agent * {
     gap: 10px;
   }
   #archive .archive-actions > * {
-    flex: 1;
+    flex: 1 0 auto;
   }
   #archive #archiveTools summary {
     width: 100%;
@@ -505,17 +501,8 @@ html.switch-agent * {
     grid-row: auto;
     gap: 6px;
   }
-  #archive .agent-stamp time {
+  #archive .agent-details time {
     font-size: 12px;
-  }
-  #archive .agent-stamp:has(details:not([open])) time {
-    display: none;
-  }
-  #archive .attribute-preview .wide-title {
-    display: none;
-  }
-  #archive .attribute-preview .compact-title {
-    display: inline;
   }
   #archive .agent-stamp:has(details[open]) {
     grid-column: 1/-1;
@@ -556,8 +543,9 @@ html.switch-agent * {
 @media (max-width: 360px) {
   #archive .archive-actions > button,
   #archive #archiveTools summary {
-    font-size: 13px;
-    gap: 6px;
+    padding-inline: 4px;
+    font-size: 12px;
+    gap: 4px;
   }
   #archive .agent-entry {
     padding-inline: 12px;
@@ -612,12 +600,18 @@ html.switch-agent * {
 }
 #archiveStart {
   border-top: var(--bd-soft);
-  padding-block: clamp(36px, 10vh, 100px);
+  padding: clamp(36px, 8vh, 82px) var(--sp-2);
+  background: radial-gradient(ellipse at center, var(--row), transparent 72%);
   text-align: center;
 }
 #archiveStart > svg {
-  width: 60px;
-  margin-bottom: 20px;
+  width: 64px;
+  padding: 12px;
+  box-sizing: border-box;
+  border: var(--bd-ctrl);
+  border-radius: var(--r-panel);
+  background: var(--bg-card);
+  margin-bottom: var(--sp-4);
   fill: none;
   stroke: var(--accent-hi);
   stroke-width: 2;
@@ -629,7 +623,7 @@ html.switch-agent * {
   font: 400 clamp(22px, 4vw, 30px)/1.25 var(--f-title);
 }
 #archiveStart p {
-  margin: 8px auto 24px;
+  margin: var(--sp-2) auto var(--sp-6);
   color: var(--muted);
   font: var(--font-copy);
   text-wrap: balance;

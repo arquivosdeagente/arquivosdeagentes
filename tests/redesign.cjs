@@ -1,0 +1,122 @@
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+
+async function run() {
+  const { app } = await import('../server/app.mjs');
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium' });
+  const server = app().listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const base = 'http://127.0.0.1:' + server.address().port + '/';
+  const errors = [];
+  try {
+    for (const [width, height] of [
+      [390, 844],
+      [1366, 768],
+    ]) {
+      const mobile = width < 600;
+      const p = await browser.newPage({
+        viewport: { width, height },
+        hasTouch: mobile,
+        isMobile: mobile,
+        locale: 'pt-BR',
+        reducedMotion: 'reduce',
+      });
+      p.setDefaultTimeout(4500);
+      p.on('pageerror', (e) => errors.push(e.message));
+      await p.route('**/*', (r) => {
+        if (process.env.HTML && r.request().isNavigationRequest())
+          return r.fulfill({ path: process.env.HTML, contentType: 'text/html' });
+        if (r.request().url().startsWith(base)) return r.continue();
+        return r.fulfill({ json: { settings: {}, notices: [] } });
+      });
+      const click = (s) => p.locator(s).first()[mobile ? 'tap' : 'click']();
+      const saved = () => p.evaluate(() => JSON.parse(localStorage.ficha_op_slots_v3).slots[0]);
+      const shot = async (name) => {
+        if (!process.env.CAPTURES) return;
+        fs.mkdirSync(process.env.CAPTURES, { recursive: true });
+        await p.evaluate(() => document.fonts.ready);
+        await p.screenshot({ path: process.env.CAPTURES + '/' + name + '-' + width + '.png' });
+      };
+      await p.goto(base);
+      await shot('inicio');
+      await click('.tile[data-route=games]');
+      for (let title of ['Primeira sessão', 'Segunda sessão']) {
+        await p.fill('#panel [name=title]', title);
+        await click('#panel form button.primary');
+      }
+      await click('[data-route="edit:0"]');
+      await shot('edicao');
+      await click('#panel [data-route=games]');
+      await click('[data-route="delete:1"]');
+      await click('#panel [data-route=games]');
+      assert.equal(await p.locator('#panel article').count(), 2);
+      await click('[data-route="delete:1"]');
+      await click('#panel [data-route="remove:1"]');
+      await p.waitForSelector('#panel article:nth-child(2)', { state: 'detached' });
+      assert.equal(await p.locator('#panel article strong').textContent(), 'Primeira sessão');
+      await click('#panel [aria-label=Fechar]');
+      await click('.ctas [data-route=new]');
+      await shot('ficha');
+      for (const close of ['.dlg-foot [data-a=close]', '.dlg-x', 'Escape']) {
+        await click('[data-a=cfg]:visible');
+        await click('[data-a=settheme][data-i=rosa_isthela]');
+        await p.evaluate(() => window.dispatchEvent(new Event('blur')));
+        assert.equal((await saved()).theme, 'preto');
+        if (close === 'Escape') await p.keyboard.press('Escape');
+        else await click(close);
+        await p.waitForSelector('#dlg', { state: 'hidden' });
+        assert.equal((await saved()).theme, 'preto');
+        assert.notEqual(
+          await p.evaluate(() =>
+            getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+          ),
+          '#fab5d4',
+        );
+      }
+      await click('[data-a=cfg]:visible');
+      await click('[data-a=cfgtab][data-i=regras]');
+      await p.fill('#bpv', '7');
+      await click('[data-a=cfgtab][data-i=tela]');
+      await click('[data-a=cfgtab][data-i=regras]');
+      assert.equal(await p.inputValue('#bpv'), '7');
+      assert.equal((await saved()).bonusRes.pv, 0);
+      await click('[data-a=cfgtab][data-i=cores]');
+      await click('[data-a=settheme][data-i=rosa_isthela]');
+      await click('#dlg [data-a=ok]');
+      assert.equal((await saved()).bonusRes.pv, 7);
+      assert.equal((await saved()).theme, 'rosa_isthela');
+      await p.reload();
+      await click('.ctas [data-route=files]');
+      await click('.archive-actions summary');
+      await click('.archive-actions [data-a=library]');
+      assert(await p.isVisible('.hub-dlg'));
+      await click('.dlg-x');
+      const old = await saved();
+      for (const confirm of [false, true]) {
+        await click('.agent-options');
+        await click('[data-a=bak]');
+        assert(await p.isDisabled('#dlg [data-a=ok]'));
+        await p.fill('#bk', JSON.stringify({ ...old, personagem: 'Agente de teste' }));
+        await click('#dlg [data-a=ok]');
+        assert.equal((await saved()).personagem, old.personagem);
+        await shot('confirmacao');
+        await click(confirm ? '#dlg [data-a=ok]' : '#dlg .dlg-foot [data-a=close]');
+        assert.equal((await saved()).personagem, confirm ? 'Agente de teste' : old.personagem);
+        assert.equal((await saved()).id, old.id);
+      }
+      await shot('arquivo');
+      await p.close();
+      console.log('OK', width);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+run().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

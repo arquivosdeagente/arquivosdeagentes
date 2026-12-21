@@ -1,3 +1,5 @@
+import { skillPanel, skillRow, tabs, dialogView } from './views.js';
+import { archiveEntry, portrait } from './archive-view.js';
 import { createStore, idbLoad, STORAGE_KEY_V3 } from './storage.js';
 import { pentagramSVG } from './emblem.js';
 import { DEFAULT_THEME, THEMES, BG_STYLES, THEME_GROUPS, BG_GROUPS, BG_PRESETS } from "./themes.js";
@@ -646,8 +648,44 @@ function currentOrDefaults() {
 }
 Store.init();
 let S = currentOrDefaults();
+// A ficha armazenada continua intacta durante a prévia, inclusive ao trocar de aba do navegador.
+let settingsDraft = null;
+function startSettings() {
+  if (settingsDraft) return;
+  commitEdit();
+  // Apenas as opções mutáveis precisam de cópia. Os itens mantêm a identidade
+  // usada para expandir cartões e anotações na sessão.
+  const preview = { ...S };
+  for (const key of ['bonusRes','cur','max','powers','customBars','customColors']) {
+    if (S[key]) preview[key] = { ...S[key] };
+  }
+  settingsDraft = { original: S, preview };
+  S = settingsDraft.preview;
+  if (currentAgent === settingsDraft.original) currentAgent = S;
+}
+function finishSettings(commit) {
+  if (!settingsDraft) return;
+  const {original, preview} = settingsDraft;
+  settingsDraft = null;
+  if (commit || S !== preview) return;
+  S = original;
+  if (currentAgent === preview) currentAgent = original;
+  applyAppearance();
+  render();
+}
+function readBonuses() {
+  if (!$('#bpv')) return;
+  const previous = max();
+  S.bonusRes = Object.fromEntries(['pv','pe','san'].map(key => [key, Math.trunc(Number($('#b'+key).value)) || 0]));
+  if (!S.auto) return;
+  const next = max();
+  for (const key of ['pv','pe','san']) {
+    if (S.cur[key] == null || S.cur[key] === previous[key]) S.cur[key] = next[key];
+  }
+}
 
 function save() {
+  if (settingsDraft) return;
   cancelPendingEdit();
   Store.saveCurrent(S);
 }
@@ -1610,7 +1648,7 @@ function left() {
   return `
   <section class="col-left ${pSec === 'left' ? 'p-active' : ''}">
     <div class="id-wrap">
-      <button class="avatar" data-a="avatar" ${bgImg(S.avatar)} title="Clique para enviar ou ajustar a imagem do personagem">${S.avatar ? '' : 'Retrato'}</button>
+      <button class="avatar" data-a="avatar" ${bgImg(S.avatar)} aria-label="Editar retrato" title="Editar retrato">${portrait(S.avatar)}</button>
       <div class="id-fields">
         ${inp('jogador', S.jogador, 'placeholder="Jogador" aria-label="Jogador"')}
         ${inp('personagem', S.personagem, 'placeholder="Personagem" aria-label="Personagem"')}
@@ -1724,48 +1762,21 @@ const skillGutter =
       });
 
 function skills() {
-  const list = SK.filter(([n]) => !only || sk(n).t > 0);
-  return `
-  <section class="col-mid ${pSec === 'mid' ? 'p-active' : ''}">
-    <div class="sub-tabs sub-tabs-sk" style="--i:${only ? 1 : 0}"><i class="mt-ind" aria-hidden="true"></i>
-      <button data-a="all" aria-pressed="${!only}" class="${only ? '' : 'on'}">TODAS AS PERÍCIAS</button>
-      <button data-a="only" aria-pressed="${only}" class="${only ? 'on' : ''}">APENAS TREINADAS</button>
-    </div>
-    <div class="sk-head">
-      <span>PERÍCIA</span>
-      <span>TREINO</span>
-      <span>ATRIBUTO</span>
-      <span>EXTRA</span>
-      <span>TOTAL</span>
-    </div>
-    <div class="sk-scroll" id="sc">
-      ${list
-        .map(([n]) => {
-          const s = sk(n);
-          const av = Number(S.attr[s.a]) || 0;
-          const count = av > 0 ? Math.min(av, 10) : 2;
-          const zeroCls = av > 0 ? '' : ' zero';
-          const dots = `<i class="sk-die-ico${zeroCls}" role="img" aria-label="d20"></i>`.repeat(count);
-          const tier = TRAIN_TIERS[s.t];
-          return `
-        <div class="sk-row">
-          <button class="sk-name" data-a="skill" data-i="${n}" title="Rolar teste de ${n}">
-            <strong>${n}${condTag(sk(n).a, n)}${loadSkillTag(n)}</strong>
-            <span class="sk-dots">${dots}</span>
-          </button>
-          <button class="star-btn" data-a="train" data-i="${n}" title="${tier.name}" aria-label="${n}: ${tier.name}">
-            ${tier.svg}
-          </button>
-          <div class="sk-attr-wrap">
-            ${makeCsel({ key: `sk.${n}.a`, val: s.a, options: Object.keys(AT), variant: 'csel-attr' })}
-          </div>
-          <div class="sk-extra">${inp(`sk.${n}.x`, s.x, 'type="number" aria-label="Bônus extra"')}</div>
-          <div class="sk-tot">${tot(n)}</div>
-        </div>`;
-        })
-        .join('')}
-    </div>
-  </section>`;
+  const rows = [];
+  for (const [name] of SK) {
+    const skill = sk(name);
+    if (only && skill.t <= 0) continue;
+    rows.push(skillRow({
+      name,
+      dice: Number(S.attr[skill.a]) || 0,
+      tier: TRAIN_TIERS[skill.t],
+      tags: condTag(skill.a, name) + loadSkillTag(name),
+      attribute: makeCsel({ key: `sk.${name}.a`, val: skill.a, options: Object.keys(AT), variant: 'csel-attr' }),
+      bonus: inp(`sk.${name}.x`, skill.x, 'type="number" aria-label="Bônus extra"'),
+      total: tot(name),
+    }));
+  }
+  return skillPanel(pSec === 'mid', only, rows);
 }
 
 /* 17-conjuracao */
@@ -2510,7 +2521,7 @@ function abilityPanel() {
         .join('');
       const hasPow = hMix.includes('hpow');
       const head = hasPow
-        ? secHead('Habilidades e poderes', S.hab.length, pwBtn)
+        ? secHead('Habilidades e poderes', S.hab.length || null, pwBtn)
         : secHead('Classe e trilha');
       hB[k] =
         `<div class="cb-blk" data-blk="${k}">${head}${hasPow ? hpowBody(sub) : `${sub}${rawOf[k]}`}</div>`;
@@ -2520,7 +2531,7 @@ function abilityPanel() {
       else if (k === 'htr')
         hB.htr = `<div class="cb-blk" data-blk="htr">${secHead('Progressão da trilha')}${hTrRaw}</div>`;
       else
-        hB.hpow = `<div class="cb-blk" data-blk="hpow">${secHead('Habilidades e poderes', S.hab.length, pwBtn)}${hpowBody('')}</div>`;
+        hB.hpow = `<div class="cb-blk" data-blk="hpow">${secHead('Habilidades e poderes', S.hab.length || null, pwBtn)}${hpowBody('')}</div>`;
     }
   });
   return `<div class="panel-scroll cb-col" data-ord="habOrder" data-cnt="${Object.keys(hB).length}">${ordBlocks('habOrder', hB)}</div>`;
@@ -2732,9 +2743,7 @@ function right() {
   const body = position < 0 ? '' : panelTabs[position][2]();
   return `
   <section class="col-right ${pSec === 'right' ? 'p-active' : ''}">
-    <div class="main-tabs" style="--i:${Math.max(0, position)}"><i class="mt-ind" aria-hidden="true"></i>
-      ${panelTabs.map(([k, lbl]) => `<button data-a="tab" aria-pressed="${tab === k}" data-i="${k}" class="${tab === k ? 'on' : ''}">${lbl}</button>`).join('')}
-    </div>
+    ${tabs('main-tabs', 'Ações da ficha', panelTabs.map(([key, label]) => [key,label]), position)}
     ${body}
   </section>`;
 }
@@ -3311,17 +3320,7 @@ function modal(title, body, okFn, opts = {}) {
   const keepTop =
     dlg.open && dlg.dataset.title === title ? dlg.querySelector('.dlg-body')?.scrollTop || 0 : 0;
   dlg.dataset.title = title;
-  dlg.innerHTML = `
-    <header class="dlg-head">
-      <h3 id="dialogTitle">${title}</h3>
-      <button type="button" class="dlg-x" data-a="close" aria-label="Fechar janela">✕</button>
-    </header>
-    <div class="dlg-body">${body}</div>
-    ${opts.catalog ? '<span class="catalog-notice" role="status"></span>' : `
-    <footer class="dlg-foot">
-      <button type="button" data-a="close">${opts.closeLabel || (okFn ? 'Cancelar' : 'Fechar')}</button>
-      ${okFn ? `<button type="button" data-a="ok" class="primary${opts.danger ? ' danger' : ''}">${opts.okLabel || 'Salvar'}</button>` : ''}
-    </footer>`}`;
+  dlg.innerHTML = dialogView(title, body, Boolean(okFn), opts);
   onModalOk = okFn;
   dlg.classList.toggle('is-danger', !!opts.danger);
   dlg.classList.toggle('is-sm', opts.size === 'sm');
@@ -3357,7 +3356,9 @@ function refreshArchive() {
   applyAppearance();
   return true;
 }
+$('#dlg').addEventListener('cancel', () => finishSettings(false));
 $('#dlg').addEventListener('close', () => {
+  if (!$('#dlg').open) finishSettings(false);
   if (!$('#archive').hidden && !$('#dlg').open && refreshArchive()) archiveCards();
 });
 function progressLabel(sheet) {
@@ -3397,6 +3398,7 @@ function updateArchiveActions(empty) {
   toolsMenu.open = false;
   const action = (name) => $('#archive [data-a="' + name + '"]');
   const create = action('criar');
+  $('#archive [data-a=library]').hidden = empty;
   const label = empty ? 'Minha biblioteca' : 'Criar conteúdo';
   create.querySelector('span').textContent = label;
   create.setAttribute('aria-label', empty ? label : 'Criar');
@@ -3430,40 +3432,12 @@ function archiveCards() {
     : `${slots.length} ${slots.length === 1 ? 'ficha' : 'fichas'}`;
   $('#archiveGrid').innerHTML =
     slots
-      .map((a, index) => {
-        const name = String(a.personagem || '').trim() || 'Agente sem nome';
-        const avatar = bgImg(a.avatar);
-        const date = new Date(a.ts);
-        return `<article class="agent-entry">
-      <div class="agent-identity">
-        <span class="avatar portrait" aria-hidden="true" ${avatar}>${avatar ? '' : '<span class="arq-sym"></span>'}</span>
-        <div class="agent-details">
-          <b>${esc(name)}</b>
-          <span class="agent-level">${esc(progressLabel(a))}</span>
-          <em>${esc(classSummary(a))}</em>
-          ${a.jogador ? `<small>Jogador · ${esc(a.jogador)}</small>` : ''}
-        </div>
-      </div>
-      ${resourceSummary(a)}
-      <div class="agent-stamp">
-        ${a.ts && Number.isFinite(date.getTime()) ? `<time datetime="${date.toISOString()}">Editada em ${date.toLocaleDateString('pt-BR')}</time>` : ''}
-        <details class="attribute-preview">
-          <summary><span class="wide-title">Atributos</span><span class="compact-title">Detalhes</span>${arrowIcon}</summary>
-          <div class="agent-attributes" role="img" aria-label="${Object.entries(AT).map(([k,[label]]) => label + ' ' + (Number(a.attr[k]) || 0)).join(', ')}">
-            ${pentagramSVG(false, {index, attr: a.attr})}
-          </div>
-        </details>
-      </div>
-      <div class="agent-actions">
-        <button type="button" class="agent-record" data-a="slotload" data-i="${esc(a.id)}" aria-label="Abrir ficha de ${esc(name)}">Abrir ficha
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-        </button>
-        <button type="button" class="agent-options" data-a="agentoptions" data-i="${esc(a.id)}" aria-label="Opções de ${esc(name)}" title="Opções" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>
-        </button>
-      </div>
-    </article>`;
-      })
+      .map((sheet, index) => archiveEntry(sheet, index, {
+        avatar: bgImg(sheet.avatar),
+        level: progressLabel(sheet),
+        className: classSummary(sheet),
+        bars: resourceSummary(sheet),
+      }))
       .join('') ||
     '<p class="archive-empty"><strong>Nenhum agente encontrado.</strong>Tente outro nome, classe ou palavra.</p>';
 }
@@ -3515,7 +3489,7 @@ function openAgent() {
   root.classList.remove('switch-agent');
 }
 function openCreationModal() {
-  catalogModal('Central de Criação', hbBodyHtml());
+  catalogModal('Minha biblioteca', hbBodyHtml());
   $('#dlg').classList.add('hub-dlg');
 }
 
@@ -3542,7 +3516,7 @@ function openAgentOptions(sheet) {
     `
     <div class="agent-menu">
       <div class="item-card agent-menu-id">
-        <span class="agent-menu-avatar" aria-hidden="true" ${avatar}>${avatar ? '' : esc(([...String(name)][0] || '').toUpperCase())}</span>
+        <span class="agent-menu-avatar" aria-hidden="true" ${avatar}>${portrait(avatar)}</span>
         <div><strong class="agent-menu-name">${esc(name)}</strong><span class="agent-menu-meta">${esc(sheet.classe)} · ${esc(progress)}</span></div>
       </div>
       <section class="agent-menu-group" aria-labelledby="agentMenuBackup">
@@ -3572,7 +3546,6 @@ function openAgentOptions(sheet) {
       </section>
     </div>`,
     null,
-    { closeLabel: 'Fechar' },
   );
 }
 
@@ -3746,7 +3719,7 @@ function openForm(list, idx) {
         if (list === 'anot' && k === 'desc') {
           return `<div class="form-span-2 an-field"><span>${label}</span>
         <div id="f_desc" class="an-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da anotação" data-ph="Escreva aqui. Toque no ponto do texto e adicione uma imagem.">${anotHtml(formState, true)}</div>
-        <button type="button" class="mini-btn an-add" id="anAdd" aria-label="Adicionar imagem">Adicionar</button>
+        <button type="button" class="mini-btn an-add" id="anAdd" aria-label="Adicionar imagem">Adicionar imagem</button>
         <input type="file" id="anFile" accept="image/*" hidden></div>`;
         }
         if (Array.isArray(type)) {
@@ -5147,7 +5120,6 @@ function nuvemTela(focusTarget) {
       }
     </div>`,
     null,
-    { closeLabel: 'Fechar' },
   );
   const panel = $('#cloudPanel');
   if (focusAction)
@@ -5194,7 +5166,6 @@ function abrirImportacaoCodigo() {
       <button type="button" class="slot-action-card accent" data-a="nuvimportar">Importar ficha</button>
     </div>`,
     null,
-    { closeLabel: 'Fechar' },
   );
   const panel = $('#cloudImportPanel');
   panel.addEventListener('keydown', (event) => {
@@ -5214,6 +5185,7 @@ function nuvemAviso(msg, erro) {
 /* 44-comandos */
 const ACTIONS = {
   close: () => {
+    finishSettings(false);
     closeCsel();
     $('#dlg').close();
   },
@@ -5463,8 +5435,8 @@ Object.assign(ACTIONS, {
       return;
     }
     modal(
-      `Excluir Slot: ${esc(target.personagem || 'Agente sem Nome')}?`,
-      confirmBody('Esta ação removerá permanentemente este agente dos seus slots salvos no navegador.'),
+      `Excluir a ficha de ${esc(target.personagem || 'Agente sem nome')}?`,
+      confirmBody('Esta ação excluirá permanentemente a ficha selecionada.'),
       () => {
         Store.deleteSlot(id);
         S = currentOrDefaults();
@@ -5479,6 +5451,7 @@ Object.assign(ACTIONS, {
 
 /* 47-ferramentas */
 Object.assign(ACTIONS, {
+  library: openCreationModal,
   criar: () => {
     if (!Store.slots.length) return openCreationModal();
     modal(
@@ -5496,7 +5469,6 @@ Object.assign(ACTIONS, {
       <button type="button" data-a="hbnew" data-l="trilhas"><span><b>Trilha</b><small>Criar habilidades por NEX na biblioteca</small></span></button>
     </div>`,
       null,
-      { closeLabel: 'Fechar' },
     );
   },
   fullscreen: async () => {
@@ -6236,6 +6208,8 @@ Object.assign(ACTIONS, {
     ACTIONS.cfg();
   },
   cfg: () => {
+    startSettings();
+    readBonuses();
     const c = getActiveColors();
     const cb = S.customBars || currentBarColors();
     const pwr = S.powers || {};
@@ -6427,14 +6401,14 @@ Object.assign(ACTIONS, {
             <button type="button" class="mini-btn danger zero-all" data-a="zero" data-i="all">Zerar os três</button>
           </div>
           <div class="cfg-danger">
-            <button type="button" class="mini-btn danger cfg-wide" data-a="wipe">Resetar este slot para o padrão</button>
+            <button type="button" class="mini-btn danger cfg-wide" data-a="wipe">Restaurar ficha inicial</button>
           </div>
         </div>
       `;
     }
 
     modal(
-      'Configurações',
+      'Configurações da ficha',
       `
       <div class="cfg-tabs">
         <button type="button" class="cfg-tab-btn ${cTab === 'cores' ? 'on' : ''}" data-a="cfgtab" data-i="cores">Cores</button>
@@ -6444,33 +6418,14 @@ Object.assign(ACTIONS, {
       ${tabBody}
     `,
       () => {
-        const prevMax = max();
-        if ($('#bgd')) S.bgDim = Number($('#bgd').value);
-        if ($('#palpha')) S.panelAlpha = Number($('#palpha').value);
-        if ($('#bpv')) {
-          S.bonusRes = {
-            pv: Math.trunc(+$('#bpv').value) || 0,
-            pe: Math.trunc(+$('#bpe').value) || 0,
-            san: Math.trunc(+$('#bsan').value) || 0,
-          };
-        }
-        if (S.auto) {
-          const nextMax = max();
-          ['pv', 'pe', 'san'].forEach((rk) => {
-            if (S.cur[rk] == null || S.cur[rk] === prevMax[rk]) S.cur[rk] = nextMax[rk];
-          });
-        }
+        readBonuses();
         S.max = { ...max() };
+        finishSettings(true);
       },
     );
   },
   cfgset: (k, v) => {
-    if ($('#bpv'))
-      S.bonusRes = {
-        pv: Math.trunc(+$('#bpv').value) || 0,
-        pe: Math.trunc(+$('#bpe').value) || 0,
-        san: Math.trunc(+$('#bsan').value) || 0,
-      };
+    readBonuses();
     if (k === 'layoutMode') S.layoutMode = v;
     else if (k === 'calc') {
       if (v === 'manual' && S.auto) S.max = { ...max() };
@@ -6482,31 +6437,33 @@ Object.assign(ACTIONS, {
   },
   wipe: () =>
     modal(
-      'Resetar Slot Atual?',
+      'Restaurar ficha inicial?',
       confirmBody(
-        'Os dados deste personagem serão apagados e restaurados ao padrão inicial. Os outros slots permanecerão intactos.',
+        'Os dados deste personagem serão apagados e restaurados ao padrão inicial. As outras fichas permanecerão intactas.',
       ),
       () => {
         const keepId = S.id;
+        finishSettings(true);
         S = createBaseSheet(false);
         S.id = keepId;
       },
-      { size: 'sm', danger: true, okLabel: 'Resetar' },
+      { size: 'sm', danger: true, okLabel: 'Restaurar' },
     ),
 });
 
 /* 54-importacao */
 Object.assign(ACTIONS, {
-  bak: () =>
+  bak: () => {
+    const original = JSON.stringify(S);
     modal(
-      'Backup & Exportação JSON',
+      'Backup da ficha',
       `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-      <button type="button" class="slot-action-card" data-a="bakdl">Baixar Ficha Atual (.json)</button>
-      <button type="button" class="slot-action-card" data-a="bakall">Baixar Todos os Slots (${Store.slots.length})</button>
+    <div class="backup-files">
+      <button type="button" class="slot-action-card" data-a="bakdl">Baixar ficha</button>
+      <button type="button" class="slot-action-card" data-a="bakall">Baixar todas (${Store.slots.length})</button>
     </div>
-    <label>Código JSON do Agente Atual (copie para salvar ou cole para substituir este slot):
-      <textarea id="bk" rows="8">${esc(JSON.stringify(S))}</textarea>
+    <label>JSON da ficha · Cole outro conteúdo para restaurar.
+      <textarea id="bk" rows="8">${esc(original)}</textarea>
     </label>
   `,
       () => {
@@ -6517,16 +6474,29 @@ Object.assign(ACTIONS, {
             showIssue('Ficha inválida. Nenhum dado foi alterado.');
             return false;
           }
-          const keepId = S.id;
           const next = sanitizeSheet(parsed);
-          next.id = keepId;
-          S = next;
+          const current = S;
+          next.id = current.id;
+          modal('Substituir ficha?', confirmBody(
+            `A ficha “${esc(current.personagem || 'Agente sem nome')}” será substituída por “${esc(next.personagem || 'Agente sem nome')}”. Baixe uma cópia antes de continuar.`),
+            () => {
+              if (S !== current) return false;
+              S = next;
+            },
+            {size:'sm', danger:true, okLabel:'Substituir ficha'});
+          return false;
         } catch (e) {
           showIssue('JSON inválido. A ficha foi mantida.');
           return false;
         }
       },
-    ),
+      {okLabel:'Revisar restauração'},
+    );
+    const input = $('#bk');
+    const review = $('#dlg [data-a=ok]');
+    review.disabled = true;
+    input.oninput = () => { review.disabled = !input.value.trim() || input.value === original; };
+  },
   bakdl: () => {
     downloadJsonFile(S, `ficha_${slugifyName(S.personagem)}.json`);
   },
@@ -7434,12 +7404,12 @@ function commitEdit() {
 function flushChanges() {
   if (!Store.checked) return;
   commitEdit();
-  if ($('#archive').hidden) scheduleBackup(S, 0);
+  if ($('#archive').hidden) scheduleBackup(settingsDraft?.original ?? S, 0);
 }
 document.addEventListener('input', ({ target }) => {
   const key = target.closest('#app') && target.dataset.k;
   if (key === 'personagem') updateAgentTitle(target.value);
-  if (!key && !['bgd', 'palpha'].includes(target.id)) return;
+  if (!key || settingsDraft) return;
   if (target.validity?.badInput || (target.type === 'number' && !target.value)) {
     cancelPendingEdit();
     return;
@@ -7977,6 +7947,7 @@ export const archiveAPI = {
     return { activeId: '', slots: [] };
   },
   switchTo(scope, snapshot) {
+    finishSettings(false);
     flushChanges();
     cancelPendingEdit();
     Store.accountScope = scope;
@@ -7992,6 +7963,7 @@ export const archiveAPI = {
     return structuredClone({ activeId: Store.activeId, slots: Store.slots, deleted: [...Store.deleted] });
   },
   copyFrom(snapshot) {
+    finishSettings(false);
     const copies = snapshot.slots.map(raw => ({ ...sanitizeSheet(raw), id: uid(), ts: Date.now() }));
     if (!copies.length) return 0;
     Store.slots = copies.concat(Store.slots);

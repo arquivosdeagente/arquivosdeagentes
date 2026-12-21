@@ -21,14 +21,25 @@ export function library(show, panel) {
   const input = panel.querySelector('input');
   const category = panel.querySelector('select');
   const results = panel.querySelector('#results');
+  const indexed = new Map();
   const draw = () => {
+    const key = category.value;
+    if (!indexed.has(key)) {
+      indexed.set(
+        key,
+        data[key].map(([name, body]) => [name, body, normalize(name)]),
+      );
+    }
     const q = normalize(input.value.trim());
-    const matches = data[category.value].filter(([name]) => normalize(name).includes(q));
+    const matches = indexed.get(key).filter(([, , search]) => search.includes(q));
     panel.querySelector('#resultCount').textContent =
       matches.length === 1 ? '1 resultado' : matches.length + ' resultados';
     results.innerHTML =
       matches
-        .map(([name, body]) => `<details><summary>${h(name)}</summary><p>${h(body)}</p></details>`)
+        .map(
+          ([name, body]) =>
+            `<details><summary>${h(name)}${icon('arrow')}</summary><p>${h(body)}</p></details>`,
+        )
         .join('') || '<p>Nenhum resultado. Tente outro nome ou categoria.</p>';
     results.scrollTop = 0;
   };

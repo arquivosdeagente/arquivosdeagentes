@@ -9,7 +9,10 @@ const brand =
   '<span class="arq-sym" aria-hidden="true"></span><span><small>Ordem Paranormal</small><strong>Arquivos de Agentes</strong></span>';
 export const nav = ['home', 'files', 'games', 'books', 'news', 'settings']
   .map((k, i) =>
-    btn(k, icon(k) + ['Início', 'Minhas Fichas', 'Campanhas', 'Biblioteca', 'Atualizações', 'Configurações'][i]),
+    btn(
+      k,
+      icon(k) + ['Início', 'Minhas Fichas', 'Campanhas', 'Biblioteca', 'Atualizações', 'Configurações'][i],
+    ),
   )
   .join('');
 
@@ -20,27 +23,42 @@ function shortcut([id, title, short]) {
   return btn(id, icon(id) + label + icon('arrow'), 'tile');
 }
 
+function insignia() {
+  // Graduação do círculo e pontos cardeais. O emblema original fica no centro.
+  const marks = Array.from(
+    { length: 120 },
+    (_, i) => `<path transform="rotate(${i * 3})" d="M0 -186v${i % 10 === 0 ? 14 : i % 5 === 0 ? 8 : 3}"/>`,
+  ).join('');
+  return `<svg class="seal-frame" aria-hidden="true" viewBox="-220 -220 440 440" fill="none" stroke="currentColor">
+    <g opacity=".55"><circle r="192"/><circle r="164"/><circle r="159" stroke-dasharray="1 6"/>
+      <path d="M-218 0h68m300 0h68M0 -218v68m0 300v68"/>
+    </g>
+    <g class="dial">${marks}</g>
+    <g fill="currentColor">${[0, 90, 180, 270].map((a) => `<path transform="rotate(${a})" d="M0 -203l4 11-4 11-4-11z"/>`).join('')}</g>
+    <path opacity=".25" d="M0 -164L156 51 -96 133 -96 -133 156 -51 0 164 -156 -51 96 -133 96 133 -156 51Z"/>
+  </svg>`;
+}
+
+function cover() {
+  return `<section class="hero" aria-labelledby="motto">
+    ${insignia()}
+    <div class="wrap">
+      <div class="eyebrow">Sistema de gerenciamento de agentes</div>
+      <h1 id="motto">O IMPOSSÍVEL<br>É REAL<span>.</span></h1>
+      <p>Crie seus agentes, organize suas campanhas e enfrente os mistérios do Outro Lado.</p>
+      <div class="ctas">${btn('new', icon('plus') + 'Criar personagem', 'primary')}${btn('files', icon('files') + 'Minhas Fichas')}</div>
+    </div>
+  </section>`;
+}
+
 export function landing() {
   return `<header><div class="wrap">
-   ${btn('menu', icon('menu') + '<span>Menu</span>', 'burger')}
-   ${btn('home', brand, 'brand')}
-   <nav aria-label="Navegação principal">${nav}</nav>
-   <div class="tools">${btn('audio', icon('sound'), 'audio')}<div id="identity">${btn('account', icon('user') + 'Entrar')}</div></div>
- </div></header>
- <section class="hero" aria-labelledby="motto">
-  <svg class="seal-frame" viewBox="-180 -75 360 150" aria-hidden="true" fill="none" stroke="currentColor">
-    <circle r="65" stroke-dasharray="1 4.105" stroke-width="3"/>
-    <circle r="60" stroke-width=".7"/>
-    <path d="M-174 0H-80M80 0H174M0-71v9M0 62v9" stroke-width=".8"/>
-    <path d="M-80 0l5-3 5 3-5 3zm150 0 5-3 5 3-5 3z" fill="currentColor" stroke="none"/>
-  </svg>
-  <div class="wrap">
-    <div class="eyebrow">Sistema de gerenciamento de agentes</div>
-    <h1 id="motto">O IMPOSSÍVEL<br>É REAL<span>.</span></h1>
-    <p>Crie seus agentes, organize suas campanhas e enfrente os mistérios do Outro Lado.</p>
-    <div class="ctas">${btn('new', icon('plus') + 'Criar personagem', 'primary')}${btn('files', icon('files') + 'Minhas Fichas')}</div>
-  </div>
- </section>
+    ${btn('menu', icon('menu') + '<span>Menu</span>', 'burger')}
+    ${btn('home', brand, 'brand')}
+    <nav aria-label="Navegação principal">${nav}</nav>
+    <div class="tools">${btn('audio', icon('sound'), 'audio')}<div id="identity">${btn('account', icon('user') + 'Entrar')}</div></div>
+  </div></header>
+  ${cover()}
  <div class="wrap">
  <section aria-label="Acesso rápido" class="shortcuts">
    ${links.map(shortcut).join('')}

@@ -1,3 +1,4 @@
+import { campaignView, confirmCampaign } from './portal/campaigns.js';
 import { h, btn, icon, replaceContent } from './portal/ui.js';
 import { landing, nav } from './portal/view.js';
 import { library } from './portal/library.js';
@@ -112,7 +113,7 @@ function render() {
           'profile',
         )
       : btn('account', icon('user') + 'Entrar') +
-          (status?.settings.signup ? btn('signup', 'Criar Conta', 'primary') : ''),
+          (status?.settings.signup ? btn('signup', 'Criar conta', 'primary') : ''),
   );
   $('.profile')?.setAttribute('aria-label', 'Minha conta');
   const code =
@@ -125,9 +126,7 @@ function render() {
     'Em manutenção',
   ][code];
   $('#health').style.setProperty('--led', ['gray', '#6fbd87', '#dfc353', '#d78339', '#ce4343'][code]);
-  $('.version').textContent = status?.settings.version
-    ? 'Versão ' + status.settings.version
-    : '';
+  $('.version').textContent = status?.settings.version ? 'Versão ' + status.settings.version : '';
   const kinds = {
     news: 'Novidade',
     fix: 'Correção',
@@ -213,14 +212,8 @@ async function save(changes) {
 const campaigns = () =>
   Array.isArray(prefs.games) ? prefs.games.filter((g) => g && typeof g.title === 'string') : [];
 function games(index = -1) {
-  const list = campaigns(),
-    g = list[index] || {};
-  show(
-    'Campanhas',
-    `${list.map((v, i) => `<article><strong>${h(v.title)}</strong>${h(v.players)}<p>${h(v.sessions)}</p>${btn('edit:' + i, 'Editar')}${btn('delete:' + i, 'Excluir')}</article>`).join('') || '<p class="empty-message">Nenhuma campanha cadastrada.</p>'}
- <form><label>Nome da campanha<input name="title" required maxlength="100" value="${h(g.title)}"></label><label>Jogadores<input name="players" maxlength="500" value="${h(g.players)}"></label><label>Sessões e datas<textarea name="sessions" maxlength="4000">${h(g.sessions)}</textarea></label><button class="primary">${index < 0 ? 'Criar campanha' : 'Salvar alterações'}</button></form>
- <p class="storage-note">${owner ? 'Campanhas sincronizadas com sua conta.' : 'Como visitante, você salva suas campanhas apenas neste navegador.'}</p>`,
-  );
+  const list = campaigns();
+  show('Campanhas', campaignView(list, index, owner));
   if (index >= 0) $('#panel [name=title]').focus();
   $('#panel form').onsubmit = (e) => {
     e.preventDefault();
@@ -267,7 +260,7 @@ home.onclick = (e) => {
   const route = e.target.closest('[data-route]')?.dataset.route;
   if (!route) return;
   const [id, i] = route.split(':');
-  if (id !== 'audio' && id !== 'delete') panel.close();
+  if (id !== 'audio' && id !== 'remove') panel.close();
   if (['files', 'new', 'agent', 'slotimp', 'arqimportar'].includes(id)) {
     home.hidden = true;
     archive.inert = false;
@@ -282,17 +275,23 @@ home.onclick = (e) => {
       'Menu',
       nav +
         btn('audio', soundControl(true), 'menu-sound') +
-        (!owner && state.status?.settings.signup ? btn('signup', 'Criar Conta') : ''),
+        (!owner && state.status?.settings.signup ? btn('signup', 'Criar conta') : ''),
     );
   else if (id === 'news') {
     $('#bulletins').focus({ preventScroll: true });
     $('#bulletins').scrollIntoView({ block: 'start' });
   } else if (id === 'audio') toggle();
   else if (id === 'import')
-    show('Importar Ficha', btn('slotimp', 'Arquivo JSON') + btn('arqimportar', 'Código de compartilhamento'));
+    show(
+      'Importar ficha',
+      '<div class="choice-list">' +
+        btn('slotimp', icon('import') + 'Importar JSON') +
+        btn('arqimportar', icon('files') + 'Importar por código') +
+        '</div>',
+    );
   else if (id === 'settings') {
     show(
-      'Configurações',
+      'Preferências do site',
       `<label><input type="checkbox" id="fx" ${!prefs.still ? 'checked' : ''}> Efeitos visuais</label><p>O movimento reduzido do dispositivo tem prioridade.</p>${btn('audio', soundLabel())}${owner ? `<form><label>Nome de exibição<input name="displayName" maxlength="36" value="${h(prefs.displayName)}"></label><label>Foto de perfil<input type="file" accept="image/jpeg,image/webp,image/png"></label><button class="primary">Salvar perfil</button></form>` : ''}`,
     );
     if (owner)
@@ -334,8 +333,10 @@ home.onclick = (e) => {
   } else if (id === 'books') library(show, panel);
   else if (id === 'games') games();
   else if (id === 'edit') games(+i);
-  else if (id === 'delete' && confirm('Excluir esta campanha?'))
-    commit({ games: campaigns().filter((_, j) => j !== +i) }, () => games());
+  else if (id === 'delete' && campaigns()[i]) {
+    show('Excluir campanha', confirmCampaign(campaigns()[i], i));
+    $('#panel [data-route=games]').focus();
+  } else if (id === 'remove') commit({ games: campaigns().filter((_, j) => j !== +i) }, () => games());
   else if (info[id]) show(...info[id]);
   else if (id === 'account' || id === 'signup') {
     const event = new CustomEvent('account-open', { cancelable: true, detail: { signup: id === 'signup' } });
