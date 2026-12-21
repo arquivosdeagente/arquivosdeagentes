@@ -125,7 +125,7 @@ body {
   width: min(100%, 1720px);
   --sheet-fallback: 100vh;
   /* A barra do navegador pode recolher antes de o body atualizar sua altura. */
-  height: var(--sheet-visible-height, var(--sheet-fallback));
+  height: var(--visible-height, var(--sheet-fallback));
   position: fixed;
   inset: 0 0 auto;
   padding: max(10px, env(safe-area-inset-top)) max(var(--inset), env(safe-area-inset-right))
@@ -241,6 +241,43 @@ body {
   --inset: clamp(10px, 3.6vw, 16px);
   max-width: 760px;
   grid-template-rows: auto auto minmax(0, 1fr);
+}
+/* Em modo imersivo a saída permanece ao lado das abas. */
+@media (orientation: portrait), (max-width: 549px) {
+  .stage.immersive[data-view='single'] {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+  .stage.immersive[data-view='single'] > header {
+    grid-area: 1 / 2;
+    border: none;
+    padding: 0;
+  }
+  .stage.immersive[data-view='single'] :is(.sheet-title, .hdr-tools button:not(#fsBtn)) {
+    display: none;
+  }
+  .stage.immersive[data-view='single'] #fsBtn {
+    width: 44px;
+    height: 44px;
+  }
+  .stage.immersive[data-view='single'] #pnav {
+    grid-area: 1 / 1;
+  }
+  .stage.immersive[data-view='single'] #app {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+}
+@media (max-width: 374px) {
+  .stage.immersive #pnav button .ra {
+    display: block;
+  }
+  .stage.immersive #pnav .ra :is(i:first-child, b) {
+    display: none;
+  }
+}
+.stage[data-view='single'] :is(#pnav, .main-tabs, .sub-tabs-sk, .sk-scroll) {
+  touch-action: pan-y pinch-zoom;
 }
 .stage[data-view='single'] #app > section:not(.p-active) {
   display: none;

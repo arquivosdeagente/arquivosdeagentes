@@ -1,3 +1,4 @@
+import { bindSwipe } from './mobile.js';
 import { createStore, idbLoad, STORAGE_KEY_V3 } from './storage.js';
 import { pentagramSVG } from './emblem.js';
 import { DEFAULT_THEME, THEMES, BG_STYLES, THEME_GROUPS, BG_GROUPS, BG_PRESETS } from "./themes.js";
@@ -1035,10 +1036,13 @@ function syncSheetViewport() {
   if (!stage) return;
   // Durante o zoom, deixe o navegador ampliar a ficha sem recalcular o layout.
   if (!sheetViewport || Math.abs(sheetViewport.scale - 1) > 0.01 || sheetViewport.height < 1) {
-    stage.style.removeProperty('--sheet-visible-height');
+    document.documentElement.style.removeProperty('--visible-height');
+    document.documentElement.style.removeProperty('--keyboard-inset');
     return;
   }
-  stage.style.setProperty('--sheet-visible-height', Math.floor(sheetViewport.height) + 'px');
+  const inset = Math.max(0, innerHeight - sheetViewport.height - sheetViewport.offsetTop);
+  document.documentElement.style.setProperty('--keyboard-inset', Math.round(inset) + 'px');
+  document.documentElement.style.setProperty('--visible-height', Math.floor(sheetViewport.height) + 'px');
 }
 function queueSheetViewport() {
   cancelAnimationFrame(sheetViewportFrame);
@@ -1509,6 +1513,7 @@ const tot = (n) => {
 const d = (f) => 1 + Math.floor(Math.random() * f);
 
 function test(label, n, bonus) {
+  pulse();
   // Limite de segurança: um valor absurdo não pode travar a aba nem estourar a pilha.
   const count = Math.min(100, Math.max(1, Math.trunc(n > 0 ? n : 2 + Math.abs(n)) || 2));
   const rolls = Array.from({ length: count }, () => d(20));
@@ -2784,7 +2789,7 @@ function motionDuration() {
   return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-ui')) || 180;
 }
 function slideTabs(nav, content, previous, current, distance) {
-  if (reducedMotion.matches) return;
+  if (reducedMotion.matches || $('#portal.still')) return;
   const easing = 'cubic-bezier(.22,.8,.3,1)';
   const duration = motionDuration();
   const indicator = document.querySelector(nav + ' .mt-ind');
@@ -2829,13 +2834,26 @@ function selectActionPanel(key) {
 }
 
 /* 28-renderizacao */
+let compactMode = false;
+function pulse() {
+  if (reducedMotion.matches || $('#portal.still') || !matchMedia('(pointer: coarse)').matches) return;
+  try {
+    navigator.vibrate?.(12);
+  } catch {
+    // A política do navegador pode bloquear a vibração sem impedir a ação.
+  }
+}
+
 function updateFsIcon() {
   const ico = $('#fsIco');
   const btn = $('#fsBtn');
   if (!ico || !btn) return;
-  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const isFs = compactMode || !!(document.fullscreenElement || document.webkitFullscreenElement);
+  $('.stage').classList.toggle('immersive', isFs);
+  btn.setAttribute('aria-pressed', String(isFs));
   btn.classList.toggle('active', isFs);
-  btn.title = isFs ? 'Sair da Tela Cheia' : 'Tela Cheia';
+  btn.title = isFs ? 'Sair do modo imersivo' : 'Tela cheia';
+  btn.setAttribute('aria-label', btn.title);
   ico.innerHTML = isFs
     ? '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>'
     : '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>';
@@ -2844,7 +2862,7 @@ function updateFsIcon() {
 // Transição entre seções vizinhas.
 function enterAnim(el, dir) {
   if (!el) return;
-  if (dir && el.animate && !reducedMotion.matches) {
+  if (dir && el.animate && !reducedMotion.matches && !$('#portal.still')) {
     el.animate(
       [
         { opacity: 0, transform: `translateX(${dir * 28}px)` },
@@ -2896,6 +2914,29 @@ function selectSection(name) {
   fitNotePreviews();
   enterAnim($('#app > .col-' + name), Math.sign(keys.indexOf(name) - keys.indexOf(from)));
 }
+bindSwipe($('.stage'), (el) => {
+  const stage = $('.stage');
+  if (stage.inert || stage.dataset.view !== 'single' || activeCselId ||
+      el.closest('input, textarea, select, [contenteditable], [data-org], .res-row, .csel, .attr-node, .avatar, .xp-card')) return;
+  const nav = el.closest('.main-tabs, .sub-tabs-sk');
+  if (nav) {
+    const tabs = [...nav.querySelectorAll('button')];
+    const index = tabs.findIndex(button => button.classList.contains('on'));
+    return { target: nav, commit: step => tabs[index + step]?.click() };
+  }
+  if (!el.closest('#pnav, #app') || el.closest('button:not([data-a=psec])')) return;
+  const keys = Object.keys(sections);
+  const index = keys.indexOf(stage.dataset.section);
+  return { target: $('#app > .p-active'), commit: step => {
+    if (keys[index + step]) selectSection(keys[index + step]);
+  } };
+});
+bindSwipe($('#archiveGrid'), (el) => {
+  const card = el.closest('.agent-entry');
+  if (!card || innerWidth > 740 || el.closest('button, details')) return;
+  return { target: card, leftOnly: true, commit: () => card.querySelector('.agent-options').click() };
+});
+
 const readBar = (el) => [el.style.getPropertyValue('--fill'), el.style.getPropertyValue('--sat')];
 function paintBar(el, [fill, saturation]) {
   el.style.setProperty('--fill', fill);
@@ -3256,6 +3297,7 @@ function attackControl(i, info) {
 }
 
 function showRoll(label, formula, mult = 1, extra = '', cost = '') {
+  pulse();
   const base = dmg(label, formula, mult);
   if (!base) {
     showIssue('Não há uma fórmula de dados válida para rolar.');
@@ -3546,6 +3588,8 @@ $('#archiveGrid').addEventListener('click', (event) => {
 $('#agentSearch').addEventListener('input', archiveCards);
 $('#archiveSort').addEventListener('change', archiveCards);
 function showArchive() {
+  compactMode = false;
+  updateFsIcon();
   closeCsel();
   if ($('#dlg').open) $('#dlg').close();
   $('.stage').inert = true;
@@ -5559,17 +5603,22 @@ Object.assign(ACTIONS, {
     );
   },
   fullscreen: async () => {
-    try {
-      const docEl = document.documentElement;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        if (docEl.requestFullscreen) await docEl.requestFullscreen();
-        else if (docEl.webkitRequestFullscreen) await docEl.webkitRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) await document.exitFullscreen();
-        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    const el = document.documentElement;
+    if (compactMode) compactMode = false;
+    else if (document.fullscreenElement || document.webkitFullscreenElement) {
+      await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      const request = el.requestFullscreen || el.webkitRequestFullscreen;
+      try {
+        if (request) await request.call(el);
+        else compactMode = true;
+      } catch {
+        // Safari e navegadores incorporados podem recusar a tela cheia.
+        compactMode = true;
       }
-      setTimeout(updateFsIcon, 60);
-    } catch (e) {}
+    }
+    updateFsIcon();
+    queueSheetViewport();
   },
   dice: () =>
     modal(
@@ -7349,6 +7398,7 @@ document.addEventListener('click', (e) => {
   if (btn && ACTIONS[btn.dataset.a]) {
     if (btn === missedSkillDie && e.detail > 0) return;
     if (btn.matches('.preview-item') && (btn.disabled || e.detail > 1)) return;
+    if (['psec', 'tab', 'train', 'inc', 'dec', 'qroll', 'rollcustom', 'agentoptions', 'fullscreen'].includes(btn.dataset.a)) pulse();
     ACTIONS[btn.dataset.a](btn.dataset.i, btn.dataset.l, btn);
     return;
   }

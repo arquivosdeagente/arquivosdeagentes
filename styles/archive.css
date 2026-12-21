@@ -473,7 +473,7 @@ html.switch-agent * {
 }
 @container archive-grid (max-width: 690px) {
   #archive .agent-entry {
-    --card-pad: 14px;
+    --card-pad: 12px;
   }
 }
 @container agent (max-width: 332px) {
@@ -546,8 +546,8 @@ html.switch-agent * {
   #archive .archive-cover {
     display: grid;
     grid-template-columns: auto 1fr;
-    padding: 22px 0 12px;
-    gap: 20px 12px;
+    padding: 14px 0 8px;
+    gap: 12px;
   }
   #archiveTitle {
     font-size: clamp(28px, 8vw, 36px);
@@ -555,6 +555,8 @@ html.switch-agent * {
   }
   #archive .archive-cover::before {
     display: block;
+    width: 32px;
+    height: 32px;
   }
   #archiveTitle::after {
     display: none;
@@ -577,29 +579,47 @@ html.switch-agent * {
     min-height: 46px;
   }
   #archive .archive-heading-bar {
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    margin-bottom: 4px;
+    gap: 8px;
+    margin-bottom: 12px;
   }
-  #archive .archive-search {
-    flex-basis: 100%;
-  }
+
   #archive .archive-search input {
-    padding: 0 12px 0 40px;
+    padding: 0 4px 0 32px;
     font-size: 16px;
   }
   #archive .archive-search svg {
-    left: 12px;
+    left: 8px;
+  }
+  #archiveGrid {
+    gap: 12px;
+  }
+  #archive .agent-footer {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  #archive .res-row {
+    min-height: 24px;
+  }
+  #archive .meter-face {
+    padding-block: 2px;
+  }
+  #archive .agent-entry {
+    touch-action: pan-y pinch-zoom;
   }
   #archive #archiveSort {
-    padding-inline: 4px;
+    max-width: 43%;
+    padding-inline: 2px;
+    font-size: 12px;
     color: var(--muted);
     background: none;
     border: 0;
   }
   #archiveCount {
-    margin: 0 auto 0 0;
-    font-weight: 400;
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
   #recent .record-bars {
     grid-column: 1/-1;

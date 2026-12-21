@@ -817,26 +817,26 @@
     height: 34px;
   }
   #portal .hero {
-    --seal: clamp(146px, 42vw, 194px);
+    --seal: clamp(116px, min(35vw, 17dvh), 160px);
     --seal-x: 50%;
-    --seal-y: calc(16px + var(--seal) / 2);
+    --seal-y: calc(12px + var(--seal) / 2);
     text-align: center;
   }
   #portal .hero .wrap {
-    padding: calc(var(--seal) + 32px) 0 24px;
+    padding: calc(var(--seal) + 22px) 0 18px;
   }
   #portal .eyebrow {
     display: none;
   }
   #portal h1 {
     margin: 0 auto 12px;
-    font-size: clamp(40px, 12.5vw, 60px);
+    font-size: clamp(36px, 11.6vw, 56px);
     line-height: 1.03;
     letter-spacing: -0.04em;
   }
   #portal .hero p {
     max-width: 36ch;
-    margin: 0 auto 24px;
+    margin: 0 auto 16px;
     font-size: clamp(14px, 3.9vw, 16px);
     line-height: 1.45;
     text-wrap: balance;
@@ -854,6 +854,8 @@
   }
   #portal .ctas button:not(.primary) {
     background: var(--bg-card);
+    min-height: 44px;
+    font-size: 15px;
     border: var(--bd-ctrl);
   }
   #portal .ctas svg {
@@ -862,7 +864,7 @@
   }
   #portal .shortcuts {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-block: 16px;
+    padding-block: 12px;
     gap: 6px;
     border-top: 0;
     border-bottom: var(--bd-soft);
@@ -871,15 +873,15 @@
     flex-direction: column;
     justify-content: center;
     padding: 6px 0;
-    gap: 10px;
-    min-height: 76px;
+    gap: 6px;
+    min-height: 64px;
     font: 400 clamp(10.5px, 3.1vw, 14px)/1.2 var(--f-body);
     color: var(--text);
   }
 
   #portal .tile svg:first-child {
-    width: 26px;
-    height: 26px;
+    width: 23px;
+    height: 23px;
   }
   #portal .tile svg:last-child,
   #portal .tile .full-label {

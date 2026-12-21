@@ -186,6 +186,42 @@
   color: var(--tab-active-fg);
 }
 
+@media (pointer: coarse) {
+  :is(button, summary, a, select, [data-a], .agent-identity) {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(.res-step, .sk-dots, .star-btn, .ico-btn, .main-tabs button, #pnav button):active {
+    opacity: .7;
+  }
+}
+/* As ações continuam visíveis acima da barra de gestos do celular. */
+@media (max-width: 600px) {
+  html body :is(#portal #panel:not(.side), #op-account-dialog, #dlg, #cpDlg)[open] {
+    inset: auto 0 var(--keyboard-inset, 0px);
+    margin: 0 auto;
+    width: 100%;
+    max-width: 100%;
+    max-height: min(92dvh, var(--visible-height, 100dvh));
+    padding-bottom: max(var(--sheet-pad, 0px), env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    animation: sheet-in 200ms var(--ease);
+  }
+  :is(#portal #panel, #op-account-dialog, #cpDlg) {
+    --sheet-pad: var(--dialog-pad);
+  }
+  #portal.still ~ dialog[open] {
+    animation: none !important;
+  }
+}
+@keyframes sheet-in {
+  from { opacity: .65; translate: 0 36px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:has(#portal.still)) :is(.agent-entry, .stage[data-view="single"] #app > section, .main-tabs, .sub-tabs-sk):not(.swiping) {
+    transition: translate var(--motion-ui) var(--ease);
+  }
+}
+
 /* Janela comum do portal e da conta. A ficha mantém o cabeçalho fora da rolagem. */
 :is(#portal #panel, #op-account-dialog) {
   margin: auto;
