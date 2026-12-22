@@ -352,29 +352,29 @@ html body #app .sec-hd > :is(span, .sec-add) {
   order: 1;
   flex: none;
   min-height: var(--h-action);
-  min-width: 7em;
-  justify-content: flex-end;
-  padding: 0;
+  min-width: 8em;
+  padding: var(--sp-1) var(--sp-2);
+  /* O fundo é mais baixo que a área de toque e fica centralizado no cabeçalho. */
   border: 0;
-  border-radius: var(--r-ctrl);
+  border-block: var(--sp-1) solid transparent;
+  border-radius: var(--r-ctrl) / calc(var(--r-ctrl) + var(--sp-1));
+  background-clip: padding-box;
+  background-color: var(--bg-ctrl);
+  background-color: color-mix(in srgb, var(--accent-hi) 11%, var(--bg-well));
   white-space: nowrap;
   color: var(--accent-hi);
-  background: transparent;
   cursor: pointer;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-underline-offset: 5px;
   touch-action: manipulation;
-  transition: text-decoration-color var(--motion-ui), opacity var(--motion-fast);
 }
 @media (hover: hover) and (pointer: fine) {
   #app .sec-hd > .sec-add:hover {
-    text-decoration-color: currentColor;
+    background-color: var(--accent-soft);
+    background-color: color-mix(in srgb, var(--accent-hi) 20%, var(--bg-well));
   }
 }
 #app .sec-hd > .sec-add:active {
-  opacity: .65;
+  background-color: var(--tab-active-bg);
+  color: var(--tab-active-fg);
   transform: none;
 }
 #app .sec-hd > .sec-add:focus-visible {
