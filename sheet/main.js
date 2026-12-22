@@ -2405,6 +2405,11 @@ function defTotal() {
   );
 }
 
+function sectionAction(action, glyph, label, description, group = '') {
+  return `<button type="button" class="sec-add" data-a="${action}"${group ? ` data-l="${group}"` : ''}
+    aria-haspopup="dialog" aria-label="${esc(description)}" title="${esc(description)}">${uiIcon(glyph)}${label}</button>`;
+}
+
 const secHead = (t, n, btn = '') =>
   `<div class="sec-hd"><span>${t}</span>${n != null ? `<i>${n}</i>` : ''}${btn}</div>`;
 
@@ -2479,7 +2484,7 @@ function ritualPanel() {
         ${fe || fc ? '<button class="rf-clear" data-a="fclr">Limpar filtros</button>' : ''}
       </div></div>`;
   rB.rlist = `<div class="cb-blk" data-blk="rlist">
-      ${secHead('Rituais', S.rit.length, '<button class="sec-add" data-a="lib">Grimório</button>')}
+      ${secHead('Rituais', S.rit.length, sectionAction('lib', 'books', 'Grimório', 'Grimório de rituais'))}
       <div class="rl-list" id="rl">${ritList()}</div></div>`;
   return `<div class="panel-scroll cb-col cb-row" data-ord="ritOrder" data-cnt="4">${ordBlocks('ritOrder', rB)}</div>`;
 }
@@ -2489,7 +2494,7 @@ function abilityPanel() {
   const hClsRaw = classAbilitiesHtml();
   const hTrRaw = S.classe === 'Mundano' || Number(S.nex) < 10 ? '' : trackProgressionHtml();
   const pwBtn = PODERES[S.classe]
-    ? '<button class="sec-add" data-a="pwrlib" title="Adicionar poderes e paranormais">Adicionar</button>'
+    ? sectionAction('pwrlib', 'power', 'Adicionar', 'Adicionar poderes de classe ou paranormais')
     : '';
   const present = { hcls: !!hClsRaw, htr: !!hTrRaw, hpow: true };
   /* mistura livre: qualquer bloco com qualquer bloco; o resultado não depende de quem foi arrastado sobre quem */
@@ -2595,7 +2600,7 @@ function notesPanel() {
   if (aPin.length && aRest.length)
     aB.apin = `<div class="cb-blk" data-blk="apin">${secHead('Fixadas', aPin.length)}${aPin.map(anotCard).join('')}</div>`;
   const aMain = aPin.length && aRest.length ? aRest : [...aPin, ...aRest];
-  aB.alist = `<div class="cb-blk" data-blk="alist">${secHead('Anotações', S.anot.length, '<button class="sec-add" data-a="new" data-l="anot">Adicionar</button>')}${aMain.map(anotCard).join('')}</div>`;
+  aB.alist = `<div class="cb-blk" data-blk="alist">${secHead('Anotações', S.anot.length, sectionAction('new', 'note', 'Adicionar', 'Adicionar anotação', 'anot'))}${aMain.map(anotCard).join('')}</div>`;
   return `<div class="panel-scroll cb-col" data-ord="anotOrder" data-cnt="${Object.keys(aB).length}">${ordBlocks('anotOrder', aB)}</div>`;
 }
 
@@ -2707,8 +2712,11 @@ function combatPanel() {
           <small>Esquiva</small><strong>${esq}</strong><em>Defesa + Reflexos</em>
         </div></div>`;
 
-  const catalogButton = (group) =>
-    `<button type="button" class="sec-add" data-a="cat" data-l="${group}">Catálogo</button>`;
+  const catalogButton = (group) => {
+    const title = isMixed() ? 'Catálogo de armas e inventário'
+      : group === 'arm' ? 'Catálogo de armas' : 'Catálogo de itens';
+    return sectionAction('cat', 'catalog', 'Catálogo', title, group);
+  };
   const combatPart = (key, mixed = false) => {
     const isArm = key === 'arm';
     const title = isArm ? 'Armas' : 'Inventário';

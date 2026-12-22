@@ -382,9 +382,6 @@ body {
   .stage #app .rf-chip {
     min-height: 38px;
   }
-  .stage #app .cb-blk .sec-add {
-    min-height: 36px;
-  }
   @container actions (min-width:440px) {
     .stage #app .rit-fil {
       display: grid;

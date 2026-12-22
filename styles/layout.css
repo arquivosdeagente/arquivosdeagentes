@@ -2715,7 +2715,7 @@ html body .stage .col-right > .main-tabs {
   flex-wrap: wrap;
 }
 #app .com-inv .sec-hd > span {
-  flex: 1 0 auto;
+  flex: 1 1 0;
   max-width: 100%;
   overflow-wrap: anywhere;
 }

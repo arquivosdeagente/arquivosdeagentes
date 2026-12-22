@@ -1524,27 +1524,6 @@ body,
   font-style: normal;
   color: var(--accent-hi);
 }
-.sec-add {
-  flex: none;
-  border: var(--bd-ctrl);
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background var(--motion-ui),
-    border-color var(--motion-ui);
-}
-.sec-add:active {
-  background: var(--tab-active-bg);
-  color: var(--tab-active-fg);
-}
-@media (hover: hover) {
-  .sec-add:hover {
-    background: var(--accent-soft);
-    border-color: var(--accent-hi);
-  }
-}
 /* ===== Símbolo do emblema no lugar dos losangos ===== */
 .cb .cb-head span::before,
 .panel-scroll > .cfg-sec-title::before,

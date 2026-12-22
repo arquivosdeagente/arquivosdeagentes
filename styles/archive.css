@@ -713,7 +713,7 @@ html.switch-agent * {
 #dlg .criar-menu button,
 #dlg .dlg-foot button,
 #dlg .slot-action-card,
-#app :is(.mini-btn, .sec-add):not(.org-x) {
+#app .mini-btn:not(.org-x) {
   border-radius: var(--r-ctrl);
   font-family: var(--f-body);
   font-weight: var(--fw-strong);
@@ -728,7 +728,7 @@ html.switch-agent * {
   padding: 10px var(--sp-4);
 }
 #dlg :is(.dlg-foot, .criar-menu) button:hover,
-#app :is(.mini-btn, .sec-add):enabled:hover {
+#app .mini-btn:enabled:hover {
   border-color: var(--accent-hi);
   filter: brightness(1.12);
 }

@@ -353,8 +353,45 @@ html body #app .sec-hd > span::after {
 }
 #app .sec-hd > .sec-add {
   flex: none;
-  font: var(--btn-font);
+  min-height: var(--h-action);
+  min-width: 124px;
+  gap: var(--sp-2);
   padding-inline: var(--sp-3);
+  font: var(--font-label);
+  white-space: nowrap;
+  color: var(--accent-hi);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent-hi) 32%, transparent);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#app .sec-add svg {
+  width: var(--icon-action);
+  height: var(--icon-action);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  #app .sec-hd > .sec-add:hover {
+    border-color: var(--accent-hi);
+    background: color-mix(in srgb, var(--accent-hi) 18%, var(--panel));
+  }
+}
+#app .sec-hd > .sec-add:active {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+}
+@container actions (max-width: 360px) {
+  #app .sec-hd > .sec-add {
+    min-width: 108px;
+    padding-inline: var(--sp-2);
+    gap: 6px;
+    font-size: var(--fs-sm);
+  }
 }
 /* Grade de perícias e cartões adaptados à coluna real. */
 #app .col-mid {
@@ -558,9 +595,6 @@ html body #app .rit-card .roll-col span {
   }
   #app .sec-hd {
     gap: 5px;
-  }
-  #app .sec-hd > .sec-add {
-    padding-inline: var(--sp-2);
   }
 }
 @media (max-width: 359px) {
@@ -1232,7 +1266,6 @@ html body :is(#app, #dlg) .search-box:focus-within {
 
 /* Controles equivalentes compartilham altura, foco e alinhamento. */
 #app :is(.wp-ammo, .use-grid) .use-btn,
-#app .sec-hd > .sec-add,
 #app .xp-card .mini-btn,
 #dlg :is(.hb-actions, .hb-io, .hb-btns) button {
   min-height: var(--h-ctrl);
