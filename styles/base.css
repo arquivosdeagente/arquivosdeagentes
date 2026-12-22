@@ -118,7 +118,8 @@ body {
 .stage {
   --inset: clamp(10px, 1.1vw, 18px);
   --space: clamp(10px, 0.9vw, 14px);
-  --top: 32px;
+  --top: 36px;
+  --resource-height: 40px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -152,7 +153,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 .stage .hdr-tools button.ico-btn {
   width: var(--top);
@@ -200,7 +201,7 @@ body {
 }
 .stage #app > .col-left {
   container: profile / inline-size;
-  gap: 6px;
+  gap: clamp(6px, 1dvh, 12px);
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior-y: contain;
@@ -218,7 +219,7 @@ body {
   place-items: center;
 }
 .stage #app .pentagram-box {
-  width: min(100cqw, 105cqh, 316px);
+  width: min(100cqw, 105cqh, 432px);
   height: auto;
   aspect-ratio: 288/274;
   container: wheel / inline-size;
@@ -228,14 +229,14 @@ body {
   height: 31%;
 }
 .stage #app .attr-node input {
-  font-size: clamp(19px, 8.65cqw, 28px);
+  font-size: clamp(19px, 8.65cqw, 36px);
 }
 .stage #app .attr-node span {
-  font-size: clamp(6px, 2.45cqw, 9px);
+  font-size: clamp(6px, 2.5cqw, 11px);
   letter-spacing: 0.05em;
 }
 .stage #app .attr-node button {
-  font-size: clamp(12px, 5.05cqw, 17px);
+  font-size: clamp(12px, 5.05cqw, 22px);
 }
 .stage[data-view='single'] {
   --inset: clamp(10px, 3.6vw, 16px);
@@ -286,6 +287,13 @@ body {
   --profile: minmax(290px, 38fr);
   --content: minmax(0, 62fr);
   grid-template-columns: var(--profile) var(--content);
+}
+/* Em tablets verticais o retrato e os atributos também aproveitam a largura. */
+@media (orientation: portrait) and (min-width: 740px) {
+  .stage[data-view='dual'] {
+    --profile: minmax(290px, 44fr);
+    --content: minmax(0, 56fr);
+  }
 }
 .stage[data-view='dual'] #app {
   grid-template-columns: var(--profile) var(--content);
@@ -342,8 +350,28 @@ body {
   :root {
     --h-ctrl: 44px;
   }
+}
+@media (pointer: coarse) and (min-height: 690px) {
   .stage {
-    --top: 36px;
+    --top: 40px;
+  }
+  .stage .hdr-tools button.ico-btn {
+    position: relative;
+  }
+  .stage .hdr-tools button.ico-btn::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+  }
+}
+@media (min-height: 760px) {
+  .stage {
+    --resource-height: clamp(44px, 5.25dvh, 52px);
+  }
+}
+@media (max-height: 610px) {
+  .stage {
+    --resource-height: 34px;
   }
 }
 @media (max-height: 550px) and (orientation: landscape) {
@@ -622,7 +650,6 @@ body {
 .id-fields input {
   width: 100%;
   padding: 3px 6px;
-  font-size: 13px;
   font-weight: 500;
   color: var(--text);
   background: var(--bg-field);
@@ -821,8 +848,8 @@ body {
   fill: #8e929e;
 }
 .res-step {
-  width: 28px;
-  height: 36px;
+  width: clamp(32px, 12%, 44px);
+  height: 100%;
   font-size: 18px;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.92);

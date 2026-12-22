@@ -529,7 +529,7 @@ html.switch-agent * {
     gap: 12px;
   }
   #archiveTitle {
-    font-size: clamp(28px, 8vw, 36px);
+    font-size: clamp(23px, 7.4vw, 36px);
     letter-spacing: -0.035em;
   }
   #archive .archive-cover::before {
@@ -542,10 +542,14 @@ html.switch-agent * {
   }
   #archive .archive-actions {
     grid-column: 1 / -1;
-    gap: 10px;
+  }
+  #archive :is(.archive-actions, .archive-heading-bar) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
   }
   #archive .archive-actions > * {
-    flex: 1;
+    min-width: 0;
   }
   #archive #archiveTools summary {
     width: 100%;
@@ -555,16 +559,14 @@ html.switch-agent * {
     padding: 8px;
     font-size: 14px;
     gap: 8px;
-    min-height: 46px;
+    min-height: var(--h-action);
   }
   #archive .archive-heading-bar {
-    gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: var(--sp-3);
   }
 
   #archive .archive-search input {
-    padding: 0 4px 0 32px;
-    font-size: 16px;
+    padding-inline: 34px var(--sp-1);
   }
   #archive .archive-search svg {
     left: 8px;
@@ -582,12 +584,10 @@ html.switch-agent * {
     touch-action: pan-y pinch-zoom;
   }
   #archive #archiveSort {
-    max-width: 43%;
-    padding-inline: 2px;
-    font-size: 12px;
-    color: var(--muted);
-    background-color: var(--bg-field);
-    border: var(--bd-ctrl);
+    min-width: 0;
+    width: 100%;
+    font-size: clamp(12px, 3.6vw, 14px);
+    padding-inline: clamp(4px, 2vw, 12px);
   }
   #archiveCount {
     max-width: 10ch;
@@ -621,6 +621,9 @@ html.switch-agent * {
   }
 }
 @media (max-width: 360px) {
+  #archive .archive-cover {
+    column-gap: var(--sp-2);
+  }
   #archive .archive-actions > button,
   #archive #archiveTools summary {
     font-size: 13px;
@@ -649,15 +652,8 @@ html.switch-agent * {
     font-size: 26px;
     margin-right: auto;
   }
-  #archive .archive-actions > * {
-    width: auto;
-    flex: none;
-  }
-  #archive .archive-heading-bar {
-    margin-bottom: 12px;
-  }
-  #archive .archive-search {
-    flex: 1;
+  #archive .archive-actions {
+    display: flex;
   }
 }
 #archiveStart {

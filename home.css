@@ -215,7 +215,7 @@
 /* Capa */
 #portal .hero {
   position: relative;
-  --seal: clamp(314px, 32vw, 454px);
+  --seal: clamp(314px, min(32vw, 57dvh), 516px);
   --seal-x: calc(50% + var(--spread) / 4);
   --seal-y: 50%;
   background: radial-gradient(circle at var(--seal-x) var(--seal-y), var(--accent-soft), transparent calc(var(--seal) * .78)), var(--bg);
@@ -242,7 +242,7 @@
   opacity: 0.95;
 }
 #portal .hero .wrap {
-  padding-block: clamp(56px, 5.35vw, 84px);
+  padding-block: clamp(56px, min(8vw, 19dvh - 74px), 144px);
 }
 #portal .eyebrow,
 #portal article small,
@@ -791,7 +791,7 @@
 @media (max-width: 740px) {
   :is(#portal, #archive) {
     --spread: min(calc(100% - 36px), 492px);
-    --phone-title: 700 clamp(14px, 4.25vw, 18px)/1.2 var(--f-title);
+    --phone-title: 700 clamp(15px, 4.5vw, 18px)/1.2 var(--f-title);
   }
   #portal header .wrap,
   #archive .archive-masthead {
@@ -814,8 +814,8 @@
   }
   #portal .brand small,
   #archive .archive-brand small {
-    font-size: 9px;
-    letter-spacing: 0.22em;
+    font-size: 10px;
+    letter-spacing: 0.18em;
     margin-bottom: 2px;
   }
   #archive .archive-tools-top {
@@ -873,13 +873,14 @@
     height: 34px;
   }
   #portal .hero {
-    --seal: clamp(116px, min(35vw, 17dvh), 160px);
+    --seal: clamp(108px, min(39vw, 19dvh), 180px);
     --seal-x: 50%;
-    --seal-y: calc(12px + var(--seal) / 2);
+    --seal-gap: clamp(12px, calc(6dvh - 32px), 28px);
+    --seal-y: calc(var(--seal-gap) + var(--seal) / 2);
     text-align: center;
   }
   #portal .hero .wrap {
-    padding: calc(var(--seal) + 30px) 0 24px;
+    padding: calc(var(--seal) + 2 * var(--seal-gap) + 4px) 0 clamp(16px, 3dvh, 32px);
   }
   #portal .eyebrow {
     display: none;
@@ -899,7 +900,7 @@
   }
   #portal .ctas {
     display: grid;
-    gap: 10px;
+    gap: var(--sp-3);
     max-width: 390px;
     margin-inline: auto;
   }
@@ -966,16 +967,19 @@
   }
   #portal footer .links {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 4px;
+    grid-template-columns: 45fr 55fr;
+    gap: 0 var(--sp-1);
     width: 100%;
   }
   #portal footer .links :is(button, a) {
     min-height: 44px;
-    font-size: 12px;
+    font-size: clamp(11px, 3.35vw, 13px);
+    padding-inline: 0;
+    text-wrap: balance;
   }
   #portal footer p {
     justify-content: center;
+    text-wrap: balance;
   }
   #health {
     margin-left: 0;
@@ -993,9 +997,6 @@
 @media (max-width: 355px) {
   :is(#portal, #archive) {
     --spread: calc(100% - 28px);
-  }
-  #portal .hero {
-    --seal: 134px;
   }
   #portal .ctas button {
     min-height: 46px;

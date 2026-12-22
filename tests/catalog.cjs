@@ -82,6 +82,24 @@ async function run() {
         .filter({ has: page.getByText('Faca', { exact: true }) })
         .first();
       await inspect('armas');
+      // Ao subir pela lista, a busca fixa não deve cobrir a linha focada.
+      if (!touch) {
+        const list = page.locator('.cat-list .preview-item');
+        await list.nth(10).focus();
+        await page.locator('.dlg-body').evaluate((el) => {
+          el.scrollTop += 260;
+        });
+        await page.keyboard.press('Shift+Tab');
+        const visible = await page.evaluate(() => {
+          const row = document.activeElement.closest('.preview-row');
+          const filters = document.querySelector('.cat-top').getBoundingClientRect();
+          const bottom = document.querySelector('.dlg-body').getBoundingClientRect().bottom;
+          const rect = row?.getBoundingClientRect();
+          return rect && rect.top >= filters.bottom && rect.bottom <= bottom;
+        });
+        assert(visible, 'Foco sob os filtros do catálogo');
+        await page.locator('.dlg-body').evaluate((el) => { el.scrollTop = 0; });
+      }
       await knife.locator('.preview-toggle').click();
       assert.equal(await saved('arm'), 0);
       assert(await knife.locator('.preview-info').isVisible());

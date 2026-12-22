@@ -2234,8 +2234,16 @@ function previewCard({ name, badge = '', element = '', detail, action, i, group,
     <div class="xp-body" id="${id}" inert><div class="xp-in"><div class="xp-pad">${detail}</div></div></div>
   </article>`;
 }
+// A busca fixa não pode cobrir um resultado alcançado com Tab ou Shift+Tab.
+const catalogFilters = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((entries) => {
+  for (const { target } of entries) {
+    target.parentElement?.style.setProperty('--filters-height', target.offsetHeight + 'px');
+  }
+});
 function catalogModal(title, content) {
   modal(title, content, null, { catalog: true });
+  const filters = $('#dlg .cat-top');
+  if (filters) catalogFilters?.observe(filters);
 }
 function catalogFeedback(text) {
   const notice = $('#dlg .catalog-notice');
@@ -3406,6 +3414,7 @@ let onModalOk;
 let formState = {};
 
 function modal(title, body, okFn, opts = {}) {
+  catalogFilters?.disconnect();
   closeCsel();
   const dlg = $('#dlg');
   for (const el of dlg.querySelectorAll('[data-csel]')) delete CSEL_REG[el.dataset.csel];

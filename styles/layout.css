@@ -1093,7 +1093,7 @@ body.org-dragging * {
   gap: var(--sp-1) !important;
 }
 .res-list .res-row {
-  height: 40px;
+  height: var(--resource-height);
 }
 /* Abas do topo: rótulo numa linha só, centralizado com o ícone */
 #pnav button {

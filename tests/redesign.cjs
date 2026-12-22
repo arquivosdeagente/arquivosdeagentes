@@ -78,6 +78,15 @@ async function run() {
       await click('#panel [aria-label=Fechar]');
       await click('.ctas [data-route=new]');
       await shot('ficha');
+      const profile = await p.locator('.col-left').evaluate((el) => ({
+        overflow: el.scrollHeight - el.clientHeight,
+        font: parseFloat(getComputedStyle(el.querySelector('.id-fields input')).fontSize),
+        heights: [...el.querySelectorAll('.res-row')].map((row) => row.offsetHeight),
+      }));
+      assert.equal(profile.overflow, 0);
+      if (mobile) assert(profile.font >= 16, 'Identificação sem zoom automático');
+      assert.equal(profile.heights.length, 3);
+      assert(profile.heights.every(h => h === profile.heights[0] && h >= 44));
       for (const action of ['dec', 'inc']) {
         const button = p.locator(`.res-step[data-i=pv][data-a=${action}]`);
         await button.press('Enter');

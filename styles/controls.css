@@ -82,8 +82,40 @@
   align-items: center;
   gap: 6px;
 }
+/* Grupos pares em duas colunas. A última opção ímpar ocupa a linha inteira. */
 .theme-grid {
-  display: grid;
+  container: palette / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.theme-grid .theme-grp {
+  flex: 0 0 100%;
+}
+.theme-grid .theme-pill {
+  flex: 1 0 calc(50% - var(--sp-1));
+}
+@container palette (max-width: 352px) {
+  #dlg .theme-grid .theme-pill {
+    font-size: 12px;
+    gap: 6px;
+    padding-inline: var(--sp-2);
+  }
+}
+@container palette (max-width: 300px) {
+  #dlg .theme-grid .theme-pill {
+    gap: var(--sp-1);
+    padding-inline: var(--sp-1);
+  }
+  .theme-grid .theme-swatch {
+    width: 18px;
+    height: 18px;
+  }
+}
+@container palette (max-width: 242px) {
+  .theme-grid .theme-pill {
+    flex-basis: 100%;
+  }
 }
 .theme-pill {
   position: relative;
@@ -1868,9 +1900,8 @@ button {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .cfg-card {
-  border-left: var(--bd-ctrl);
-  padding: 14px;
-  margin-bottom: 10px;
+  padding: clamp(var(--sp-3), 3vw, var(--sp-4));
+  margin-bottom: var(--sp-3);
   box-shadow: none;
 }
 .cfg-card-hdr {
@@ -1879,8 +1910,8 @@ button {
   margin-bottom: 12px;
 }
 .cfg-cur {
-  font-size: 11px;
-  color: var(--muted);
+  font: var(--font-label);
+  color: var(--accent-hi);
 }
 .cfg-field {
   margin-bottom: 16px;
@@ -1943,24 +1974,25 @@ button {
   height: 16px;
   border-radius: 50%;
   background: #fff;
-  transition: left var(--motion-ui);
+  transition: transform var(--motion-ui);
 }
 .chk-pill.on .sw {
-  background: var(--accent);
+  background: var(--tab-active-bg);
 }
 .chk-pill.on .sw::after {
-  left: 16px;
+  background: var(--tab-active-fg);
+  transform: translateX(14px);
 }
 .theme-grp {
   grid-column: 1/-1;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  font: 700 11px/1.35 var(--f-body);
+  font: var(--font-kicker);
   letter-spacing: var(--ls-tab);
   text-transform: uppercase;
   color: var(--muted);
-  margin-top: var(--sp-3);
+  margin-top: var(--sp-2);
 }
 .theme-grp:first-child {
   margin-top: 0;

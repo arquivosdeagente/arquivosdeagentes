@@ -287,18 +287,6 @@ html body #dlg .dlg-head .dlg-x {
   overflow-wrap: anywhere;
   min-width: 0;
 }
-#dlg .theme-grid {
-  container: palette / inline-size;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
-  gap: var(--sp-2);
-}
-@container palette (min-width: 280px) and (max-width: 352px) {
-  #dlg .theme-grid .theme-pill {
-    font-size: 12px;
-    gap: 6px;
-    padding-inline: var(--sp-2);
-  }
-}
 #dlg .color-custom-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: var(--sp-2);
@@ -581,9 +569,6 @@ html body #app .rit-card .roll-col span {
   html body #dlg .dlg-head h3 {
     font-size: 13px;
     letter-spacing: 0.03em;
-  }
-  #dlg .theme-grid {
-    grid-template-columns: 1fr;
   }
   #dlg .kit-grid {
     gap: 6px;
@@ -1085,21 +1070,25 @@ html body :is(#app, #dlg) .search-box:focus-within {
 }
 .stage #app .col-left .id-fields :is(input, .csel-btn) {
   min-height: 0;
-  height: var(--field-height, 26px);
+  height: var(--field-height, clamp(28px, 4dvh, 40px));
   padding-block: 2px;
-  font-size: 12px;
+  font-size: var(--profile-text, clamp(13px, 1.8dvh, 16px));
+}
+.stage #app .id-fields .csel-btn .csel-val {
+  font-size: inherit;
 }
 .stage #app .col-left :is(.id-fields, .id-row-split) {
   row-gap: 2px;
 }
 @media (pointer: coarse) {
   .stage {
-    --field-height: 30px;
+    --field-height: clamp(30px, calc(8dvh - 30px), 44px);
+    --profile-text: 16px;
   }
 }
 @media (max-height: 680px) {
   .stage {
-    --field-height: 25px;
+    --field-height: 26px;
     --space: 6px;
   }
   .stage #app > .col-left {
@@ -1118,9 +1107,6 @@ html body :is(#app, #dlg) .search-box:focus-within {
   }
   .stage #app .col-left > .attribute-space {
     min-height: 156px;
-  }
-  .stage #app .col-left .res-row {
-    height: 34px !important;
   }
 }
 /* Nomes de classe e trilha recebem a linha inteira nos perfis estreitos. */
@@ -1284,6 +1270,7 @@ html body #dlg.cat-dlg .dlg-body {
   padding: 0;
   overflow-x: hidden;
   overscroll-behavior: contain;
+  scroll-padding-block: calc(var(--filters-height, 0px) + var(--sp-2)) var(--sp-2);
 }
 #dlg .cat-top {
   position: sticky;
@@ -1442,6 +1429,9 @@ html body #dlg.cat-dlg .dlg-body {
   }
 }
 @media (max-height: 640px) {
+  html body #dlg.cat-dlg .dlg-body {
+    scroll-padding-block-start: var(--sp-2);
+  }
   #dlg .cat-top {
     position: static;
     padding-block: var(--sp-2);
