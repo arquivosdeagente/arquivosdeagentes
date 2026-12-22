@@ -11,9 +11,6 @@ const paths = {
   files: 'M2 19V5h7l2 3h10v3M2 19l3-8h18l-3 8z',
   games:
     'M12 1 22 7v11l-10 5-10-5V7zM2 7l10-6 10 6-10-1zM12 6 6 17h12zM2 7l4 10-4 1m20-11-4 10 4 1M6 17l6 6 6-6',
-  catalog: 'M3 6h6l2-2h4l2 2h4v14H3zM3 10h18M10 14h4',
-  power: 'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM18 3h3v3M6 21H3v-3',
-  note: 'M13 5H4v16h16v-9M10 15l1-4 8-8 3 3-8 8zM17 5l3 3',
   books: 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1',
   import: 'M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5',
   settings:

@@ -2275,7 +2275,7 @@ dialog
 }
 
 /* ---------- TÍTULOS DE SEÇÃO (um só padrão) ---------- */
-:is(.cfg-sec-title, .dlg-section-title, .rule-box h4, .sec-hd span, .cb-head span, .pp-grp b) {
+:is(.cfg-sec-title, .dlg-section-title, .rule-box h4, .cb-head span, .pp-grp b) {
   font-family: var(--f-title);
   font-size: var(--fs-title-section);
   font-weight: var(--fw-strong);
