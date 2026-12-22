@@ -574,7 +574,8 @@ body {
   flex: none;
   border-radius: 50%;
   background: var(--avatar-bg) center/cover no-repeat;
-  border: 2px solid rgba(255, 255, 255, 0.26);
+  border: var(--bd-ctrl);
+  box-shadow: var(--surface-line), var(--shadow-1);
   display: grid;
   place-items: center;
   font-size: 11px;
@@ -586,6 +587,29 @@ body {
   transition:
     border-color var(--motion-ui),
     transform var(--motion-ui);
+}
+#app .avatar:has(.arq-sym):not(:focus-visible),
+#archive .portrait:has(.arq-sym),
+#dlg .agent-menu-avatar:has(.arq-sym) {
+  background: var(--portrait-face);
+  outline: 1px dashed var(--line);
+  outline-offset: -5px;
+}
+.avatar .arq-sym,
+.agent-menu-avatar .arq-sym {
+  width: 56%;
+  height: 56%;
+}
+#app button.avatar:has(.arq-sym) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-1);
+  font: var(--font-kicker);
+  color: var(--muted);
+}
+#app .avatar .arq-sym {
+  height: 40%;
 }
 @media (hover: hover) and (pointer: fine) {
   .avatar:hover {

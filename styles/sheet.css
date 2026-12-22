@@ -1770,16 +1770,6 @@ html body #dlg.cat-dlg .cat-group i {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.sheet-title small {
-  color: var(--accent-hi);
-  font: var(--font-kicker);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-.sheet-title strong {
-  font: var(--font-brand);
-  letter-spacing: normal;
-}
 .stage .hdr-tools {
   flex: none;
 }

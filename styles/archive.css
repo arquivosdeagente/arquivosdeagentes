@@ -56,24 +56,8 @@ html.switch-agent * {
   justify-content: space-between;
 }
 #archive .archive-masthead {
-  min-height: 75px;
+  min-height: calc(var(--mast-height) + var(--bw));
   border-bottom: var(--bd-soft);
-}
-#archive .archive-brand .arq-sym {
-  width: 36px;
-  height: 36px;
-}
-#archive .archive-brand small {
-  display: block;
-  font: var(--font-kicker);
-  color: var(--accent-hi);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-}
-#archive .archive-brand strong {
-  font: var(--font-brand);
-  display: block;
-  letter-spacing: normal;
 }
 #archive .archive-cover {
   padding: 24px 0 20px;
@@ -83,7 +67,9 @@ html.switch-agent * {
   content: '';
   width: 40px;
   height: 40px;
-  background: url('../dev/ordem.png') center / contain no-repeat;
+  background-color: var(--accent-hi);
+  -webkit-mask: var(--emblem) center/contain no-repeat;
+  mask: var(--emblem) center/contain no-repeat;
 }
 #archiveTitle {
   display: flex;
@@ -235,9 +221,13 @@ html.switch-agent * {
   background: var(--dlg-bg);
 }
 #archiveCount {
-  margin-left: auto;
   color: var(--muted);
-  font: var(--font-label);
+  font: var(--font-hint);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+#archiveCount:empty {
+  display: none;
 }
 /* Cartões de identificação */
 #archiveGrid {
@@ -276,6 +266,7 @@ html.switch-agent * {
 #archive .agent-identity {
   border-radius: var(--r-panel) var(--r-panel) 0 0;
   border-bottom: 0;
+  box-shadow: var(--surface-line);
   background: linear-gradient(165deg, var(--accent-soft), transparent 76%), var(--panel);
   container: agent / inline-size;
   display: grid;
@@ -287,15 +278,6 @@ html.switch-agent * {
 #archive .portrait {
   width: 72px;
   height: 72px;
-}
-#archive .portrait:not([style]) {
-  outline: 1px dashed var(--line);
-  outline-offset: -6px;
-}
-#archive .portrait .arq-sym {
-  width: 58%;
-  height: 58%;
-  opacity: .75;
 }
 #archive .agent-details {
   display: grid;
@@ -545,8 +527,8 @@ html.switch-agent * {
 @media (max-width: 740px) {
   #archive .archive-cover {
     display: grid;
-    grid-template-columns: auto 1fr;
-    padding: 14px 0 8px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: var(--sp-4) 0 var(--sp-2);
     gap: 12px;
   }
   #archiveTitle {
@@ -611,15 +593,12 @@ html.switch-agent * {
     padding-inline: 2px;
     font-size: 12px;
     color: var(--muted);
-    background: none;
-    border: 0;
+    background-color: var(--bg-field);
+    border: var(--bd-ctrl);
   }
   #archiveCount {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+    max-width: 10ch;
+    overflow-wrap: anywhere;
   }
   #recent .record-bars {
     grid-column: 1/-1;
@@ -799,8 +778,6 @@ html.switch-agent * {
   border-radius: 50%;
   border: var(--bd-ctrl);
   background: var(--avatar-bg) center/cover;
-  color: white;
-  font: 400 21px/1 var(--f-title);
 }
 #dlg .agent-menu-name {
   display: block;

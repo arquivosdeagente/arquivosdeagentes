@@ -1651,7 +1651,7 @@ function left() {
   return `
   <section class="col-left ${pSec === 'left' ? 'p-active' : ''}">
     <div class="id-wrap">
-      <button class="avatar" data-a="avatar" ${bgImg(S.avatar)} title="Clique para enviar ou ajustar a imagem do personagem">${S.avatar ? '' : 'Retrato'}</button>
+      <button class="avatar" data-a="avatar" ${bgImg(S.avatar)} aria-label="Enviar ou ajustar retrato" title="Enviar ou ajustar retrato">${S.avatar ? '' : '<span class="arq-sym" aria-hidden="true"></span>Retrato'}</button>
       <div class="id-fields">
         ${inp('jogador', S.jogador, 'placeholder="Jogador" aria-label="Jogador"')}
         ${inp('personagem', S.personagem, 'placeholder="Personagem" aria-label="Personagem"')}
@@ -3521,7 +3521,9 @@ function archiveCards() {
   if(order==='changed') slots.sort((a,b)=>b.ts-a.ts);
   if(order==='nex') slots.sort((a,b)=>b.nex-a.nex);
   const totalLabel = Store.slots.length === 1 ? '1 ficha' : `${Store.slots.length} fichas`;
-  $('#archiveCount').textContent = query ? `${slots.length} de ${totalLabel}` : totalLabel;
+  const count = $('#archiveCount');
+  count.textContent = query ? `${slots.length} de ${Store.slots.length}` : totalLabel;
+  count.setAttribute('aria-label', query ? `${slots.length} de ${totalLabel}` : totalLabel);
   $('#archiveGrid').innerHTML =
     slots
       .map((a, index) => {
@@ -3641,7 +3643,7 @@ function openAgentOptions(sheet) {
     `
     <div class="agent-menu">
       <div class="item-card agent-menu-id">
-        <span class="agent-menu-avatar" aria-hidden="true" ${avatar}>${avatar ? '' : esc(([...String(name)][0] || '').toUpperCase())}</span>
+        <span class="agent-menu-avatar" aria-hidden="true" ${avatar}>${avatar ? '' : '<span class="arq-sym"></span>'}</span>
         <div><strong class="agent-menu-name">${esc(name)}</strong><span class="agent-menu-meta">${esc(sheet.classe)} · ${esc(progress)}</span></div>
       </div>
       <section class="agent-menu-group" aria-labelledby="agentMenuBackup">

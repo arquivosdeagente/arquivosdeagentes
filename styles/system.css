@@ -27,7 +27,11 @@
   --icon-stroke: 1.8;
   --fs-copy: 13px;
   --leading-copy: 1.5;
-  --h-search: 41px;
+  --h-search: var(--h-action);
+  --font-hint: 400 var(--fs-sm)/1.4 var(--f-body);
+  --font-action: 700 var(--fs-md)/1.3 var(--f-body);
+  --mast-height: 74px;
+  --portrait-face: radial-gradient(circle at 50% 30%, var(--accent-soft), transparent 80%), var(--panel);
   --btn-font: 700 var(--fs-ctrl)/1.25 var(--f-body);
   --field-font: 400 16px/1.35 var(--f-body);
   --focus-ring: 2px solid var(--accent-hi);
@@ -147,6 +151,23 @@
   --focus-offset: 2px;
   --icon-action: 18px;
   --frame-accent: 2px solid var(--accent-hi);
+}
+/* Identidade comum à capa, ao arquivo e à ficha. */
+:is(#archive .archive-brand, #portal .brand) .arq-sym {
+  width: 36px;
+  height: 36px;
+}
+:is(.archive-brand, .brand, .sheet-title) small {
+  display: block;
+  font: var(--font-kicker);
+  color: var(--accent-hi);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+:is(.archive-brand, .brand, .sheet-title) strong {
+  display: block;
+  font: var(--font-brand);
+  letter-spacing: normal;
 }
 /* A ficha já tem paleta escura, mesmo com o aparelho no modo claro.
    O HTML anuncia o esquema antes da carga do CSS. "only" pertence ao CSS. */

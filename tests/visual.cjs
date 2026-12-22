@@ -272,7 +272,11 @@ async function run() {
     assert(
       await page
         .locator('.archive-cover')
-        .evaluate((el) => getComputedStyle(el, '::before').backgroundImage.includes('dev/ordem.png')),
+        .evaluate((el) => {
+          const badge = getComputedStyle(el, '::before');
+          const symbol = getComputedStyle(document.querySelector('.archive-brand .arq-sym'));
+          return badge.maskImage.includes('dev/ordem.png') && badge.backgroundColor === symbol.backgroundColor;
+        }),
     );
     assert(!requests.has('assets/dossie.webp'));
     const entries = page.locator('.agent-entry');
