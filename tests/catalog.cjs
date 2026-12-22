@@ -15,7 +15,7 @@ async function run() {
   const base = 'http://127.0.0.1:' + server.address().port + '/';
   const errors = [];
   try {
-    for (const width of [1366, 390, 320, 768, 844]) {
+    for (const width of [1366, 390, 320, 360, 768, 844]) {
       const touch = width !== 1366;
       const page = await browser.newPage({
         viewport: { width, height: width === 844 ? 390 : 844 },
@@ -48,6 +48,19 @@ async function run() {
             nodes.filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.className),
           );
         assert.deepEqual(overflow, [], name + ' ' + width);
+        const geometry = await dialog.evaluate((el) => {
+          const search = el.querySelector('.cat-q').getBoundingClientRect();
+          const first = el.querySelector('.preview-card').getBoundingClientRect();
+          const filters = [...el.querySelectorAll('.cat-top button')];
+          return {
+            aligned: Math.abs(search.left - first.left) < 1 && Math.abs(search.right - first.right) < 1,
+            fits: filters.every((btn) => btn.scrollWidth <= btn.clientWidth + 1 &&
+              btn.scrollHeight <= btn.clientHeight + 1),
+            height: Math.min(...filters.map((btn) => btn.getBoundingClientRect().height)),
+          };
+        });
+        assert(geometry.aligned && geometry.fits, name + ' ' + width + JSON.stringify(geometry));
+        assert(geometry.height >= (width <= 520 ? 44 : 36), name + ' ' + width);
         assert.equal(await page.locator('.preview-row').getByText('Adicionar', { exact: true }).count(), 0);
         if (!out || ![1366, 390].includes(width)) return;
         fs.mkdirSync(out, { recursive: true });
@@ -105,6 +118,10 @@ async function run() {
       await tap('.main-tabs [data-i=rit]');
       await tap('[data-a=lib]');
       await inspect('grimorio');
+      await tap('[data-a=libtab][data-i="1"]');
+      assert.equal(await page.locator('#dlg').getByRole('button', { name: '1º Círculo', exact: true })
+        .getAttribute('aria-pressed'), 'true');
+      await tap('[data-a=libtab][data-i="0"]');
       await tap('#dlg .dlg-x');
       assert(!(await page.isVisible('#dlg')));
       await tap('[data-a=lib]');

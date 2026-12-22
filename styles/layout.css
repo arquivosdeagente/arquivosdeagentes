@@ -438,8 +438,7 @@ textarea:focus {
 .attr-node input:focus {
   transform: scale(1.08);
 }
-.slot-action-card,
-.cat-tile {
+.slot-action-card {
   transition:
     background-color var(--motion-ui) ease,
     border-color var(--motion-ui) ease,
@@ -447,13 +446,11 @@ textarea:focus {
     transform var(--motion-ui) var(--anim-ease);
 }
 @media (hover: hover) {
-  .cat-tile:hover,
   .slot-action-card:hover {
     border-color: var(--accent-hi);
   }
 }
-.slot-action-card:active,
-.cat-tile:active {
+.slot-action-card:active {
   transform: scale(0.97);
 }
 /* perícias: cabeçalho com a mesma grade da linha (mesmo gap, borda e margem), cada título centrado sobre sua coluna */
@@ -655,8 +652,20 @@ html body .stage .main-tabs {
   color: #fff;
   cursor: pointer;
 }
-.an-add {
-  min-height: 36px;
+#dlg .an-add {
+  min-height: var(--h-action);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+.an-add svg {
+  width: var(--icon-action);
+  height: var(--icon-action);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linejoin: round;
 }
 html body #app .anot-card .anot-desc.has-img.clamp {
   display: block;
@@ -673,67 +682,6 @@ html body #app .cb .cb-head > .cb-add {
   min-height: 30px;
   padding: 0 var(--sp-3);
 }
-/* catálogo: janela sempre do mesmo tamanho, só a lista rola */
-html body #dlg.cat-dlg {
-  height: min(680px, 88vh);
-  height: min(680px, 88dvh);
-  max-height: 88dvh;
-}
-/* catálogo sem rolagem para o lado: todas as abas visíveis */
-html body #dlg.cat-dlg .dlg-body {
-  overflow-x: hidden;
-  touch-action: pan-y;
-}
-html body #dlg.cat-dlg .cat-tabs {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  overflow: visible;
-  touch-action: pan-y;
-}
-html body #dlg.cat-dlg .cat-tabs * {
-  touch-action: pan-y;
-}
-html body #dlg.cat-dlg .cat-tabs .mini-btn {
-  min-width: 0;
-  white-space: normal;
-}
-@media (max-width: 520px) {
-  html body #dlg.cat-dlg .cat-top {
-    top: -12px;
-    margin: -12px -12px 10px;
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-}
-
-html body #dlg.cat-dlg .cat-tabs:has(> :nth-child(9)) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
-  padding-inline: 3px;
-  text-align: center;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-@media (max-width: 540px) {
-  html body #dlg.cat-dlg .cat-tabs:not(:has(> :nth-child(9))) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 359px) {
-  html body #dlg.cat-dlg .cat-tabs:has(> :nth-child(9)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  html body #dlg.cat-dlg .cat-tabs > :first-child:nth-last-child(9) {
-    grid-column: 1/-1;
-  }
-}
-@media (max-height: 480px) {
-  html body #dlg.cat-dlg .cat-top {
-    position: static;
-  }
-}
-
 /* 15-habilidades */
 /* ===== Aba Habilidades v2 ===== */
 .hab2-bar {
@@ -934,10 +882,6 @@ html body #dlg.cat-dlg :is(.cat-tabs, .cat-subs) .mini-btn {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.hab2-desc.vazio {
-  color: var(--muted);
-  font-style: italic;
-}
 .hab2-foot {
   display: flex;
   align-items: center;
@@ -986,9 +930,6 @@ html body #app .com-inv .tam-p h4 {
 }
 .com-inv .tam-p .cb-rolls {
   grid-template-columns: 1fr !important;
-}
-.com-inv .tam-p .wp-ammo {
-  flex-wrap: wrap;
 }
 .com-inv .org-bar {
   display: flex;
@@ -1266,32 +1207,6 @@ html body #app .col-right :is(.hab2, .item-card.anot-card)[data-org]:has(> .org-
 }
 #app .cb-blk .search-box input {
   -webkit-touch-callout: none;
-}
-/* quantidade de munição cruzando o centro da barra fina */
-#app .wp-ammo .wp-am-line {
-  position: relative;
-  overflow: visible;
-}
-#app .wp-ammo .wp-am-line i {
-  border-radius: 99px;
-}
-#app .wp-ammo .wp-am-line b {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  border: 0;
-  text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.9),
-    0 0 3px rgba(0, 0, 0, 0.7);
-  font: 700 11px/1.2 var(--f-body);
-  letter-spacing: 0.5px;
-  color: #fff;
-  white-space: nowrap;
-  pointer-events: none;
 }
 /* janelinhas no mesmo padrão e sem rolagem para os lados */
 #cselMenu {
@@ -1670,10 +1585,6 @@ html body #app .hab2 .use-grid .use-btn em {
 }
 html body #app .hab2-foot {
   order: 98;
-}
-/* ---------- Munição nas armas/itens ---------- */
-html body #app .wp-ammo {
-  align-items: center;
 }
 html body #app .hab2,
 html body #app .hab2-tit,
@@ -2146,7 +2057,7 @@ html body #app .rit-main:not(:has(.roll-col)) .rit-title {
     .circ-btn,
     .use-btn,
     .dlg-foot button
-  ):not(.cat-tile):not(.qm-step *):not(.hub-tabs *):not(.cat-tabs *):not(.cat-subs *):not(.hb-subs *):not(
+  ):not(.qm-step *):not(.hub-tabs *):not(.cat-tabs *):not(.cat-subs *):not(.hb-subs *):not(
     .dlg-grid-2 > *
   ) {
   display: inline-flex;
@@ -2176,7 +2087,7 @@ html body #app .rit-main:not(:has(.roll-col)) .rit-title {
     .circ-btn,
     .use-btn,
     .dlg-foot button
-  ):is(.primary, .accent, .go, .on:not(.cat-tile)):not(.cat-tile):not(.qm-step *):not(.hub-tabs *):not(
+  ):is(.primary, .accent, .go, .on):not(.qm-step *):not(.hub-tabs *):not(
     .cat-tabs *
   ):not(.cat-subs *):not(.hb-subs *):not(.dlg-grid-2 > *) {
   font-weight: var(--fw-strong);
@@ -2228,8 +2139,27 @@ html body #app .rit-main:not(:has(.roll-col)) .rit-title {
   border-radius: var(--r-panel);
 }
 
-/* ---------- CARTÕES-BOTÃO (catálogos, grimório, poderes) ---------- */
-:is(.dlg-grid-2 > .mini-btn, .cat-tile) {
+#dlg :is(.cfg-tab-btn, .seg-btn) {
+  min-height: var(--h-ctrl);
+  min-width: 0;
+  padding: var(--sp-1);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+@media (max-width: 420px) {
+  #dlg .seg:has(> :nth-child(3)) {
+    grid-template-columns: 1.25fr 1fr 1fr;
+  }
+  #dlg .seg-btn {
+    padding-inline: 1px;
+    font-size: 11px;
+    letter-spacing: normal;
+    overflow-wrap: normal;
+  }
+}
+/* Ações em grade */
+
+.dlg-grid-2 > .mini-btn {
   height: auto;
   min-height: 0;
   padding: 10px;
@@ -2702,15 +2632,6 @@ html body .stage .col-right > .main-tabs {
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
-#app .wp-ammo .wp-am-line {
-  min-width: 64px;
-}
-#app .wp-ammo .wp-am-line b {
-  font-variant-numeric: tabular-nums;
-}
-#app .wp-ammo {
-  flex-wrap: wrap;
-}
 #dlg :is(.hb-card, .rule-box, .slot-action-card, .creation-options button) {
   border-radius: var(--r-panel);
   padding: var(--sp-3);
@@ -2811,10 +2732,6 @@ html body .stage .col-right > .main-tabs {
 }
 #dlg .cat-grid > * {
   min-width: 0;
-}
-#dlg .cat-tile-txt {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 /* ===== Selo dos Arquivos de Agentes ===== */
 .arq-sym {
@@ -2967,20 +2884,6 @@ html body #dlg .dlg-x::after {
   html body #cselMenu.csel-compact .csel-opt {
     min-height: 40px;
   }
-}
-/* ===== NEX: mesma fonte, peso e centralização do valor das outras colunas ===== */
-/* ===== Catálogo de poderes (mesmo padrão do catálogo de itens) e melhorias ===== */
-html body #dlg .cat-tile-pw .cat-tile-desc {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font: 500 11px/1.4 var(--f-body);
-}
-html body #dlg .cat-tile-pw .ct-stats i {
-  white-space: normal;
-}
-html body #dlg .cat-tile-pw.off {
-  opacity: 0.5;
 }
 /* janelas modais sempre fixas no centro da tela, mesmo com a ficha rolada */
 html body dialog:modal {

@@ -1002,6 +1002,29 @@
     line-height: 1.35;
     text-wrap: balance;
   }
+  #portal .shortcuts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+  #portal .tile {
+    padding: var(--sp-2) var(--sp-1);
+    min-height: 48px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+    font: var(--font-label);
+  }
+  #portal .tile svg:first-child {
+    width: var(--icon-action);
+    height: var(--icon-action);
+  }
+  #portal .tile svg:last-child,
+  #portal .tile .full-label {
+    display: none;
+  }
+  #portal .tile .short-label {
+    display: inline;
+  }
   #portal .ctas {
     display: flex;
     gap: 8px;

@@ -56,7 +56,7 @@
   stroke-linejoin: round;
   transition: transform var(--motion-ui) cubic-bezier(0.22, 0.8, 0.3, 1);
 }
-.xp-chev.xp-on svg {
+:is(.xp-chev, .rit-chev).xp-on svg {
   transform: rotate(180deg);
 }
 @media (hover: hover) {
@@ -191,10 +191,6 @@ html body #app .rit-card[data-org] > .rit-main {
   margin-top: 0 !important;
 }
 html body #app .rit-card .rit-chev {
-  top: var(--rit-chev-top) !important;
-  right: 10px !important;
-  width: 22px;
-  height: 22px;
   font-size: 16px;
   line-height: 1;
   display: grid;

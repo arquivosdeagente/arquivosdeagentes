@@ -315,6 +315,15 @@
   border-radius: var(--r-ctrl);
   font: 400 16px/1 var(--f-body);
 }
+:is(#dlg .dlg-x, .window-heading button) > svg {
+  width: var(--icon-action);
+  height: var(--icon-action);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  pointer-events: none;
+}
 :is(#portal #panel, #op-account-dialog) .window-heading button:hover {
   border-color: var(--accent-hi);
   background: var(--accent-soft);

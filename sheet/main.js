@@ -1,3 +1,4 @@
+import { icon as uiIcon } from '../portal/ui.js';
 import { bindSwipe } from './mobile.js';
 import { createStore, idbLoad, STORAGE_KEY_V3 } from './storage.js';
 import { pentagramSVG } from './emblem.js';
@@ -810,7 +811,7 @@ function habCards(list) {
           </div>
         </div>
       </div>
-      ${h.desc ? `<div class="hab2-desc">${esc(h.desc)}</div>` : '<div class="hab2-desc vazio">Sem descrição.</div>'}
+      ${h.desc ? `<div class="hab2-desc">${esc(h.desc)}</div>` : ''}
       ${custo ? `<div class="hab2-foot">${useGrid([useBtn({ a: 'hcast', i, sub: custo + ' PE', low: baixo, title: baixo ? 'PE insuficiente' : 'Gastar ' + custo + ' PE' })])}</div>` : ''}
       ${orgX('hab', i, habNome(h))}
     </article>`;
@@ -1896,7 +1897,7 @@ function ritList() {
           ${r.alvo ? `<span><b>Alvo:</b> ${esc(r.alvo)}</span>` : ''}
           ${r.dur ? `<span><b>Duração:</b> ${esc(r.dur)}</span>` : ''}
         </div>
-        <div class="rit-desc">${esc(r.desc) || 'Sem descrição cadastrada.'}</div>
+        ${r.desc ? `<div class="rit-desc">${esc(r.desc)}</div>` : ''}
         <div class="rit-cast">
           <div class="rit-cast-title">Conjurar</div>
           <div class="cast-grid use-grid" style="--n:${casts.length}" role="group" aria-label="Conjurar">${casts.map(([lbl, pe, lv]) => useBtn({ a: 'conj', i, l: lv, label: lbl, sub: pe + ' PE', low: curPE < pe, cls: 'el-' + esc(elNorm), extra: ` data-pe="${pe}"` })).join('')}</div>
@@ -2355,7 +2356,7 @@ function libEls() {
 function libChips() {
   return LIB_TABS.map(
     ([k, l]) =>
-      `<button type="button" class="mini-btn${libC === k ? ' on' : ''}" aria-pressed="${libC === k}" data-a="libtab" data-i="${k}">${l}</button>`,
+      `<button type="button" class="mini-btn${libC === k ? ' on' : ''}" aria-pressed="${libC === k}" data-a="libtab" data-i="${k}" aria-label="${l}">${k ? `<span class="circle-long">${l}</span><span class="circle-short">${['I', 'II', 'III', 'IV'][k - 1]}</span>` : l}</button>`,
   ).join('');
 }
 function ritualPreview(r) {
@@ -3392,7 +3393,7 @@ function modal(title, body, okFn, opts = {}) {
   dlg.innerHTML = `
     <header class="dlg-head">
       <h3 id="dialogTitle">${title}</h3>
-      <button type="button" class="dlg-x" data-a="close" aria-label="Fechar janela">✕</button>
+      <button type="button" class="dlg-x" data-a="close" aria-label="Fechar janela">${uiIcon('close')}</button>
     </header>
     <div class="dlg-body">${body}</div>
     ${opts.catalog ? '<span class="catalog-notice" role="status"></span>' : `
@@ -3509,7 +3510,8 @@ function archiveCards() {
   updateArchiveActions(empty);
   if (empty) {
     $('#archiveGrid').replaceChildren();
-    $('#archiveCount').textContent = '';
+    $('#archiveCount').replaceChildren();
+    $('#archiveCount').removeAttribute('aria-label');
     return;
   }
   const query = qNorm($('#agentSearch').value.trim());
@@ -3846,8 +3848,8 @@ function openForm(list, idx) {
         const fullSpan = k === 'n' || type === 1;
         if (list === 'anot' && k === 'desc') {
           return `<div class="form-span-2 an-field"><span>${label}</span>
-        <div id="f_desc" class="an-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da anotação" data-ph="Escreva aqui. Toque no ponto do texto e adicione uma imagem.">${anotHtml(formState, true)}</div>
-        <button type="button" class="mini-btn an-add" id="anAdd" aria-label="Adicionar imagem" title="Adicionar imagem">Adicionar</button>
+        <div id="f_desc" class="an-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da anotação" data-ph="Escreva aqui. Para inserir uma imagem, posicione o cursor e use Adicionar.">${anotHtml(formState, true)}</div>
+        <button type="button" class="mini-btn an-add" id="anAdd" aria-label="Adicionar imagem" title="Adicionar imagem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="M3 18l5-5 3 3 5-6 5 6"/></svg>Adicionar</button>
         <input type="file" id="anFile" accept="image/*" hidden></div>`;
         }
         if (Array.isArray(type)) {
@@ -4791,7 +4793,7 @@ function openCatalog(g) {
     <div class="cat-top">
       ${
         items
-          ? `<div class="cat-tabs" role="group" aria-label="Categorias do catálogo">${CAT_TABS.filter(
+          ? `<div class="cat-tabs cat-categories" role="group" aria-label="Categorias do catálogo">${CAT_TABS.filter(
               ([k]) => mix || k !== 'arm',
             )
               .map(
@@ -4802,7 +4804,7 @@ function openCatalog(g) {
           : ''
       }
       ${catG === 'arm' ? `<div class="cat-subs" role="group" aria-label="Tipos de arma">${CAT_SUBS.map(([k, l]) => `<button type="button" class="mini-btn${k === catSub ? ' on' : ''}" aria-pressed="${k === catSub}" data-a="catsub" data-l="${k}">${l}</button>`).join('')}</div>` : ''}
-      <input id="catQ" class="cat-q" type="search" placeholder="Buscar ${catG === 'all' ? 'no catálogo' : 'em ' + esc(CAT_TABS.find((t) => t[0] === catG)[1])}…" value="${esc(catQ)}" aria-label="Buscar no catálogo">
+      <input id="catQ" class="cat-q" type="search" placeholder="Buscar ${catG === 'arm' ? 'arma' : 'item'}…" aria-label="Buscar no catálogo">
     </div>
     <div class="cat-list cat-grid dlg-grid-2" id="catList">${catListHtml()}</div>`,
   );
@@ -6357,16 +6359,16 @@ Object.assign(ACTIONS, {
       </button>`;
 
     const seg = (k, cur, opts) =>
-      `<div class="seg">${opts.map(([v, l]) => `<button type="button" class="seg-btn ${cur === v ? 'on' : ''}" data-a="cfgset" data-i="${k}" data-l="${v}">${l}</button>`).join('')}</div>`;
+      `<div class="seg">${opts.map(([v, l]) => `<button type="button" class="seg-btn ${cur === v ? 'on' : ''}" data-a="cfgset" aria-pressed="${cur === v}" data-i="${k}" data-l="${v}">${l}</button>`).join('')}</div>`;
     const swRow = (key, title, sub) => `
-      <div class="chk-pill ${pwr[key] ? 'on' : ''}" data-a="togpwr" data-i="${key}">
+      <button type="button" role="switch" aria-checked="${!!pwr[key]}" class="chk-pill ${pwr[key] ? 'on' : ''}" data-a="togpwr" data-i="${key}">
         <span class="chk-txt"><b>${title}</b><small>${sub}</small></span>
-        <i class="sw"></i>
-      </div>`;
+        <i class="sw" aria-hidden="true"></i>
+      </button>`;
     const slider = (id, valId, label, min, max_, val) => `
       <div class="cfg-slider">
         <div><span>${label}</span><strong id="${valId}">${val}%</strong></div>
-        <input type="range" class="op-range" id="${id}" min="${min}" max="${max_}" value="${val}">
+        <input type="range" class="op-range" aria-label="${esc(label)}" id="${id}" min="${min}" max="${max_}" value="${val}">
       </div>`;
 
     let tabBody = '';
@@ -6385,7 +6387,7 @@ Object.assign(ACTIONS, {
                   .map((key) => {
                     const t = THEMES[key];
                     return `
-              <button type="button" class="theme-pill ${S.theme === key && !S.customColors ? 'on' : ''}" style="--sw:${t.swatch}" data-a="settheme" data-i="${key}">
+              <button type="button" class="theme-pill ${S.theme === key && !S.customColors ? 'on' : ''}" style="--sw:${t.swatch}" data-a="settheme" aria-pressed="${S.theme === key && !S.customColors}" data-i="${key}">
                 <span class="theme-swatch"></span>
                 <span>${esc(t.label)}</span>
               </button>`;

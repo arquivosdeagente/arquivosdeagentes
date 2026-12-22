@@ -1273,9 +1273,6 @@ body {
 .rit-chev:hover {
   background: rgba(255, 255, 255, 0.18);
 }
-.rit-card.open .rit-chev {
-  transform: rotate(180deg);
-}
 .rit-drawer {
   display: none;
   background: var(--panel);

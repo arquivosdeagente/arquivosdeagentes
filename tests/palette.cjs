@@ -182,6 +182,15 @@ async function run() {
     await p.waitForSelector('.wp-card .wp-am-line i:visible');
     assert(await p.isVisible('.inv-card .wp-am-line i'));
     await p.locator('[data-blk=arm]').first().evaluate(el => el.scrollIntoView({ block: 'start' }));
+    // A contagem deve ficar ao lado da barra também quando ela está cheia.
+    for (const selector of ['.wp-card', '.inv-card']) {
+      assert(await p.locator(selector + ' .wp-am-line').first().evaluate((meter) => {
+        const bar = meter.querySelector('i').getBoundingClientRect();
+        const label = meter.querySelector('b').getBoundingClientRect();
+        return bar.width > 0 && label.left > bar.right &&
+          label.right <= meter.getBoundingClientRect().right + 1;
+      }), selector);
+    }
     await capture('rosa-celular', true);
     await p.setViewportSize({ width: 1366, height: 860 });
     await p.waitForTimeout(400);
