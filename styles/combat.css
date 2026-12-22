@@ -1195,7 +1195,6 @@ body {
 .rule-box,
 .theme-pill,
 .cp-item,
-.dt-box,
 .slot-action-card {
   box-shadow: var(--hair);
   transition: background var(--motion-ui), border-color var(--motion-ui);

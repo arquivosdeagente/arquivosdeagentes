@@ -84,6 +84,11 @@ async function run() {
         assert(await button.evaluate((el) => el === document.activeElement));
       }
       if (mobile) await click('#pnav [data-i=right]');
+      const appearance = (node) => {
+        const style = getComputedStyle(node);
+        return [style.width, style.height, style.border, style.borderRadius, style.backgroundColor, style.boxShadow];
+      };
+      let ritualControl;
       for (const [key, action] of [['rit','lib'], ['anot','new'], ['com','cat'], ['hab','pwrlib']]) {
         await click('.main-tabs [data-i=' + key + ']');
         const panel = p.locator('#app .col-right');
@@ -91,6 +96,10 @@ async function run() {
         if (key !== 'hab') assert(await panel.locator('[data-a=' + action + ']').first().isVisible());
         const actions = panel.locator('.sec-hd .sec-add:visible');
         assert.equal(await actions.count(), key === 'com' ? 2 : 1);
+        if (key === 'rit') ritualControl = await panel.locator('.dt-box').evaluate(appearance);
+        for (const button of await actions.all()) {
+          assert.deepEqual(await button.evaluate(appearance), ritualControl, key);
+        }
         assert(await actions.evaluateAll((buttons) => buttons.every((button) => {
           const title = getComputedStyle(button.parentElement.firstElementChild);
           const style = getComputedStyle(button);

@@ -351,16 +351,6 @@ html body #app .sec-hd > :is(span, .sec-add) {
 #app .sec-hd > .sec-add {
   order: 1;
   flex: none;
-  min-height: var(--h-action);
-  min-width: 8em;
-  padding: var(--sp-1) var(--sp-2);
-  /* O fundo é mais baixo que a área de toque e fica centralizado no cabeçalho. */
-  border: 0;
-  border-block: var(--sp-1) solid transparent;
-  border-radius: var(--r-ctrl) / calc(var(--r-ctrl) + var(--sp-1));
-  background-clip: padding-box;
-  background-color: var(--bg-ctrl);
-  background-color: color-mix(in srgb, var(--accent-hi) 11%, var(--bg-well));
   white-space: nowrap;
   color: var(--accent-hi);
   cursor: pointer;
@@ -369,7 +359,7 @@ html body #app .sec-hd > :is(span, .sec-add) {
 @media (hover: hover) and (pointer: fine) {
   #app .sec-hd > .sec-add:hover {
     background-color: var(--accent-soft);
-    background-color: color-mix(in srgb, var(--accent-hi) 20%, var(--bg-well));
+    border-color: var(--accent-hi);
   }
 }
 #app .sec-hd > .sec-add:active {

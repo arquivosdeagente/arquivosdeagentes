@@ -1933,11 +1933,19 @@ html body #app .dt-ctl {
   display: flex;
   align-items: stretch;
 }
+/* DT e ações de seção ocupam a mesma largura na borda direita da ficha. */
+#app :is(.dt-ctl .dt-box, .sec-hd > .sec-add) {
+  min-width: 104px;
+  min-height: var(--h-action);
+  padding: 3px 6px;
+  background: var(--bg-card);
+  border: var(--bd-soft);
+  border-radius: var(--r-ctrl);
+  box-shadow: var(--hair);
+}
 html body #app .dt-ctl .dt-box {
   flex: 1 1 auto;
-  min-width: 104px;
   max-width: none;
-  padding: 3px 6px;
   gap: 0;
   justify-content: center;
 }
@@ -2245,7 +2253,7 @@ dialog
 :is(.cfg-card, .cb-stat) {
   background: var(--bg-panel);
 }
-:is(.dlg-stat, .dt-box, .cond-opt) {
+:is(.dlg-stat, .cond-opt) {
   background: var(--bg-card);
 }
 :is(.rule-box, .inv-cat, .chk-pill, .dice-result, .cp-item, .theme-pill, .rf-chip) {
@@ -2259,7 +2267,6 @@ dialog
   .chk-pill,
   .cp-item,
   .theme-pill,
-  .dt-box,
   .inv-cat,
   .rf-chip,
   .cond-opt,
@@ -2270,7 +2277,7 @@ dialog
 :is(.cfg-card, .cb-stat, .dlg-stat, .rule-box, .chk-pill, .cp-item, .theme-pill) {
   border-radius: var(--r-panel);
 }
-:is(.dt-box, .inv-cat, .rf-chip, .cond-opt, .dice-result) {
+:is(.inv-cat, .rf-chip, .cond-opt, .dice-result) {
   border-radius: var(--r-ctrl);
 }
 
