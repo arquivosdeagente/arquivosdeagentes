@@ -994,66 +994,55 @@ body {
 }
 .sk-row {
   display: grid;
-  flex: none;
+  grid-template-columns: minmax(0, 1fr) 50px 58px 44px 44px;
   text-align: center;
-  border-inline: 1px solid transparent;
-  border-bottom: var(--bd-soft);
+  background: var(--row);
+  border: var(--bd-ctrl);
+  flex: none;
 }
 .sk-name {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
   text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 .sk-name strong {
-  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--text);
-  font-weight: 400;
 }
 .sk-dots {
-  position: relative;
-  order: -1;
-  flex: 0 0 34px;
   display: flex;
+  position: relative;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 1px;
-  min-height: 34px;
-  padding: 2px;
+  max-width: 100%;
+  min-width: 24px;
+  min-height: 18px;
+  padding: 0;
   border-radius: var(--r-ctrl);
-  background: var(--accent-soft);
-  transition: background-color var(--motion-ui);
+  gap: 2px;
 }
-/* Aumenta a área vertical sem estender a rolagem sobre o nome da perícia. */
-.sk-dots::after {
+/* Ampliar o toque até o limite do nome, sem cobrir a linha seguinte. */
+.sk-dots::before {
   content: '';
   position: absolute;
-  inset: -5px 0 -5px -4px;
+  inset: -2px 0 -4px -4px;
 }
 .sk-die-ico {
-  width: 20px;
-  height: 20px;
-  display: block;
-  background-color: var(--accent-hi);
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  flex: none;
+  background-color: var(--text);
   -webkit-mask: var(--icone-d20) center/contain no-repeat;
   mask: var(--icone-d20) center/contain no-repeat;
 }
-.sk-die-ico:not(:only-child) {
-  width: 14px;
-  height: 14px;
-}
-.sk-dots:has(:nth-child(5)) i {
-  width: 9px;
-  height: 9px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .sk-dots:hover {
-    background: var(--tab-active-bg);
-  }
-  .sk-dots:hover i {
-    background-color: var(--tab-active-fg);
-  }
+.sk-dots:is(:hover, :focus-visible) .sk-die-ico {
+  background-color: var(--accent-hi);
+  transform: scale(1.1);
 }
 .sk-die-ico.zero {
   opacity: 0.32;
@@ -1067,10 +1056,8 @@ body {
   border-radius: 50%;
   transition: transform var(--motion-ui);
 }
-@media (hover: hover) and (pointer: fine) {
-  .star-btn:hover {
-    background: var(--accent-soft);
-  }
+.star-btn:hover {
+  transform: scale(1.18);
 }
 .star-btn svg {
   width: 18px;

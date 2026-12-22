@@ -103,6 +103,28 @@
   flex: 1 1 auto;
   align-self: stretch;
 }
+/* sem desfoque nas linhas de perícia: nomes nítidos */
+.sk-row {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* blur padrão atrás de cada perícia, numa camada própria para o texto não borrar */
+.sk-scroll {
+  isolation: isolate;
+}
+.sk-row {
+  position: relative;
+}
+.sk-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
 .av-crop {
   display: block;
   width: min(260px, 70vw);
@@ -384,9 +406,10 @@ dialog[open]::backdrop {
 .sk-row {
   transition: background-color var(--motion-ui), border-color var(--motion-ui);
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) {
   .sk-row:hover {
-    background-color: var(--row);
+    background-color: var(--accent-soft);
+    border-color: var(--line);
   }
 }
 input,
@@ -2360,10 +2383,7 @@ header {
   gap: var(--sp-1);
 }
 .sk-scroll {
-  gap: 0;
-  background: var(--panel);
-  border-radius: var(--r-panel);
-  scrollbar-width: thin;
+  gap: 6px;
 }
 .panel-scroll {
   gap: var(--sp-2);

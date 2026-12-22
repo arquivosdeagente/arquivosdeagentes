@@ -1180,6 +1180,7 @@ body {
 }
 /* Cartões e blocos: mesmo raio, borda e brilho */
 .stat-card,
+.sk-row,
 .item-card,
 .attr-node {
   border-radius: var(--r-md);
@@ -1347,6 +1348,18 @@ textarea {
   text-transform: uppercase;
   color: var(--muted);
   font-weight: 600;
+}
+/* Perícias: linhas alinhadas e zebra suave */
+.sk-row {
+  min-height: 34px;
+  border-radius: var(--r-sm);
+}
+.sk-name {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.sk-scroll > .sk-row:nth-child(even) {
+  background: var(--row);
 }
 /* Diálogos */
 dialog {
