@@ -239,7 +239,7 @@ html.switch-agent * {
 }
 #archive .agent-entry {
   --card-pad: 16px;
-  --card-line: var(--line);
+  --card-line: var(--line-soft);
   display: grid;
   min-width: 0;
 }
@@ -286,11 +286,10 @@ html.switch-agent * {
 }
 #archive .agent-details b {
   font: 400 21px/1.2 var(--f-title);
-  padding-bottom: 4px;
-  border-bottom: var(--bd-ctrl);
+  color: var(--text);
 }
 #archive .agent-details em {
-  font: 400 14px/1.25 var(--f-body);
+  font: 400 14px/1.35 var(--f-body);
   color: var(--accent-hi);
 }
 #archive .agent-details small,
@@ -303,7 +302,7 @@ html.switch-agent * {
 #archive .agent-level {
   display: grid;
   border-left: var(--bd-soft);
-  padding-left: 10px;
+  padding-left: 12px;
   gap: 4px;
   text-align: center;
   font: var(--font-tab);
@@ -368,9 +367,7 @@ html.switch-agent * {
   align-self: start;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  border-top: var(--bd-soft);
   margin-top: var(--card-pad);
-  padding-top: 12px;
 }
 #archive .attribute-preview {
   grid-area: 1 / 1 / 2 / -1;
@@ -575,12 +572,8 @@ html.switch-agent * {
   #archiveGrid {
     gap: 12px;
   }
-  #archive .agent-footer {
-    margin-top: 8px;
-    padding-top: 8px;
-  }
   #archive .res-row {
-    min-height: 24px;
+    min-height: 26px;
   }
   #archive .meter-face {
     padding-block: 2px;

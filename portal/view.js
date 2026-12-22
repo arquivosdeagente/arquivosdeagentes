@@ -17,7 +17,7 @@ function shortcut([id, title, short]) {
   const label = short
     ? `<span class="full-label">${title}</span><span class="short-label">${short}</span>`
     : title;
-  return btn(id, icon(id) + label + icon('arrow'), 'tile');
+  return btn(id, icon(id) + label, 'tile');
 }
 
 export function landing() {

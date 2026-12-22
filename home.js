@@ -59,6 +59,7 @@ function show(title, content) {
     <button type="button" data-route="close" aria-label="Fechar">${icon('close')}</button>
   </div>${content}<p role="alert"></p>`;
   if (!panel.open) panel.showModal();
+  else panel.querySelector('[data-route=close]').focus({ preventScroll: true });
 }
 function recent() {
   const root = $('#recent');
@@ -214,29 +215,52 @@ const campaigns = () =>
 function games(index = -1) {
   const list = campaigns();
   show('Campanhas', campaignView(list, index, owner));
-  if (index >= 0) $('#panel [name=title]').focus();
+  const title = $('#panel [name=title]');
+  if (index >= 0) title.focus();
+  title.oninput = () => {
+    title.removeAttribute('aria-invalid');
+    $('#panel [role=alert]').textContent = '';
+  };
   $('#panel form').onsubmit = (e) => {
     e.preventDefault();
     const entry = Object.fromEntries(new FormData(e.target));
     entry.title = entry.title.trim();
     if (!entry.title) {
+      title.setAttribute('aria-invalid', 'true');
       $('#panel [role=alert]').textContent = 'Informe o nome da campanha.';
+      title.focus();
       return;
     }
     const gamesCopy = list.slice();
     gamesCopy[index < 0 ? list.length : index] = entry;
-    commit({ games: gamesCopy }, () => games());
+    const changed = index < 0 ? list.length : index;
+    commit({ games: gamesCopy }, () => {
+      games();
+      const saved = panel.querySelectorAll('.campaign-list article')[changed];
+      saved?.scrollIntoView({ block: 'nearest' });
+      saved?.querySelector('button')?.focus({ preventScroll: true });
+    });
   };
 }
 async function commit(changes, done) {
   const current = panel.firstChild;
   if (current.getAttribute('aria-busy') === 'true') return;
   current.setAttribute('aria-busy', 'true');
+  const submit = panel.querySelector('button.primary, [data-route^="remove:"]');
+  const label = submit?.textContent;
+  if (submit) {
+    submit.textContent = submit.matches('.danger') ? 'Excluindo…' : 'Salvando…';
+    submit.disabled = true;
+  }
   try {
     await save(changes);
     if (panel.open && panel.firstChild === current) done();
   } catch {
     current.removeAttribute('aria-busy');
+    if (submit) {
+      submit.textContent = label;
+      submit.disabled = false;
+    }
     if (panel.firstChild === current)
       $('#panel [role=alert]').textContent =
         'Não foi possível salvar. Verifique a conexão e recarregue para sincronizar.';

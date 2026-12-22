@@ -17,7 +17,7 @@
   font: var(--font-copy);
   text-align: left;
   --soft-text: var(--muted);
-  background: linear-gradient(var(--bg-well), var(--panel));
+  background: var(--bg);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
 }
@@ -268,7 +268,7 @@
   font: 400 clamp(52px, 5.5vw, 86px)/1.01 var(--f-title);
   letter-spacing: -0.045em;
   color: var(--text);
-  margin: 24px 0 12px;
+  margin: 24px 0 16px;
   text-wrap: balance;
   animation: interference 24s infinite;
 }
@@ -300,32 +300,36 @@
     border-color: var(--accent-hi);
   }
 }
+/* Atalhos compartilham a mesma faixa de navegação em todas as larguras. */
 #portal .shortcuts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  padding-top: var(--sp-5);
+  padding-block: var(--sp-3);
+  border-block: var(--bd-soft);
 }
 #portal .tile {
-  border: var(--bd-soft);
-  border-radius: var(--r-panel);
-  justify-content: flex-start;
-  gap: 16px;
-  padding: 20px clamp(12px, 1.45vw, 24px);
-  font: 400 18px/1.3 var(--f-title);
-  background: var(--record-face);
-  box-shadow: var(--surface-line);
+  position: relative;
+  gap: var(--sp-3);
+  min-height: 60px;
+  padding: var(--sp-2);
+  font: 700 16px/1.3 var(--f-body);
+  background: transparent;
+  border: 0;
 }
-#portal .tile svg:first-child {
+#portal .tile + .tile::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 48%;
+  width: var(--bw);
+  background: var(--line);
+  pointer-events: none;
+}
+#portal .tile svg {
   color: var(--accent-hi);
-  width: 28px;
-  height: 28px;
-  stroke-width: 1.45;
-}
-#portal .tile svg:last-child {
-  margin-left: auto;
-  width: 14px;
-  color: var(--muted);
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.6;
 }
 #portal .tile:active {
   background: var(--row);
@@ -333,13 +337,7 @@
 @media (hover: hover) and (pointer: fine) {
   #portal .tile:hover {
     background: var(--accent-soft);
-    border-color: var(--line);
-  }
-  #portal .tile svg:last-child {
-    transition: transform var(--motion-ui) var(--ease);
-  }
-  #portal .tile:hover svg:last-child {
-    transform: translateX(3px);
+    color: var(--accent-hi);
   }
 }
 #portal :is(#recent, #bulletins) {
@@ -389,6 +387,15 @@
 #portal .library {
   width: min(94%, 680px);
 }
+/* O campo de busca permanece no mesmo ponto mesmo ao reduzir a lista a um resultado. */
+#portal #panel.library[open] {
+  display: flex;
+  flex-direction: column;
+  height: min(720px, 86dvh);
+}
+#portal .library > :not(#results) {
+  flex: none;
+}
 #portal .filters {
   display: grid;
   grid-template-columns: minmax(135px, 34%) 1fr;
@@ -417,11 +424,12 @@
   margin-top: var(--sp-3);
 }
 #portal #results {
-  max-height: 50dvh;
+  flex: 1 0 108px;
   overflow: auto;
   margin-top: var(--sp-3);
   overscroll-behavior: contain;
-  padding: var(--sp-1);
+  padding: 0;
+  scroll-padding: var(--sp-2);
 }
 #portal #results details {
   background: var(--bg-card);
@@ -450,6 +458,15 @@
   padding: var(--sp-3) var(--sp-4);
   font: var(--font-action);
   overflow-wrap: anywhere;
+}
+#portal #results summary:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  #portal #results summary:hover {
+    color: var(--accent-hi);
+    background: var(--accent-soft);
+  }
 }
 #portal #results summary::-webkit-details-marker {
   display: none;
@@ -495,17 +512,34 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: var(--sp-3);
 }
-#panel .campaign-tools button {
+#portal #panel .campaign-tools button {
   margin: 0;
   overflow-wrap: anywhere;
 }
-#panel .danger {
+#portal #panel .danger {
   color: #ffb4af;
   border-color: #a65c59;
 }
 #panel .edit-heading {
   font: var(--font-brand);
   overflow-wrap: anywhere;
+}
+#portal #panel button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+#portal #panel input[aria-invalid=true] {
+  border-color: var(--bad);
+}
+#portal .campaign-list article {
+  padding: var(--sp-4);
+  background: var(--record-face);
+}
+#portal .campaign-list summary {
+  padding-block: var(--sp-3);
+  font: var(--font-action);
+  color: var(--accent-hi);
+  cursor: pointer;
 }
 #panel .campaign-list p {
   margin: var(--sp-1) 0;
@@ -561,8 +595,7 @@
 #portal footer {
   flex-wrap: wrap;
   padding-block: 20px 28px;
-  margin-top: 36px;
-  border-top: var(--bd-soft);
+  margin-top: var(--sp-2);
   color: var(--muted);
 }
 #portal footer .links {
@@ -738,9 +771,10 @@
     padding: 10px 12px;
     font-size: 14px;
   }
-  #portal .shortcuts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 12px 0;
+  #portal .tile {
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
   }
 
   #portal .tiles {
@@ -845,13 +879,13 @@
     text-align: center;
   }
   #portal .hero .wrap {
-    padding: calc(var(--seal) + 22px) 0 18px;
+    padding: calc(var(--seal) + 30px) 0 24px;
   }
   #portal .eyebrow {
     display: none;
   }
   #portal h1 {
-    margin: 0 auto 12px;
+    margin: 0 auto 8px;
     font-size: clamp(36px, 11.6vw, 56px);
     line-height: 1.03;
     letter-spacing: -0.04em;
@@ -883,17 +917,15 @@
     height: 20px;
   }
   #portal .shortcuts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-top: var(--sp-4);
-    gap: var(--sp-2);
+    padding-block: var(--sp-2);
   }
   #portal .tile {
     flex-direction: column;
     justify-content: center;
     padding: 6px 0;
     gap: 6px;
-    min-height: 68px;
-    font: 700 clamp(11px, 3.1vw, 14px)/1.25 var(--f-body);
+    min-height: 64px;
+    font-size: clamp(11px, 3.3vw, 14px);
     color: var(--text);
   }
 
@@ -901,7 +933,6 @@
     width: 23px;
     height: 23px;
   }
-  #portal .tile svg:last-child,
   #portal .tile .full-label {
     display: none;
   }
@@ -928,7 +959,7 @@
     display: none;
   }
   #portal footer {
-    margin-top: 24px;
+    margin-top: 0;
     text-align: center;
     justify-content: center;
     padding: 16px 0 24px;
@@ -955,8 +986,8 @@
   #portal .filters label {
     display: block;
   }
-  #portal #results {
-    max-height: 41dvh;
+  #portal #resultCount {
+    font-size: 11px;
   }
 }
 @media (max-width: 355px) {
@@ -1003,8 +1034,7 @@
     text-wrap: balance;
   }
   #portal .shortcuts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--sp-2);
+    padding-block: var(--sp-2);
   }
   #portal .tile {
     padding: var(--sp-2) var(--sp-1);
@@ -1018,7 +1048,6 @@
     width: var(--icon-action);
     height: var(--icon-action);
   }
-  #portal .tile svg:last-child,
   #portal .tile .full-label {
     display: none;
   }

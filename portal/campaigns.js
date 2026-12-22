@@ -5,8 +5,11 @@ function record(game, i, editing) {
     ? ''
     : `<div class="campaign-tools">
     ${btn('edit:' + i, 'Editar')}${btn('delete:' + i, 'Excluir', 'danger')}</div>`;
-  return `<article><strong>${h(game.title)}</strong>${h(game.players)}
-    ${game.sessions ? '<p>' + h(game.sessions) + '</p>' : ''}${tools}</article>`;
+  const sessions = h(game.sessions);
+  const notes = !sessions ? '' : sessions.length > 240 || sessions.split('\n').length > 4
+    ? `<details><summary>Sessões e datas</summary><p>${sessions}</p></details>`
+    : `<p>${sessions}</p>`;
+  return `<article><strong>${h(game.title)}</strong>${h(game.players)}${notes}${tools}</article>`;
 }
 
 export function campaignView(list, index, synced) {

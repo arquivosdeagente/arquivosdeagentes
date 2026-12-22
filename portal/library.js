@@ -13,7 +13,7 @@ export function library(show, panel) {
     <select aria-label="Categoria">${Object.keys(data)
       .map((k) => `<option>${h(k)}</option>`)
       .join('')}</select>
-    <label>${icon('search')}<input type="search" placeholder="Buscar na biblioteca" aria-label="Buscar"></label>
+    <label>${icon('search')}<input type="search" placeholder="Buscar na biblioteca" aria-label="Buscar na biblioteca" enterkeyhint="search" autocomplete="off" spellcheck="false"></label>
     </div>
     <div id="resultCount" role="status"></div><div id="results"></div>`,
   );
@@ -35,7 +35,8 @@ export function library(show, panel) {
   input.oninput = draw;
   category.onchange = draw;
   draw();
-  input.focus();
+  // Abrir o teclado virtual encobriria as opções antes da primeira busca.
+  if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
 }
 
 const catalog = () => ({

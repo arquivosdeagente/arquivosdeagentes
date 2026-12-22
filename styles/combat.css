@@ -787,7 +787,7 @@
   font-family: var(--f-title);
 }
 .cb .cb-stat small {
-  font: 700 9.5px/1 var(--f-body);
+  font: 700 11px/1.2 var(--f-body);
   letter-spacing: 0.8px;
   text-transform: uppercase;
   color: var(--muted);
@@ -798,7 +798,7 @@
   margin: 2px 0;
 }
 .cb .cb-stat em {
-  font: 500 10.5px var(--f-body);
+  font: var(--font-hint);
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -811,7 +811,7 @@
   color: var(--text);
 }
 .cb .cb-stat input {
-  font: 500 11.5px var(--f-body);
+  font: var(--font-label);
   border-bottom: 1px dashed var(--muted);
 }
 .cb .cb-w {
@@ -1180,7 +1180,6 @@ body {
 }
 /* Cartões e blocos: mesmo raio, borda e brilho */
 .stat-card,
-.sk-row,
 .item-card,
 .attr-node {
   border-radius: var(--r-md);
@@ -1348,18 +1347,6 @@ textarea {
   text-transform: uppercase;
   color: var(--muted);
   font-weight: 600;
-}
-/* Perícias: linhas alinhadas e zebra suave */
-.sk-row {
-  min-height: 34px;
-  border-radius: var(--r-sm);
-}
-.sk-name {
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-.sk-scroll > .sk-row:nth-child(even) {
-  background: var(--row);
 }
 /* Diálogos */
 dialog {

@@ -103,28 +103,6 @@
   flex: 1 1 auto;
   align-self: stretch;
 }
-/* sem desfoque nas linhas de perícia: nomes nítidos */
-.sk-row {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-/* blur padrão atrás de cada perícia, numa camada própria para o texto não borrar */
-.sk-scroll {
-  isolation: isolate;
-}
-.sk-row {
-  position: relative;
-}
-.sk-row::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
 .av-crop {
   display: block;
   width: min(260px, 70vw);
@@ -406,10 +384,9 @@ dialog[open]::backdrop {
 .sk-row {
   transition: background-color var(--motion-ui), border-color var(--motion-ui);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .sk-row:hover {
-    background-color: var(--accent-soft);
-    border-color: var(--line);
+    background-color: var(--row);
   }
 }
 input,
@@ -1861,18 +1838,18 @@ html body #app .cb.com-inv .inv-load {
 /* mesmo miolo nos 3 cartões: título, valor e legenda ficam nas mesmas alturas, mesmo com o campo "Prot." só na Defesa */
 html body #app .cb-statblk .cb-stat {
   justify-content: flex-start;
-  padding-top: 10px;
-  padding-bottom: 9px;
+  padding: var(--sp-2) var(--sp-1);
+  gap: 3px;
 }
 html body #app .cb-statblk .cb-stat em {
-  height: 18px;
-  line-height: 18px;
+  min-height: 24px;
+  line-height: 1.25;
   align-items: center;
   justify-content: center;
 }
 html body #app .cb-statblk .cb-stat em input {
-  height: 16px;
-  line-height: 16px;
+  height: 24px;
+  line-height: 1.2;
   padding: 0;
   box-sizing: border-box;
 }
@@ -2383,7 +2360,10 @@ header {
   gap: var(--sp-1);
 }
 .sk-scroll {
-  gap: 6px;
+  gap: 0;
+  background: var(--panel);
+  border-radius: var(--r-panel);
+  scrollbar-width: thin;
 }
 .panel-scroll {
   gap: var(--sp-2);
@@ -2710,14 +2690,6 @@ html body .stage .col-right > .main-tabs {
 #cselMenu,
 .csel-opt {
   border-radius: var(--r-ctrl);
-}
-#app .com-inv .sec-hd {
-  flex-wrap: wrap;
-}
-#app .com-inv .sec-hd > span {
-  flex: 1 1 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
 }
 #app .com-inv .inv-chip {
   border-radius: var(--r-ctrl);

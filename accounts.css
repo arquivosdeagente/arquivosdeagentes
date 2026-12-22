@@ -32,6 +32,36 @@
 #op-account-dialog [role='status']:not(:empty) {
   margin-top: var(--sp-3);
 }
+#op-account-dialog .op-password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: var(--sp-2);
+}
+#op-account-dialog .op-password label,
+#op-account-dialog .op-password small {
+  grid-column: 1/-1;
+}
+#op-account-dialog .op-password small {
+  font: var(--font-hint);
+  color: var(--muted);
+}
+#op-account-dialog #op-password {
+  grid-area: 2 / 1 / 3 / -1;
+  padding-inline-end: 86px;
+}
+#op-account-dialog .op-password button {
+  grid-area: 2 / 2;
+  width: 80px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-hi);
+  outline-offset: -4px;
+}
+#op-account-dialog .op-password button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 #op-account-dialog button[type='submit'] {
   background: var(--tab-active-bg);
   color: var(--tab-active-fg);

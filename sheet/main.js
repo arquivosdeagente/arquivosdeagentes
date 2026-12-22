@@ -1512,10 +1512,16 @@ const tot = (n) => {
 };
 const d = (f) => 1 + Math.floor(Math.random() * f);
 
+// O indicador e a rolagem usam a mesma quantidade, inclusive após penalidades.
+const testDice = (n) => Math.min(100, Math.max(1, Math.trunc(n > 0 ? n : 2 + Math.abs(n)) || 2));
+const skillDice = (name) => {
+  const attr = sk(name).a;
+  return (Number(S.attr[attr]) || 0) - condDice(attr, name);
+};
+
 function test(label, n, bonus) {
   pulse();
-  // Limite de segurança: um valor absurdo não pode travar a aba nem estourar a pilha.
-  const count = Math.min(100, Math.max(1, Math.trunc(n > 0 ? n : 2 + Math.abs(n)) || 2));
+  const count = testDice(n);
   const rolls = Array.from({ length: count }, () => d(20));
   const best = n > 0 ? Math.max(...rolls) : Math.min(...rolls);
   const modifier = Number(bonus) || 0;
@@ -1784,17 +1790,17 @@ function skills() {
       ${list
         .map(([n]) => {
           const s = sk(n);
-          const av = Number(S.attr[s.a]) || 0;
-          const count = av > 0 ? Math.min(av, 10) : 2;
+          const av = skillDice(n);
+          const count = testDice(av);
           const zeroCls = av > 0 ? '' : ' zero';
-          const dots = `<i class="sk-die-ico${zeroCls}" aria-hidden="true"></i>`.repeat(count);
+          const dots = `<i class="sk-die-ico${zeroCls}" aria-hidden="true"></i>`.repeat(Math.min(count, 10));
           const tier = TRAIN_TIERS[s.t];
           return `
         <div class="sk-row">
           <div class="sk-name">
             <strong>${n}${condTag(s.a, n)}${loadSkillTag(n)}</strong>
             <button type="button" class="sk-dots" data-a="skill" data-i="${n}"
-              aria-label="Rolar teste de ${n}" title="Rolar teste de ${n}">${dots}</button>
+              aria-label="Rolar teste de ${n}" title="Rolar teste de ${n} · ${count}d20${count > 1 ? (av > 0 ? ', maior resultado' : ', menor resultado') : ''}">${dots}</button>
           </div>
           <button class="star-btn" data-a="train" data-i="${n}" title="${tier.name}" aria-label="${n}: ${tier.name}">
             ${tier.svg}
@@ -1802,7 +1808,7 @@ function skills() {
           <div class="sk-attr-wrap">
             ${makeCsel({ key: `sk.${n}.a`, val: s.a, options: Object.keys(AT), variant: 'csel-attr' })}
           </div>
-          <div class="sk-extra">${inp(`sk.${n}.x`, s.x, 'type="number" aria-label="Bônus extra"')}</div>
+          <div class="sk-extra">${inp(`sk.${n}.x`, s.x, 'type="number" aria-label="Bônus extra de ' + n + '"')}</div>
           <div class="sk-tot">${tot(n)}</div>
         </div>`;
         })
@@ -2411,7 +2417,7 @@ function sectionAction(action, label, description, group = '') {
 }
 
 const secHead = (t, n, btn = '') =>
-  `<div class="sec-hd"><span>${t}</span>${n != null ? `<i>${n}</i>` : ''}${btn}</div>`;
+  `<div class="sec-hd"><span>${t}</span>${n > 0 ? `<i>${n}</i>` : ''}${btn}</div>`;
 
 const ordBlocks = (key, blocks) => {
   const keys = Object.keys(blocks);
@@ -2998,7 +3004,10 @@ function render(parts = Object.keys(sections)) {
   closeCsel();
   applyAppearance();
   updateFsIcon();
-  const focusKey = !switched && app.contains(document.activeElement) && document.activeElement.dataset.k;
+  const active = !switched && app.contains(document.activeElement) ? document.activeElement : null;
+  const focusKey = active?.dataset.k;
+  // Ações repetíveis são recriadas junto com os totais. Preserve o controle exato.
+  const repeat = active?.matches('.star-btn, .res-step') && active.matches(':focus-visible');
   if (!switched) rememberScroll();
   const previous = new Map();
   if (!switched && parts.includes('left')) {
@@ -3023,6 +3032,12 @@ function render(parts = Object.keys(sections)) {
   fitNotePreviews();
   restoreScroll();
   if (focusKey) app.querySelector(`[data-k="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
+  if (repeat && !active.isConnected) {
+    const { a, i } = active.dataset;
+    const target = app.querySelector(`[data-a="${a}"][data-i="${CSS.escape(i)}"]`);
+    // Ao remover a última perícia treinada, o filtro continua acessível.
+    (target || (a === 'train' ? $('.sub-tabs-sk .on') : null))?.focus({ preventScroll: true });
+  }
 }
 
 /* 29-melhorias */
@@ -3395,8 +3410,11 @@ function modal(title, body, okFn, opts = {}) {
   const dlg = $('#dlg');
   for (const el of dlg.querySelectorAll('[data-csel]')) delete CSEL_REG[el.dataset.csel];
   delete dlg.dataset.loadForm;
-  const keepTop =
-    dlg.open && dlg.dataset.title === title ? dlg.querySelector('.dlg-body')?.scrollTop || 0 : 0;
+  const refresh = dlg.open && dlg.dataset.title === title;
+  const keepTop = refresh ? dlg.querySelector('.dlg-body')?.scrollTop || 0 : 0;
+  const selected = refresh && dlg.querySelector(
+    ':is(.cfg-tab-btn, .theme-pill, .seg-btn, .chk-pill)[data-a]:focus-visible',
+  )?.dataset;
   dlg.dataset.title = title;
   dlg.innerHTML = `
     <header class="dlg-head">
@@ -3417,6 +3435,11 @@ function modal(title, body, okFn, opts = {}) {
   if (!dlg.open) dlg.showModal();
   const bd = dlg.querySelector('.dlg-body');
   if (bd) bd.scrollTop = keepTop;
+  if (selected) {
+    const match = Array.from(dlg.querySelectorAll('button[data-a]')).find(({ dataset }) =>
+      dataset.a === selected.a && dataset.i === selected.i && dataset.l === selected.l);
+    match?.focus({ preventScroll: true });
+  }
 }
 
 function confirmBody(text) {
@@ -4812,7 +4835,7 @@ function openCatalog(g) {
           : ''
       }
       ${catG === 'arm' ? `<div class="cat-subs" role="group" aria-label="Tipos de arma">${CAT_SUBS.map(([k, l]) => `<button type="button" class="mini-btn${k === catSub ? ' on' : ''}" aria-pressed="${k === catSub}" data-a="catsub" data-l="${k}">${l}</button>`).join('')}</div>` : ''}
-      <input id="catQ" class="cat-q" type="search" placeholder="Buscar ${catG === 'arm' ? 'arma' : 'item'}…" aria-label="Buscar no catálogo">
+      <input id="catQ" class="cat-q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Buscar ${catG === 'arm' ? 'arma' : 'item'}…" aria-label="Buscar no catálogo">
     </div>
     <div class="cat-list cat-grid dlg-grid-2" id="catList">${catListHtml()}</div>`,
   );
@@ -5914,7 +5937,7 @@ Object.assign(ACTIONS, {
     render();
   },
   attr: (k) => test(AT[k][0], (Number(S.attr[k]) || 0) - condDice(k), 0),
-  skill: (n) => test(n, (Number(S.attr[sk(n).a]) || 0) - condDice(sk(n).a, n), tot(n)),
+  skill: (n) => test(n, skillDice(n), tot(n)),
   train: (n) => {
     const cur = sk(n).t;
     const next = cur >= 3 ? 0 : cur + 1;
@@ -6347,8 +6370,10 @@ Object.assign(ACTIONS, {
     $('#cpDlg').close();
   },
   cfgtab: (t) => {
+    if (settingsView.tab === t) return;
     settingsView.tab = t;
     ACTIONS.cfg();
+    $('#dlg .dlg-body').scrollTop = 0;
   },
   cfg: () => {
     startSettings();
@@ -6554,9 +6579,9 @@ Object.assign(ACTIONS, {
       'Configurações',
       `
       <div class="cfg-tabs">
-        <button type="button" class="cfg-tab-btn ${cTab === 'cores' ? 'on' : ''}" data-a="cfgtab" data-i="cores">Cores</button>
-        <button type="button" class="cfg-tab-btn ${cTab === 'tela' ? 'on' : ''}" data-a="cfgtab" data-i="tela">Tela</button>
-        <button type="button" class="cfg-tab-btn ${cTab === 'regras' ? 'on' : ''}" data-a="cfgtab" data-i="regras">Regras</button>
+        <button type="button" class="cfg-tab-btn ${cTab === 'cores' ? 'on' : ''}" data-a="cfgtab" aria-pressed="${cTab === 'cores'}" data-i="cores">Cores</button>
+        <button type="button" class="cfg-tab-btn ${cTab === 'tela' ? 'on' : ''}" data-a="cfgtab" aria-pressed="${cTab === 'tela'}" data-i="tela">Tela</button>
+        <button type="button" class="cfg-tab-btn ${cTab === 'regras' ? 'on' : ''}" data-a="cfgtab" aria-pressed="${cTab === 'regras'}" data-i="regras">Regras</button>
       </div>
       ${tabBody}
     `,
@@ -7828,7 +7853,7 @@ function hbBodyHtml() {
     <div class="hb-actions">
       <button type="button" class="slot-action-card accent" data-a="hbnew" data-l="${hbSub}">Adicionar</button>
       <div class="search-box">
-        <input id="hbSearch" placeholder="Buscar em ${esc(t.label)}…" value="${esc(hbQ)}" aria-label="Buscar na biblioteca">
+        <input id="hbSearch" type="search" enterkeyhint="search" placeholder="Buscar em ${esc(t.label)}…" value="${esc(hbQ)}" aria-label="Buscar na biblioteca">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
       </div>
     </div>

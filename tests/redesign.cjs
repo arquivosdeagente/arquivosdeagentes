@@ -48,12 +48,23 @@ async function run() {
       assert(choices[0].bottom < choices[1].top);
       await shot('importar');
       await click('#panel [aria-label=Fechar]');
+      await click('.tile[data-route=books]');
+      if (mobile) assert.equal(await p.locator('#panel input:focus').count(), 0);
+      await click('#panel [aria-label=Fechar]');
       await click('.tile[data-route=games]');
+      await p.fill('#panel [name=title]', '   ');
+      await click('#panel form button.primary');
+      assert.equal(await p.getAttribute('#panel [name=title]', 'aria-invalid'), 'true');
       assert.doesNotMatch(await p.innerText('#panel'), /nenhuma campanha/i);
       for (let title of ['Primeira sessão', 'Segunda sessão']) {
         await p.fill('#panel [name=title]', title);
+        if (title === 'Segunda sessão') await p.fill('#panel textarea', 'Descrição da sessão. '.repeat(30));
         await click('#panel form button.primary');
       }
+      const sessions = p.locator('.campaign-list details');
+      await click('.campaign-list summary');
+      assert.equal((await sessions.locator('p').textContent()).trim(), 'Descrição da sessão. '.repeat(30).trim());
+      await click('.campaign-list summary');
       await click('[data-route="edit:0"]');
       await shot('edicao');
       await click('#panel [data-route=games]');
@@ -67,12 +78,25 @@ async function run() {
       await click('#panel [aria-label=Fechar]');
       await click('.ctas [data-route=new]');
       await shot('ficha');
+      for (const action of ['dec', 'inc']) {
+        const button = p.locator(`.res-step[data-i=pv][data-a=${action}]`);
+        await button.press('Enter');
+        assert(await button.evaluate((el) => el === document.activeElement));
+      }
       if (mobile) await click('#pnav [data-i=right]');
       for (const [key, action] of [['rit','lib'], ['anot','new'], ['com','cat'], ['hab','pwrlib']]) {
         await click('.main-tabs [data-i=' + key + ']');
         const panel = p.locator('#app .col-right');
         assert.doesNotMatch(await panel.innerText(), /nenhum|nada encontrado|ainda não/i);
         if (key !== 'hab') assert(await panel.locator('[data-a=' + action + ']').first().isVisible());
+        const actions = panel.locator('.sec-hd .sec-add:visible');
+        assert.equal(await actions.count(), key === 'com' ? 2 : 1);
+        assert(await actions.evaluateAll((buttons) => buttons.every((button) => {
+          const title = getComputedStyle(button.parentElement.firstElementChild);
+          const style = getComputedStyle(button);
+          return !button.children.length && button.getBoundingClientRect().height >= 44 &&
+            ['fontFamily', 'fontSize', 'letterSpacing', 'color'].every((k) => title[k] === style[k]);
+        })));
         await shot(key);
       }
       await click('.main-tabs [data-i=rit]');
@@ -106,7 +130,9 @@ async function run() {
       assert.equal(await p.textContent('#dialogTitle'), 'Acrobacia');
       await shot('rolagem');
       await click('#dlg .dlg-x');
-      await click('#sc .star-btn');
+      const training = p.locator('#sc .star-btn').first();
+      await training.press('Space');
+      assert(await training.evaluate((el) => el === document.activeElement));
       assert(!(await p.isVisible('#dlg[open]')));
       await click('.sub-tabs-sk [data-a=only]');
       assert.equal(await p.locator('#sc .sk-row').count(), 1);
@@ -116,6 +142,7 @@ async function run() {
       await p.locator('[data-k="attr.AGI"]').blur();
       if (mobile) await click('#pnav [data-i=mid]');
       await die.locator('.sk-die-ico').nth(2).waitFor();
+      assert.match(await die.getAttribute('title'), /3d20, maior resultado/);
       await click('#sc .sk-name strong');
       assert(!(await p.isVisible('#dlg[open]')));
       for (const key of ['Enter', 'Space']) {
@@ -143,7 +170,9 @@ async function run() {
         );
       }
       await click('[data-a=cfg]:visible');
-      await click('[data-a=cfgtab][data-i=regras]');
+      const rules = p.locator('[data-a=cfgtab][data-i=regras]');
+      await rules.press('Enter');
+      assert(await rules.evaluate((el) => el === document.activeElement && el.ariaPressed === 'true'));
       await p.fill('#bpv', '7');
       await click('[data-a=cfgtab][data-i=tela]');
       await click('[data-a=cfgtab][data-i=regras]');

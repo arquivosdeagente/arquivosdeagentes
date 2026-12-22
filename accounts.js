@@ -384,16 +384,35 @@ async function start(db) {
       });
       const labelE = node('label', 'E-mail');
       labelE.append(email);
+      const password = node('div');
+      password.className = 'op-password';
+      pass.id = 'op-password';
       const labelP = node('label', 'Senha');
-      labelP.append(pass);
+      labelP.htmlFor = pass.id;
+      const reveal = node('button');
+      reveal.type = 'button';
+      reveal.setAttribute('aria-controls', pass.id);
+      const setVisible = (visible) => {
+        pass.type = visible ? 'text' : 'password';
+        reveal.textContent = visible ? 'Ocultar' : 'Mostrar';
+        reveal.setAttribute('aria-label', reveal.textContent + ' senha');
+      };
+      setVisible(false);
+      reveal.addEventListener('click', () => setVisible(pass.type === 'password'));
+      password.append(labelP, pass, reveal);
       const submit = node('button', createMode ? 'Criar conta' : 'Entrar');
-      if (createMode)
-        labelP.append(node('small', 'Use pelo menos 12 caracteres. Você receberá um link por e-mail.'));
+      if (createMode) {
+        const hint = node('small', 'Use pelo menos 12 caracteres. Você receberá um link por e-mail.');
+        hint.id = 'op-password-help';
+        pass.setAttribute('aria-describedby', hint.id);
+        password.append(hint);
+      }
       submit.type = 'submit';
-      form.append(labelE, labelP, submit);
+      form.append(labelE, password, submit);
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         submit.disabled = true;
+        setVisible(false);
         const registering = createMode;
         const credentials = { email: email.value.trim(), password: pass.value };
         say(registering ? 'Solicitando cadastro…' : 'Entrando…');
@@ -567,6 +586,8 @@ async function start(db) {
     if (!dialog.open) dialog.showModal();
   };
   dialog.addEventListener('close', () => {
+    const pass = dialog.querySelector('#op-password');
+    if (pass) pass.value = '';
     createMode = false;
   });
   window.addEventListener('account-open', (event) => {

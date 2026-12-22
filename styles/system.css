@@ -26,6 +26,7 @@
   --icon-sm: 16px;
   --icon-stroke: 1.8;
   --fs-copy: 13px;
+  --fs-search: 14px;
   --leading-copy: 1.5;
   --h-search: var(--h-action);
   --font-hint: 400 var(--fs-sm)/1.4 var(--f-body);
@@ -208,6 +209,9 @@
 }
 
 @media (pointer: coarse) {
+  :root {
+    --fs-search: 16px;
+  }
   :is(button, summary, a, select, [data-a], .agent-identity) {
     -webkit-tap-highlight-color: transparent;
   }
