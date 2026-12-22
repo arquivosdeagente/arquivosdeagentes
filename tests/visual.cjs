@@ -91,6 +91,7 @@ async function run() {
       [768, 1024],
       [691, 600],
       [640, 360],
+      [568, 320],
       [844, 390],
       [430, 932],
       [412, 915],
@@ -146,6 +147,13 @@ async function run() {
           return [el.scrollWidth - el.clientWidth, el.scrollLeft];
         });
         assert.deepEqual(overflow, [0, 0], `${route} em ${width}×${height}`);
+        if (route === 'books') {
+          const list = await panel.evaluate(el => ({
+            extra: el.scrollHeight - el.clientHeight,
+            height: el.querySelector('#results').clientHeight,
+          }));
+          assert(list.extra <= 1 && list.height >= 100, `Biblioteca em ${width}×${height} ${JSON.stringify(list)}`);
+        }
         await panel.getByRole('button', { name: 'Fechar', exact: true }).click();
         assert.equal(await panel.count(), 0);
       }
@@ -184,6 +192,9 @@ async function run() {
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.click('.tile[data-route=books]');
     await page.selectOption('#panel select', 'Rituais');
+    await page.fill('#panel input', 'amaldicoar arma');
+    const varieties = await page.locator('#results summary').allTextContents();
+    assert.equal(new Set(varieties).size, 4);
     await page.fill('#panel input', 'cicatrizacao');
     await page.locator('#results summary').first().click();
     await shot('biblioteca');
@@ -273,6 +284,10 @@ async function run() {
     const names = await page.locator('.agent-details b').allTextContents();
     assert(names.indexOf('Alfa') >= 0 && names.indexOf('Zeta') > names.indexOf('Alfa'));
     await page.selectOption('#archiveSort', 'changed');
+    await page.fill('#agentSearch', 'sem correspondência');
+    await page.click('#goHome');
+    await page.click('.ctas [data-route=files]');
+    assert.equal(await page.inputValue('#agentSearch'), '');
     await page.fill('#agentSearch', 'zeta');
     assert.equal(await page.locator('.agent-entry').count(), 1);
     await page.fill('#agentSearch', '');

@@ -71,6 +71,13 @@ async function run() {
       await click('[data-route="delete:1"]');
       await click('#panel [data-route=games]');
       assert.equal(await p.locator('#panel article').count(), 2);
+      // Um nome sem espaços não pode ultrapassar os limites da confirmação.
+      await p.fill('#panel [name=title]', 'X'.repeat(100));
+      await click('#panel form button.primary');
+      await click('[data-route="delete:2"]');
+      assert(await p.locator('#panel p').first().evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await click('#panel [data-route="remove:2"]');
+      await p.waitForSelector('#panel article:nth-child(2)');
       await click('[data-route="delete:1"]');
       await click('#panel [data-route="remove:1"]');
       await p.waitForSelector('#panel article:nth-child(2)', { state: 'detached' });

@@ -82,6 +82,15 @@ async function run() {
         .filter({ has: page.getByText('Faca', { exact: true }) })
         .first();
       await inspect('armas');
+      await page.fill('#catQ', 'faca');
+      const melee = page.locator('[data-a=catsub][data-l=Luta]');
+      await melee.press('Enter');
+      await inspect('filtro');
+      assert.equal(await page.inputValue('#catQ'), 'faca');
+      assert(await melee.evaluate(el => el === document.activeElement));
+      assert.deepEqual(await page.locator('#catList .preview-name').allTextContents(), ['Faca', 'Faca tática']);
+      await page.fill('#catQ', '');
+      await tap('[data-a=catsub][data-l=""]');
       // Ao subir pela lista, a busca fixa não deve cobrir a linha focada.
       if (!touch) {
         const list = page.locator('.cat-list .preview-item');
@@ -117,6 +126,9 @@ async function run() {
       assert.equal(await page.locator('#catList [data-l=ope]').count(), 0);
       await tap('[data-a=cattab][data-l=all]');
       await page.fill('#catQ', 'mochila militar');
+      await tap('[data-a=cattab][data-l=mun]');
+      assert.equal(await page.inputValue('#catQ'), 'mochila militar');
+      await tap('[data-a=cattab][data-l=all]');
       const backpack = page.locator('#catList .preview-item');
       await backpack.press('Enter');
       assert.equal(await saved('inv'), 1);
@@ -130,13 +142,19 @@ async function run() {
       assert.equal(await saved('hab'), powers + 1);
       await tap('[data-a=pwrlib]');
       assert(await page.locator('#ppList [data-a=pwradd]:disabled').count());
-      await tap('[data-a=ppmode][data-i=par]');
+      const paranormal = page.locator('[data-a=ppmode][data-i=par]');
+      await paranormal.press('Enter');
+      assert(await paranormal.evaluate(el => el === document.activeElement));
       await tap('#ppList [data-a=paradd]:enabled .preview-name');
       assert.equal(await saved('hab'), powers + 2);
       await tap('.main-tabs [data-i=rit]');
       await tap('[data-a=lib]');
       await inspect('grimorio');
-      await tap('[data-a=libtab][data-i="1"]');
+      for (const filter of ['[data-a=libtab][data-i="1"]', '[data-a=libel][data-i=Morte]']) {
+        const chip = page.locator(filter);
+        await chip.press('Enter');
+        assert(await chip.evaluate(el => el === document.activeElement));
+      }
       assert.equal(await page.locator('#dlg').getByRole('button', { name: '1º Círculo', exact: true })
         .getAttribute('aria-pressed'), 'true');
       await tap('[data-a=libtab][data-i="0"]');

@@ -2245,6 +2245,16 @@ function catalogModal(title, content) {
   const filters = $('#dlg .cat-top');
   if (filters) catalogFilters?.observe(filters);
 }
+// Atualize apenas a lista. Recriar os filtros também apagaria a busca e o foco.
+function filterCatalog(action, selected, list, html) {
+  for (const button of document.querySelectorAll(`#dlg .cat-top [data-a="${action}"]`)) {
+    const pressed = (button.dataset.i ?? button.dataset.l) === String(selected);
+    button.classList.toggle('on', pressed);
+    button.setAttribute('aria-pressed', String(pressed));
+  }
+  $(list).innerHTML = html();
+  $('#dlg .dlg-body').scrollTop = 0;
+}
 function catalogFeedback(text) {
   const notice = $('#dlg .catalog-notice');
   if (!notice) return;
@@ -3545,6 +3555,9 @@ function updateArchiveActions(empty) {
     $('#archive .archive-dropdown').prepend(create, action('arqimportar'), action('slotimp'));
   }
 }
+function agentName(sheet) {
+  return String(sheet.personagem || '').trim() || 'Agente sem nome';
+}
 function archiveCards() {
   const empty = !Store.slots.length;
   updateArchiveActions(empty);
@@ -3556,10 +3569,10 @@ function archiveCards() {
   }
   const query = qNorm($('#agentSearch').value.trim());
   const slots = Store.slots.filter((a) =>
-    qNorm([a.personagem, a.jogador, a.classe, a.trilha, a.origem].join(' ')).includes(query),
+    qNorm([agentName(a), a.jogador, a.classe, a.trilha, a.origem].join(' ')).includes(query),
   );
   const order=$('#archiveSort').value;
-  if(order==='name') slots.sort((a,b)=>String(a.personagem||'').localeCompare(b.personagem||'','pt-BR'));
+  if (order === 'name') slots.sort((a, b) => agentName(a).localeCompare(agentName(b), 'pt-BR'));
   if(order==='changed') slots.sort((a,b)=>b.ts-a.ts);
   if(order==='nex') slots.sort((a,b)=>b.nex-a.nex);
   const totalLabel = Store.slots.length === 1 ? '1 ficha' : `${Store.slots.length} fichas`;
@@ -3569,7 +3582,7 @@ function archiveCards() {
   $('#archiveGrid').innerHTML =
     slots
       .map((a, index) => {
-        const name = String(a.personagem || '').trim() || 'Agente sem nome';
+        const name = agentName(a);
         const avatar = bgImg(a.avatar);
         const date = new Date(a.ts);
         const [level, value] = progressParts(a);
@@ -3663,7 +3676,7 @@ function openCreationModal() {
 }
 
 function openAgentOptions(sheet) {
-  const name = String(sheet.personagem || '').trim() || 'Agente sem nome';
+  const name = agentName(sheet);
   const progress = sheet.classe === 'Sobrevivente' ? 'Estágio ' + lvl(sheet) : 'NEX ' + sheet.nex + '%';
   const avatar = bgImg(sheet.avatar);
   const icons = {
@@ -4844,7 +4857,7 @@ function openCatalog(g) {
           : ''
       }
       ${catG === 'arm' ? `<div class="cat-subs" role="group" aria-label="Tipos de arma">${CAT_SUBS.map(([k, l]) => `<button type="button" class="mini-btn${k === catSub ? ' on' : ''}" aria-pressed="${k === catSub}" data-a="catsub" data-l="${k}">${l}</button>`).join('')}</div>` : ''}
-      <input id="catQ" class="cat-q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Buscar ${catG === 'arm' ? 'arma' : 'item'}…" aria-label="Buscar no catálogo">
+      <input id="catQ" class="cat-q" type="search" value="${esc(catQ)}" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Buscar ${catG === 'arm' ? 'arma' : 'item'}…" aria-label="Buscar no catálogo">
     </div>
     <div class="cat-list cat-grid dlg-grid-2" id="catList">${catListHtml()}</div>`,
   );
@@ -6090,17 +6103,11 @@ Object.assign(ACTIONS, {
   },
   libel: (e) => {
     libE = libE === e ? '' : e;
-    const ch = $('#libEls');
-    if (ch) ch.innerHTML = libEls();
-    const l = $('#libList');
-    if (l) l.innerHTML = libLista();
+    filterCatalog('libel', libE, '#libList', libLista);
   },
   libtab: (k) => {
     libC = +k || 0;
-    const ch = $('#libChips');
-    if (ch) ch.innerHTML = libChips();
-    const l = $('#libList');
-    if (l) l.innerHTML = libLista();
+    filterCatalog('libtab', libC, '#libList', libLista);
   },
   pwrlib: () => {
     pwQ = parQ = '';
@@ -6110,10 +6117,7 @@ Object.assign(ACTIONS, {
   ppmode: (k) => {
     if (!PP_MODES.some((m) => m[0] === k)) return;
     ppMode = k;
-    const ch = $('#ppChips');
-    if (ch) ch.innerHTML = ppChips();
-    const l = $('#ppList');
-    if (l) l.innerHTML = ppLista();
+    filterCatalog('ppmode', ppMode, '#ppList', ppLista);
     const c = $('#ppCount');
     if (c) c.textContent = ppCountLabel();
   },
@@ -6253,11 +6257,12 @@ Object.assign(ACTIONS, {
   },
   cattab: (_, g) => {
     openCatalog(g);
+    $('#dlg .dlg-body').scrollTop = 0;
     $('#dlg [data-a=cattab][aria-pressed=true]')?.focus({ preventScroll: true });
   },
   catsub: (_, k) => {
     catSub = k || '';
-    openCatalog('arm');
+    filterCatalog('catsub', catSub, '#catList', catListHtml);
   },
   catadd: (i, g, button) => {
     i = +i;
@@ -8123,6 +8128,7 @@ bindCards();
 const guestReady = loadAgentArchive();
 export const archiveAPI = {
   ready: guestReady,
+  showArchive,
   agents: () => Store.slots,
   resourceSummary,
   classSummary,

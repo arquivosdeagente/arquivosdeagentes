@@ -165,7 +165,8 @@ addEventListener('portal-state', (e) => {
   }
   owner = next;
   if (!owner) {
-    prefs = read('portal-guest') || {};
+    // Uma atualização de status não deve alterar os índices do formulário aberto.
+    if (!panel.open || !loaded) prefs = read('portal-guest') || {};
     loaded = true;
   } else if (
     (!panel.open || !loaded) &&
@@ -198,21 +199,48 @@ $('#goHome').onclick = () => {
   $('#portal .brand').focus({ preventScroll: true });
 };
 api.ready.then(enter);
+class CampaignConflict extends Error {}
+
+function saveGuest(changes, original) {
+  const current = read('portal-guest') || {};
+  const next = { ...current, ...changes };
+  if (changes.games) {
+    const latest = campaigns(current);
+    if (changes.games.length === original.length + 1) {
+      next.games = [...latest, changes.games.at(-1)];
+    } else if (JSON.stringify(latest) !== JSON.stringify(original)) {
+      // Os registros são posicionais. Um índice antigo pode apontar para outra campanha.
+      throw new CampaignConflict();
+    }
+  }
+  store('portal-guest', next);
+  return next;
+}
+
 async function save(changes) {
   if (!loaded) throw Error();
-  const next = { ...prefs, ...changes };
+  let next;
   if (owner) {
     const id = owner;
+    next = { ...prefs, ...changes };
     const { data, error } = await state.db.rpc('op_home_save', { expected: rev, payload: next });
     if (error || owner !== id) throw Error();
     rev = data;
-  } else store('portal-guest', next);
+  } else {
+    const original = campaigns();
+    const write = () => saveGuest(changes, original);
+    next = navigator.locks
+      ? await navigator.locks.request('portal-guest', write)
+      : write();
+    if (owner) return;
+  }
   prefs = next;
   render();
 }
-const campaigns = () =>
-  Array.isArray(prefs.games) ? prefs.games.filter((g) => g && typeof g.title === 'string') : [];
+const campaigns = (source = prefs) =>
+  Array.isArray(source.games) ? source.games.filter((g) => g && typeof g.title === 'string') : [];
 function games(index = -1) {
+  if (!owner && index < 0) prefs = read('portal-guest') || {};
   const list = campaigns();
   show('Campanhas', campaignView(list, index, owner));
   const title = $('#panel [name=title]');
@@ -233,10 +261,10 @@ function games(index = -1) {
     }
     const gamesCopy = list.slice();
     gamesCopy[index < 0 ? list.length : index] = entry;
-    const changed = index < 0 ? list.length : index;
     commit({ games: gamesCopy }, () => {
       games();
-      const saved = panel.querySelectorAll('.campaign-list article')[changed];
+      const cards = panel.querySelectorAll('.campaign-list article');
+      const saved = cards[index < 0 ? cards.length - 1 : index];
       saved?.scrollIntoView({ block: 'nearest' });
       saved?.querySelector('button')?.focus({ preventScroll: true });
     });
@@ -248,22 +276,25 @@ async function commit(changes, done) {
   current.setAttribute('aria-busy', 'true');
   const submit = panel.querySelector('button.primary, [data-route^="remove:"]');
   const label = submit?.textContent;
-  if (submit) {
-    submit.textContent = submit.matches('.danger') ? 'Excluindo…' : 'Salvando…';
-    submit.disabled = true;
-  }
+  // O formulário será substituído após salvar. Não aceite uma nova edição nesse intervalo.
+  const controls = panel.querySelectorAll(
+    'form :enabled, .campaign-tools button:enabled, #fx:enabled',
+  );
+  controls.forEach(control => { control.disabled = true; });
+  if (submit) submit.textContent = submit.matches('.danger') ? 'Excluindo…' : 'Salvando…';
   try {
     await save(changes);
     if (panel.open && panel.firstChild === current) done();
-  } catch {
+  } catch (error) {
     current.removeAttribute('aria-busy');
-    if (submit) {
-      submit.textContent = label;
-      submit.disabled = false;
-    }
-    if (panel.firstChild === current)
-      $('#panel [role=alert]').textContent =
-        'Não foi possível salvar. Verifique a conexão e recarregue para sincronizar.';
+    controls.forEach(control => { control.disabled = false; });
+    if (submit) submit.textContent = label;
+    if (panel.firstChild !== current) return;
+    const alert = $('#panel [role=alert]');
+    alert.textContent = error instanceof CampaignConflict
+      ? 'As campanhas mudaram em outra aba. Confira a lista atualizada antes de tentar de novo.'
+      : 'Não foi possível salvar. Verifique a conexão e recarregue para sincronizar.';
+    alert.scrollIntoView({ block: 'nearest' });
   }
 }
 const info = {
@@ -292,7 +323,10 @@ home.onclick = (e) => {
     if (id === 'new') api.newAgent();
     if (id === 'slotimp') api.importFile();
     if (id === 'arqimportar') api.importCode();
-    if (id === 'files') $('#archiveTitle').focus({ preventScroll: true });
+    if (id === 'files') {
+      api.showArchive();
+      $('#archiveTitle').focus({ preventScroll: true });
+    }
   } else if (id === 'home') home.scrollTop = 0;
   else if (id === 'menu')
     show(

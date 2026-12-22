@@ -424,7 +424,8 @@
   margin-top: var(--sp-3);
 }
 #portal #results {
-  flex: 1 0 108px;
+  flex: 1 1 108px;
+  min-height: var(--h-action);
   overflow: auto;
   margin-top: var(--sp-3);
   overscroll-behavior: contain;
@@ -458,6 +459,14 @@
   padding: var(--sp-3) var(--sp-4);
   font: var(--font-action);
   overflow-wrap: anywhere;
+}
+#portal #results summary span {
+  flex: 1;
+  min-width: 0;
+}
+#portal #results summary small {
+  font: var(--font-hint);
+  color: var(--muted);
 }
 #portal #results summary:focus-visible {
   outline-offset: -3px;
@@ -497,6 +506,7 @@
   display: none;
 }
 #portal #panel > p {
+  overflow-wrap: anywhere;
   color: var(--soft-text);
   margin: var(--sp-2) 0 var(--sp-4);
 }
@@ -984,14 +994,29 @@
   #health {
     margin-left: 0;
   }
-  #portal .filters {
-    grid-template-columns: 1fr;
-  }
   #portal .filters label {
     display: block;
   }
   #portal #resultCount {
     font-size: 11px;
+  }
+}
+@media (max-width: 480px) {
+  #portal .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 480px) {
+  #portal #panel.library[open] {
+    height: 94dvh;
+    max-height: 94dvh;
+    padding-bottom: var(--sp-2);
+  }
+  #portal .library .panelHeading {
+    margin-bottom: var(--sp-2);
+  }
+  #portal .library :is(#resultCount, #results) {
+    margin-top: var(--sp-2);
   }
 }
 @media (max-width: 355px) {

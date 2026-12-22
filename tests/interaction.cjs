@@ -31,6 +31,34 @@ async function run() {
         path: require('node:path').join(process.env.CAPTURES, file + '.png'),
       });
     }
+    // Duas janelas abertas sobre a mesma lista de campanhas de visitante.
+    const first = await open();
+    const second = await open();
+    for (const page of [first, second]) {
+      await page.click('#goHome');
+      await page.click('.tile[data-route=games]');
+    }
+    const submit = async (page, name) => {
+      await page.fill('#panel [name=title]', name);
+      await page.click('#panel form .primary');
+      await page.waitForSelector('#panel [aria-busy=true]', { state: 'detached' });
+    };
+    const gameNames = () => first.evaluate(() =>
+      JSON.parse(localStorage.getItem('portal-guest')).games.map(g => g.title)
+    );
+    await submit(first, 'Primeira');
+    await submit(second, 'Segunda');
+    assert.deepEqual(await gameNames(), ['Primeira', 'Segunda']);
+    await first.click('#panel [data-route="edit:0"]');
+    await second.click('#panel [data-route="delete:0"]');
+    await second.click('#panel [data-route="remove:0"]');
+    await second.waitForSelector('#panel form');
+    await submit(first, 'Primeira editada');
+    assert.deepEqual(await gameNames(), ['Segunda']);
+    assert.equal(await first.inputValue('#panel [name=title]'), 'Primeira editada');
+    assert.match(await first.innerText('#panel [role=alert]'), /outra aba/);
+    await first.close();
+    await second.close();
     const editor = await open();
     const archive = await open();
     await editor.bringToFront();

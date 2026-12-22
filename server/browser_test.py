@@ -57,7 +57,10 @@ def exercise(browser):
     library = home.get_by_role('region', name='Fichas salvas')
     assert actions.locator('button').count() == 5
     assert home.locator('.stage').evaluate("el => el.inert && getComputedStyle(el).opacity === '0'")
-    assert library.locator('#archiveCount').inner_text() == '1 ficha'
+    assert home.locator('#archiveCount').inner_text() == '1 ficha'
+    home.fill('#agentSearch', 'Agente sem nome')
+    assert library.locator('.agent-entry').count() == 1
+    home.fill('#agentSearch', '')
     actions.get_by_role('button', name='Novo agente', exact=True).click()
     long_name = 'Érica ' + 'Investigadora' * 8
     home.fill('[data-k=personagem]', long_name)
@@ -68,7 +71,7 @@ def exercise(browser):
         actions.get_by_role('button', name='Importar JSON', exact=True).click()
     file_pick.value.set_files(dict(name='invalido.json', mimeType='application/json', buffer=b'invalido'))
     home.get_by_text('Não consegui ler esse arquivo JSON', exact=False).wait_for()
-    assert library.locator('#archiveCount').inner_text() == '2 fichas'
+    assert home.locator('#archiveCount').inner_text() == '2 fichas'
     actions.locator('summary').click()
     actions.get_by_role('button', name='Criar', exact=True).click()
     picker = home.get_by_role('dialog')
@@ -92,13 +95,15 @@ def exercise(browser):
     hit(home, 'inicio')
     search = library.get_by_role('searchbox', name='Buscar agente')
     search.fill('vitoria')
-    assert library.locator('#archiveCount').inner_text() == '1 de 2 fichas'
+    assert home.locator('#archiveCount').inner_text() == '1 de 2'
+    assert home.locator('#archiveCount').get_attribute('aria-label') == '1 de 2 fichas'
     assert library.get_by_role('button', name=f'Abrir ficha de {long_name}', exact=True).is_visible()
     search.fill('inexistente')
     library.get_by_text('Nenhum agente encontrado.', exact=True).wait_for()
-    assert library.locator('#archiveCount').inner_text() == '0 de 2 fichas'
+    assert home.locator('#archiveCount').inner_text() == '0 de 2'
+    assert home.locator('#archiveCount').get_attribute('aria-label') == '0 de 2 fichas'
     search.fill('')
-    assert library.locator('#archiveCount').inner_text() == '2 fichas'
+    assert home.locator('#archiveCount').inner_text() == '2 fichas'
     for width in (320, 390, 768, 1300):
         home.set_viewport_size(dict(width=width, height=850))
         assert home.locator('#archive').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
@@ -109,6 +114,8 @@ def exercise(browser):
         assert option.get_attribute('aria-haspopup') == 'dialog'
         assert option.bounding_box()['height'] >= 44
         actions.locator('summary').click()
+        actions.locator('.archive-dropdown').evaluate(
+            'panel => Promise.all(panel.getAnimations().map(animation => animation.finished))')
         assert actions.get_by_role('button').evaluate_all(
             'buttons => buttons.every(el => el.getBoundingClientRect().height >= 44)')
         assert actions.locator('.archive-dropdown').evaluate(

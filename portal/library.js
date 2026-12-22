@@ -23,12 +23,17 @@ export function library(show, panel) {
   const results = panel.querySelector('#results');
   const draw = () => {
     const q = normalize(input.value.trim());
-    const matches = data[category.value].filter(([name]) => normalize(name).includes(q));
+    const matches = data[category.value].filter(([name, , qualifier]) =>
+      normalize([name, qualifier].join(' ')).includes(q),
+    );
     panel.querySelector('#resultCount').textContent =
       matches.length === 1 ? '1 resultado' : matches.length + ' resultados';
     results.innerHTML =
       matches
-        .map(([name, body]) => `<details><summary>${h(name)}</summary><p>${h(body)}</p></details>`)
+        .map(([name, body, qualifier]) => {
+          const hint = qualifier ? `<small>${h(qualifier)}</small>` : '';
+          return `<details><summary><span>${h(name)}</span>${hint}</summary><p>${h(body)}</p></details>`;
+        })
         .join('') || '<p>Nenhum resultado. Tente outro nome ou categoria.</p>';
     results.scrollTop = 0;
   };
@@ -48,11 +53,15 @@ const catalog = () => ({
   Trilhas: Object.entries(TRILHAS).flatMap(([name, list]) =>
     list
       .slice(1)
-      .map((t) => [t, [name, ...(EXP_TRILHAS[t] || []).map((a) => a.slice(0, 2).join(' — '))].join('\n')]),
+      .map((t) => [
+        t,
+        (EXP_TRILHAS[t] || []).map((a) => a.slice(0, 2).join(' — ')).join('\n') || name,
+        name,
+      ]),
   ),
   Poderes: [
     ...Array.from(new Set(Object.values(PODERES).flat()), ([title, body]) => [title, body]),
     ...PODERES_PARANORMAIS.map(([title, element, , , body]) => [title, element + ' — ' + body]),
   ],
-  Rituais: LIB.map((r) => [r.n, r.el + ' · ' + r.c + 'º círculo — ' + r.desc]),
+  Rituais: LIB.map((r) => [r.n, r.c + 'º círculo — ' + r.desc, r.el]),
 });
