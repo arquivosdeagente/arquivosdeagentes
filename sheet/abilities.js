@@ -1,3 +1,4 @@
+import {general,para} from './expansion.js';
 const CLASS_ABS = {
   Combatente: [
     {
@@ -631,6 +632,7 @@ const PODERES_GERAIS = [
     { a: { PRE: 2 } },
   ],
 ];
+PODERES_GERAIS.push(...general);
 Object.keys(PODERES).forEach((c) => {
   PODERES[c] = PODERES[c].concat(PODERES_GERAIS);
 });
@@ -1037,6 +1039,7 @@ const PODERES_PARANORMAIS = [
     'Você sente como se estivesse lentamente se transformando em uma criatura bestial de Sangue. Uma vez por cena, ao deixar um alvo machucado, você pode gastar uma reação para drenar seu sangue, recebendo um bônus de dano de Sangue igual à soma dos valores de Força e Vigor do alvo. Por exemplo, se o alvo possuir 4 de Força e 3 de Vigor, você recebe +7 de dano de Sangue em todo ataque até o fim da cena. Pré-requisito: Sangue 2.\nAfinidade: você também recebe esse bônus em testes de ataque.',
   ],
 ];
+PODERES_PARANORMAIS.push(...para);
 const ATTR_NOME = { AGI: 'Agilidade', FOR: 'Força', INT: 'Intelecto', PRE: 'Presença', VIG: 'Vigor' };
 
 export { CLASS_ABS, PODERES, PODERES_PARANORMAIS, ATTR_NOME };

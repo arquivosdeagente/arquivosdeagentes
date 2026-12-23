@@ -304,11 +304,11 @@ const info = {
   ],
   privacy: [
     'Política de privacidade',
-    'Fichas de visitante, campanhas e preferências ficam neste navegador. Ao entrar, o Supabase processa seu e-mail, sessão, fichas, campanhas e preferências. A ordem dos acessos recentes fica neste dispositivo. Não publique dados pessoais em fichas compartilhadas ou relatos públicos.',
+    '<p><strong>Como visitante</strong><br>Suas fichas, campanhas e preferências ficam salvas neste navegador. Se você limpar os dados do site, poderá perder essas cópias e as chaves de acesso aos backups. Antes disso, exporte as fichas e guarde as chaves em local seguro.</p><p><strong>Ao entrar na conta</strong><br>O Supabase usa seu e-mail e os dados da sessão para autenticar você. Ele armazena as fichas, campanhas e preferências da conta para sincronizá-las entre dispositivos. A ordem dos acessos recentes fica neste dispositivo.</p><p><strong>Backups por código</strong><br>Mesmo como visitante, ao criar, salvar ou exportar uma ficha, você pode gerar um backup automático no Supabase. Novos backups são privados por padrão. Guarde a chave do proprietário em segredo. Quem tiver a chave e o código poderá controlar a ficha.</p><p><strong>Quem pode ver e editar</strong><br>Se você tornar a ficha pública, qualquer pessoa com o código poderá ler e alterar seu conteúdo, inclusive notas e imagens. Voltar ao modo privado bloqueia novos acessos pelo código, mas preserva as cópias que outras pessoas já baixaram.</p><p><strong>Ao reportar um problema</strong><br>O relato no GitHub é público. Remova dados pessoais, códigos e chaves das mensagens e capturas de tela antes de enviar.</p>',
   ],
   credits: [
     'Créditos',
-    'Ordem Paranormal RPG é uma criação de Cellbit. Arquivos de Agentes é um projeto independente de fãs.',
+    '<p>Ordem Paranormal RPG é uma criação de Cellbit. Arquivos de Agentes é um projeto independente de fã sendo criado por carlos lisboa.</p><p><strong>Ordem Paranormal Expansões</strong><br>Arthur Soares, Carlos Lisboa, Isthela Neves, Jhonatã Oliveira, João Vitor Pereira, Mateus Ibanez e Rodrigo Martins.</p>',
   ],
 };
 home.onclick = (e) => {

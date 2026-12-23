@@ -969,6 +969,16 @@ const LIB = [
     'Controle um enxame que causa 5d12 de Sangue no fim de seus turnos a quem ocupa seu espaço. Discente: quem falha em Reflexos também fica agarrado. Verdadeiro: o enxame se torna Enorme e voa 18 m. Resistência: Reflexos reduz à metade.',
     1, 1,
   ],
+  ["Barganha Insana", "Morte", 3, "", "", "", 0, 0, "Completa", "Pessoal", "Você", "Instantânea", "Recupere todos os PV e PE e remova todas as condições negativas que afetam você. Ao fim da cena, perca 1d4 pontos de Sanidade permanentemente. Cada conjuração torna sua pele mais cinzenta e escurece seu sangue.", 0, 0],
+  ["Passagem de Conhecimento", "Sangue", 2, "", "", "", 3, 7, "Completa", "Toque", "1 pessoa", "Cena", "Sangue e Conhecimento. Vontade evita. Escolha controlar o corpo do alvo, deixando o seu inconsciente, ou trocar de corpos com ele. Cada consciência usa os atributos físicos do corpo ocupado e morre se ele morrer. No controle, o alvo repete o teste no início de cada turno. Na troca, só o fim do efeito ou outra passagem desfaz a mudança. Discente amplia para curto e 1 dia, com nova resistência por dia ou cena. Verdadeiro torna a troca permanente em alcance médio, com resistência anual no controle. Requer 4º círculo e afinidade.", 1, 1],
+  ["Passagem de Conhecimento Expandido", "Sangue", 4, "", "", "", 0, 0, "1 dia", "Curto", "2 a 10 pessoas, em número par", "Permanente", "Sangue e Conhecimento. Requer Passagem de Conhecimento. Divida os participantes em dois grupos iguais. Cada par troca de corpo, assumindo os atributos e habilidades do novo corpo. As memórias voltam aos poucos. Ao ficar perturbado, enlouquecendo ou insano, role 1d4. Com 1, as intenções do corpo assumem o controle por 1d4 rodadas. Para voltar, repita o ritual presencialmente.", 0, 0],
+  ["Mapa Sanguíneo", "Sangue", 2, "", "", "", 3, 0, "Padrão", "Toque", "1 superfície", "Cena", "Gotas de sangue desenham um mapa que acompanha os seres em um raio de 1 km. Vontade evita a detecção. Discente também indica se cada ser está ileso, ferido, machucado ou morrendo.", 1, 0],
+  ["Capturar Momento", "Morte", 2, "", "4d8", "8d8", 3, 7, "Padrão", "Médio", "Esfera de 18 m de raio", "Até ser dissipado", "Um símbolo invisível registra imagens e sons. Use uma ação padrão para consultá-lo de longe. Intuição ou Ocultismo contra a DT identifica a marca. Mantenha até três símbolos e dissipe um como ação livre. Discente permite detoná-lo com ação padrão, causando 4d8 de Morte na área. Fortitude reduz à metade. Verdadeiro aumenta para 8d8 e requer 3º círculo.", 1, 1],
+  ["Labirinto Mental", "Conhecimento", 2, "", "", "", 3, 7, "Padrão", "Médio", "1 pessoa", "1d4 rodadas", "O alvo gasta suas ações se deslocando em direções aleatórias. Vontade evita e pode ser repetida no início de cada turno para encerrar o efeito. Discente amplia o alcance para longo. Verdadeiro também prolonga o efeito pela cena e requer 3º círculo.", 1, 1],
+  ["Rajada Caótica", "Energia", 2, "8d6", "8d8", "8d10", 3, 7, "Padrão", "Médio", "1 ser", "Instantânea", "Um raio causa 8d6 de Energia. Reflexos reduz à metade. Discente aumenta para 8d8. Verdadeiro causa 8d10 e permite disparar novamente com uma ação padrão nos turnos seguintes até o fim da cena. Requer 3º círculo.", 1, 1],
+  ["Backup", "Energia", 2, "", "", "6d6", 3, 7, "Completa", "Curto", "1 espaço livre", "1 dia", "Crie uma cópia que repete movimentos e uma frase. Dentro de 5 km, troque de lugar com ela como reação e perca 2d4 SAN. Dano à cópia ou sair do raio encerra o efeito. Discente torna a cópia permanente e permite ver e ouvir por ela com ação padrão, ficando cego, surdo e pasmo no próprio corpo (3º círculo). Verdadeiro permite falar pela cópia, alterar sua aparência e dissipá-la na troca, causando 6d6 de Energia em alcance curto nas duas pontas. Reflexos reduz à metade. Requer 4º círculo e afinidade.", 1, 1],
+  ["Hesitação Forçada", "Conhecimento", 1, "", "", "", 2, 5, "Padrão", "Curto", "1 pessoa", "Sustentada", "No início de cada turno, o alvo testa Vontade. Se falhar, rerrola o maior dado de cada teste daquele turno. Dois sucessos seguidos encerram o efeito. Discente afeta um ser e impede ações hostis contra o conjurador em caso de falha (2º círculo). Verdadeiro substitui o efeito. O alvo rerrola o menor dado, mantém o novo resultado e usa sua reação para interceptar ataques contra aliados adjacentes. Vontade anula. Requer 3º círculo e afinidade.", 1, 1],
+  ["Vampirismo", "Sangue", 2, "", "", "", 7, 12, "Completa", "Toque", "1 pessoa", "1 dia", "Transforme um corpo vivo ou morto em uma refeição paranormal. Cada benefício exige 1 minuto de consumo e só pode ser escolhido uma vez por corpo. Escolha +2 em ataques, acesso a um ritual de 1º círculo do alvo, cura de 3d8+3 PV, +5 para rastrear alguém ligado ao alvo ou treinamento em uma perícia dele (+2 se já treinado). Discente (3º círculo) eleva as opções para +5, 2º círculo, 6d8+6, +10 ou veterano (+4). Verdadeiro (4º círculo e afinidade) eleva para +10, 3º círculo, 9d8+9, +15 ou expert (+6).", 1, 1],
   [
     'Zerar Entropia', 'Morte', 3, '', '', '', 4, 11,
     'Padrão', 'Curto', '1 pessoa', 'Cena',
@@ -977,9 +987,25 @@ const LIB = [
   ],
 ].forEach(([n, el, c, nor, dis, ver, pd, pv, exec, alc, alvo, dur, desc, cd, cv]) => {
   const r = rit(n, el, c, nor, dis, ver, pd, pv, exec, alc, alvo, dur, desc);
+  if (n.startsWith('Passagem de Conhecimento')) r.secondary = 'Conhecimento';
   if (cd) r.cd = 1;
   if (cv) r.cv = 1;
   LIB.push(r);
 });
 
-export { EL_IMG, normElement, TRAIN_TIERS, rit, LIB };
+// Termos em qualquer ordem, com o círculo tratado como um filtro exato.
+function ritualMatcher(query) {
+  const normalize = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const roman = ['i', 'ii', 'iii', 'iv'];
+  const terms = normalize(query).split(/[\s,+/]+/).filter(Boolean);
+  return (r) => {
+    const text = normalize([r.n, r.el, r.secondary].join(' '));
+    return terms.every((term) => {
+      if (/^[1-4](?:º|°|o)?$/.test(term)) return r.c === Number(term[0]);
+      if (roman.includes(term)) return roman[r.c - 1] === term;
+      return term === 'circulo' || text.includes(term);
+    });
+  };
+}
+
+export { ritualMatcher, EL_IMG, normElement, TRAIN_TIERS, rit, LIB };

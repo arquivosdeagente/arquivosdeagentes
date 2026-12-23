@@ -379,7 +379,7 @@ async function start(db) {
         type: 'password',
         required: true,
         autocomplete: createMode ? 'new-password' : 'current-password',
-        minLength: createMode ? 12 : 1,
+        minLength: createMode ? 8 : 1,
         maxLength: 128,
       });
       const labelE = node('label', 'E-mail');
@@ -402,7 +402,7 @@ async function start(db) {
       password.append(labelP, pass, reveal);
       const submit = node('button', createMode ? 'Criar conta' : 'Entrar');
       if (createMode) {
-        const hint = node('small', 'Use pelo menos 12 caracteres. Você receberá um link por e-mail.');
+        const hint = node('small', 'Use pelo menos 8 caracteres. Você receberá um link por e-mail.');
         hint.id = 'op-password-help';
         pass.setAttribute('aria-describedby', hint.id);
         password.append(hint);

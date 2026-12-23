@@ -820,7 +820,7 @@ CAT_ITEMS.par.push(
     ],
   ].map((e) => [e[0], e[1], e[2], '(' + e[5] + ') ' + e[3], '', e[5]]);
 })();
-CAT_ITEMS.ace.push(['Kit de melhoria', 'I', 1, '']);
+
 const CAT_TABS = [
   ['all', 'Todos'],
   ['arm', 'Armas'],

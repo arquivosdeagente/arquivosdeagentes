@@ -60,7 +60,7 @@ export function landing() {
  <footer>
  <div class="links">${btn('terms', 'Termos de uso')}${btn('privacy', 'Política de privacidade')}<a href="https://github.com/arquivosdeagente/arquivosdeagentes/issues/new" target="_blank" rel="noopener">Reportar problema</a>${btn('credits', 'Créditos')}</div>
  <span id="health">Status indisponível</span>
- <p>Projeto independente criado por fãs de Ordem Paranormal RPG.<span class="version"></span></p>
+ <p>Projeto independente de fã criado por Carlos Lisboa.<span class="version"></span></p>
  </footer></div>
  <dialog id="panel" aria-labelledby="panelTitle"></dialog>`;
 }

@@ -7,7 +7,7 @@ const db = window.supabase.createClient(authConfig.url, authConfig.key, {
 db.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY' && session) {
     history.replaceState(null, '', location.pathname);
-    status.textContent = 'Escolha uma senha com ao menos 12 caracteres.';
+    status.textContent = 'Escolha uma senha com ao menos 8 caracteres.';
     form.hidden = false;
   } else if (event === 'INITIAL_SESSION' && !session)
     status.textContent = 'Link ausente ou expirado. Solicite uma nova redefinição.';

@@ -1441,7 +1441,7 @@ input.cpk-hue {
 .rit-card.el-Morte {
   background: #0b0b0c;
 }
-.el-Morte .rit-main {
+.el-Morte .rit-main{
   background: url('../assets/ritual-morte.webp') center/cover no-repeat;
 }
 .rit-card.el-Energia {

@@ -1878,3 +1878,194 @@ html body #app .col-right .xp-pad :is(.inv-desc, .rit-desc, .hab2-desc),
   padding-block: 0 !important;
   border: 0;
 }
+
+/* Alinhamento óptico da tipografia da ficha. O espaço extra acima
+   compensa a folga da fonte abaixo da linha de base. */
+#app :is(.main-tabs, .sub-tabs-sk) > button {
+  padding-block: 4px 0;
+}
+#pnav button > span,
+#app .sk-name strong,
+#app .sk-attr-wrap .csel-val,
+#app .dt-row strong {
+  position: relative;
+  top: 1px;
+}
+#app .sk-tot {
+  padding-block: 4px 0;
+}
+#app .sk-extra input {
+  padding-block: 7px 3px;
+}
+#app .rf-ci .rf-chip {
+  padding-block: 9px 5px;
+}
+#app .res-step {
+  padding-block: 2px 0;
+}
+
+/* Manter os símbolos no eixo dos títulos e das setas. */
+#app .sec-hd > span,
+#app .sec-add-label,
+#dlg .dlg-head #dialogTitle,
+#portal .window-heading #panelTitle,
+#dlg .preview-name {
+  position: relative;
+  top: 2px;
+}
+#app .sec-hd > span::before,
+#dlg .dlg-head #dialogTitle::before,
+#portal .window-heading #panelTitle::before {
+  position: relative;
+  top: -2px;
+}
+#dlg .cat-top .mini-btn:not(.lib-el),
+#dlg .cfg-tab-btn {
+  padding-block: 6px 2px;
+}
+#dlg .preview-badge {
+  padding-block: 2px 0;
+}
+
+/* Biblioteca e acesso à conta no cabeçalho compacto. */
+#portal .filters label > svg {
+  top: calc(50% - 10px);
+}
+@media (max-width: 740px) {
+  #archive #op-account-open {
+    position: relative;
+    inset-inline-end: clamp(4px, 20vw - 60px, 12px);
+  }
+}
+
+#dlg .dlg-foot > button:is([data-a="close"], [data-a="ok"]):not(:has(svg)) {
+  padding-block: 12px 8px;
+}
+@media (max-width: 359px) {
+  /* A área lateral da marca é mais estreita nos celulares de 320px. */
+  html body #portal #identity button[data-route="account"]:not(.profile) {
+    padding-inline: clamp(4px, 20vw - 60px, 12px);
+  }
+}
+
+/* Janelas de recuperação e tipografia padrão das abas. */
+#dlg .trash-entry { display:grid; gap:8px; padding:12px; margin-top:10px; overflow-wrap:anywhere; }
+#dlg .trash-entry > div { display:flex; flex-wrap:wrap; gap:8px; }
+#dlg .trash-entry button { flex:1 1 auto; min-height:44px; }
+html body .stage :is(#pnav, .main-tabs, .sub-tabs-sk) > button,
+html body .stage #pnav button :is(span,i,b),
+html body #dlg :is(.cfg-tab-btn,.cat-tabs .mini-btn,.circle-short,.circle-long) {
+  font-family: var(--f-title);
+}
+/* Usar o mesmo par de cores dos botões principais do tema ativo. */
+#dlg .dlg-foot button.primary.danger,
+#dlg .trash-entry button.danger,
+#dlg .trash-entry button.danger:hover {
+  background: var(--tab-active-bg);
+  border-color: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+}
+#dlg .agent-menu-list .agent-menu-danger .agent-action-icon {
+  color: var(--accent-hi);
+}
+
+/* Luz da ficha. Reservar contraste para as perícias e a identificação. */
+html[data-fundo="arte"] body::before {
+  background:
+    linear-gradient(180deg, rgba(3,4,7,.62), transparent 30%, transparent 68%, rgba(3,4,7,.44)),
+    radial-gradient(ellipse 29% 86% at 47% 46%, rgba(4,4,6,.78), rgba(4,4,6,.46) 53%, transparent 100%),
+    rgba(5,5,7,.16);
+}
+html[data-fundo="arte"] body:has(.stage[data-view="single"])::before {
+  background:
+    linear-gradient(180deg, rgba(3,4,7,.72), rgba(3,4,7,.46) 19%, transparent 42%, transparent 64%, rgba(3,4,7,.56) 82%, rgba(3,4,7,.34)),
+    radial-gradient(ellipse 48% 33% at 50% 52%, rgba(4,4,6,.47), transparent),
+    rgba(5,5,7,.12);
+}
+html[data-fundo="arte"] body:has(.stage[data-view="single"] :is(.col-mid,.col-right).p-active)::before {
+  background:
+    radial-gradient(ellipse 76% 68% at 50% 47%, rgba(4,4,6,.78), rgba(4,4,6,.34)),
+    linear-gradient(180deg, rgba(4,4,6,.55), transparent 30%);
+}
+html[data-fundo="luz"] body::before {
+  background:
+    linear-gradient(180deg, rgba(3,3,5,.36), transparent 26%, transparent 78%, rgba(3,3,5,.28)),
+    radial-gradient(ellipse at 50% 46%, rgba(4,4,6,.32), transparent 68%);
+}
+
+/* Fundo padrão da ficha. A luz acompanha a cor do tema. */
+html[data-fundo="padrao"] body::before {
+  --foco-ficha: 15% 48%;
+  background:
+    radial-gradient(ellipse at center, transparent 46%, rgb(0 0 0 / 42%)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23grain)' opacity='.065' d='M0 0h160v160H0z'/%3E%3C/svg%3E") repeat,
+    radial-gradient(circle at var(--foco-ficha), color-mix(in srgb, var(--accent-hi) 12%, transparent), transparent 43vmin),
+    radial-gradient(ellipse 58% 64% at 96% 84%, color-mix(in srgb, var(--accent) 11%, transparent), transparent),
+    linear-gradient(125deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 46%);
+}
+html[data-fundo="padrao"] body:has(.stage[data-view="single"])::before {
+  --foco-ficha: 50% 54%;
+}
+
+#app .gear-line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; }
+#app .gear-edit { display:flex; align-items:center; gap:5px; margin-left:auto; color:var(--muted); min-height:32px; font:600 11px/1.2 var(--f-body); text-transform:uppercase; letter-spacing:.04em; }
+#app .gear-edit:hover, #app .gear-edit:focus-visible { color:var(--accent-hi); }
+#app .com-inv .mod-chip { overflow-wrap:anywhere; max-width:100%; }
+#app .com-inv .inv-chips:empty { display:none; }
+#app .gear-rite { min-width:0; max-width:100%; }
+#app .gear-rite summary { cursor:pointer; }
+#app .gear-rite summary::after { content:'⌄'; }
+#app .gear-rite[open] { flex-basis:100%; }
+#app .gear-rite[open] summary::after { content:'⌃'; }
+#app .gear-rite .inv-desc { white-space:pre-line; overflow-wrap:anywhere; margin-block:8px; }
+
+#app .gear-line.inv-chips { align-items:center; justify-content:flex-start; }
+#app .com-inv .xp-pad > .inv-chips:not(:has(*)) { display:none; }
+#app .inv-chips .mod-action { display:inline-flex; align-items:center; gap:5px; min-height:34px; margin-left:auto; padding:0 4px; border:0; background:transparent; box-shadow:none; color:var(--muted); font:700 11px/1.3 var(--f-body); letter-spacing:.03em; text-transform:uppercase; cursor:pointer; }
+#app .inv-chips .mod-action:is(:hover,:focus-visible,:active){color:var(--accent-hi)}
+#app .com-inv .mod-chip{color:var(--accent-hi);background:var(--accent-soft)}
+html body #app .col-right .xp-card.xp-xshow > .org-x {
+  top:var(--erase-y); left:var(--erase-x); right:auto; transform:translate(-50%,-50%);
+  display:grid; place-items:center; line-height:1;
+}
+#app .gear-note { border-left:2px solid var(--accent); padding-left:10px; white-space:pre-wrap; overflow-wrap:anywhere; }
+#oficina .kit-heading b { overflow-wrap:anywhere; }
+#oficina .kit-heading { flex-wrap:wrap; }
+#dlg .linked-panel .cat-q { width:100%; margin-top:8px; padding:10px; border:var(--bd-soft); border-radius:var(--r-ctrl); background:var(--bg-card); font:400 14px/1.4 var(--f-body); }
+#dlg .linked-panel { border-top:var(--bd-soft); margin-top:var(--sp-3); padding-top:10px; }
+#dlg .linked-panel summary { cursor:pointer; }
+#dlg .linked-panel .kit-grid { margin-top:8px; }
+/* Oficina e cartões da ficha */
+#app .com-inv .wp-card .cb-rolls { align-items:stretch; }
+#app .com-inv .wp-card .cb-roll { height:auto; align-self:stretch; }
+#app .col-right .xp-card[data-org=hab]>.hab2-top { padding-right:var(--sp-1); }
+#app .com-inv .gear-line { margin:0; gap:var(--sp-1); }
+#app .com-inv .xp-pad > .inv-desc { margin-block:0; text-align:left; }
+#dlg .gear-summary {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  flex:none; padding:8px var(--sp-3); border-bottom:var(--bd-soft);
+  font:600 13px/1.3 var(--f-body);
+}
+#dlg .gear-summary b { overflow-wrap:anywhere; }
+#dlg .gear-summary span { flex:none; padding:4px 8px; color:var(--accent-hi); background:var(--accent-soft); border-radius:var(--r-pill); }
+#dlg #avisoMod { flex:none; margin:0; padding:9px var(--sp-3); color:var(--warn); background:var(--bg-well); border-top:var(--bd-soft); font:600 13px/1.35 var(--f-body); }
+#dlg #avisoMod:empty { display:none; }
+#dlg #oficina .linked-panel { border:0; margin:0; padding:0; }
+#dlg #oficina .linked-panel summary { color:var(--accent-hi); padding-block:6px; }
+#dlg #oficina .linked-panel .cat-q { margin:4px 0; }
+#dlg #oficina .kit-option[data-element] { border-left:3px solid var(--element-color); }
+#oficina [data-element="Sangue"] { --element-color:#bb2836; }
+#oficina [data-element="Energia"] { --element-color:#a65ae3; }
+#oficina [data-element="Morte"] { --element-color:#919199; }
+#oficina [data-element="Conhecimento"] { --element-color:#d4ae50; }
+#app .xp-card.xp-xshow>.org-x.holding {
+  animation:none; background:var(--dlg-bg); color:var(--accent-hi); box-shadow:none; overflow:visible;
+}
+#app .xp-card.xp-xshow>.org-x.holding::before {
+  content:""; position:absolute; inset:-4px; border-radius:50%;
+  background:conic-gradient(var(--accent-hi) var(--hold-turn),var(--accent-soft) 0);
+  mask:radial-gradient(closest-side,transparent 78%,black 81%);
+  animation:gear-hold var(--hold-time,500ms) linear forwards;
+}
+@property --hold-turn { syntax:"<angle>"; initial-value:0deg; inherits:false; }
+@keyframes gear-hold { to { --hold-turn:360deg; } }

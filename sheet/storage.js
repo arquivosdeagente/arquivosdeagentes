@@ -5,7 +5,7 @@ const LEGACY_KEY_V2 = 'ficha_op_v2';
 /* ---- Cópia de segurança em IndexedDB (usada se o localStorage falhar, estiver cheio ou for apagado) ---- */
 // Uma conexão ordena as transações de escrita inclusive durante uma sequência de cliques.
 let dbConnection;
-function idbOpen() {
+export function idbOpen() {
   if (dbConnection) return dbConnection;
   dbConnection = new Promise((resolve, reject) => {
     const request = indexedDB.open('ficha_op_db', 1);

@@ -63,5 +63,5 @@ const catalog = () => ({
     ...Array.from(new Set(Object.values(PODERES).flat()), ([title, body]) => [title, body]),
     ...PODERES_PARANORMAIS.map(([title, element, , , body]) => [title, element + ' — ' + body]),
   ],
-  Rituais: LIB.map((r) => [r.n, r.c + 'º círculo — ' + r.desc, r.el]),
+  Rituais: LIB.map((r) => [r.n, r.c + 'º círculo — ' + r.desc, [r.el,r.secondary].filter(Boolean).join(' + ')]),
 });

@@ -1,3 +1,4 @@
+import {groups,tracks} from './expansion.js';
 /* 03-sistema */
 const AT = {
   AGI: ['Agilidade', 144, 47],
@@ -930,6 +931,8 @@ Object.assign(EXP_TRILHAS, {
     ],
   ],
 });
+Object.assign(EXP_TRILHAS,tracks);
+for(const [cls,list] of Object.entries(groups)) TRILHAS[cls].push(...list);
 const TRAIL_MS = {};
 
 export { AT, SK, ORIGIN_DATA, oldOriginText, originCost, ORI, EXP_TRILHAS, CL, TRILHAS, PAT, ELEMENTS, ROM, COST, TRACK_MILESTONES, TRAIL_MS };

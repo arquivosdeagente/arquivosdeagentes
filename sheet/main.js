@@ -1,10 +1,11 @@
+import {costs} from './expansion.js';
 import { icon as uiIcon } from '../portal/ui.js';
 import { bindSwipe } from './mobile.js';
-import { createStore, idbLoad, STORAGE_KEY_V3 } from './storage.js';
+import { createStore, idbOpen, idbLoad, STORAGE_KEY_V3 } from './storage.js';
 import { pentagramSVG } from './emblem.js';
 import { DEFAULT_THEME, THEMES, BG_STYLES, THEME_GROUPS, BG_GROUPS, BG_PRESETS } from "./themes.js";
 import { AT, SK, ORIGIN_DATA, oldOriginText, originCost, ORI, EXP_TRILHAS, CL, TRILHAS, PAT, ELEMENTS, ROM, COST, TRACK_MILESTONES, TRAIL_MS } from "./rules.js";
-import { EL_IMG, normElement, TRAIN_TIERS, rit, LIB } from "./rituals.js";
+import { ritualMatcher, EL_IMG, normElement, TRAIN_TIERS, rit, LIB } from "./rituals.js";
 import { CLASS_ABS, PODERES, PODERES_PARANORMAIS, ATTR_NOME } from "./abilities.js";
 import { TIPO_DANO, CAT_ARM, CAT_ITEMS, CAT_TABS } from "./equipment.js";
 
@@ -109,6 +110,13 @@ function removeRecord(card, entry) {
   save();
   render();
 }
+function confirmSheetEntry(card, entry) {
+  const kind = ({inv:'item', rit:'ritual', arm:'arma'})[card.dataset.org];
+  modal(kind ? 'Excluir ' + kind + '?' : 'Excluir da ficha?',
+    confirmBody('Remover <b>' + esc(entry.n || 'Sem nome') + '</b> desta ficha?'),
+    () => removeRecord(card, entry), {danger:true, okLabel:'Excluir', size:'sm'});
+  $('#dlg footer [data-a=close]').focus({preventScroll:true});
+}
 function bindCards() {
   let hold,
     ignore = null;
@@ -137,6 +145,8 @@ function bindCards() {
       hold.show = setTimeout(
         () => {
           ignore = card;
+          alignErase(card);
+          x.style.setProperty('--hold-time', direct?'700ms':'500ms');
           card.classList.add('xp-xshow');
           x.classList.add('holding');
         },
@@ -145,7 +155,8 @@ function bindCards() {
       hold.erase = setTimeout(
         () => {
           release();
-          removeRecord(card, entry);
+          if (['inv','rit','arm'].includes(card.dataset.org)) confirmSheetEntry(card, entry);
+          else removeRecord(card, entry);
         },
         direct ? 700 : 850,
       );
@@ -185,12 +196,7 @@ function bindCards() {
     const entry = card && entryFor(card);
     if (!entry) return;
     e.preventDefault();
-    modal(
-      'Excluir da ficha?',
-      confirmBody(`Remover “${esc(entry.n)}”?`),
-      () => removeRecord(card, entry),
-      { danger: true, okLabel: 'Excluir', size: 'sm' },
-    );
+    confirmSheetEntry(card, entry);
   });
 }
 /* 01-utilidades */
@@ -1127,6 +1133,8 @@ function applyResourceColors(root, th) {
   }
 }
 function applyBackground(root) {
+  const preset = Object.hasOwn(BG_PRESETS, S.bgStyle) && BG_PRESETS[S.bgStyle];
+  root.dataset.fundo = S.bgStyle === 'gradiente' ? 'padrao' : preset ? (preset.imgL ? 'arte' : 'luz') : '';
   if (S.bgStyle === 'solido') {
     root.style.setProperty('--glow-1', 'transparent');
     root.style.setProperty('--glow-2', 'transparent');
@@ -1308,7 +1316,7 @@ const loadNum = (v, fallback = 0) => {
   return Number.isFinite(n) ? n : fallback;
 };
 // Espaços ausentes seguem a regra padrão (1); zero explícito continua valendo zero.
-const loadSpacesValue = (v) => Math.max(0, loadNum(v, 1));
+const loadSpacesValue = (v) => loadNum(typeof v === 'string' ? v.replace('−', '-') : v, 1);
 const fmtLoad = (v) => String(Math.round((loadNum(v) + Number.EPSILON) * 100) / 100).replace('.', ',');
 const loadName = (v) =>
   String(v || '')
@@ -1337,9 +1345,11 @@ const loadAbility = (sheet, name) => {
 };
 const isMilitaryBackpack = (item) => loadName(item && item.n) === 'mochila militar';
 const isLoadBackpack = (item) => ['mochila', 'mochila militar'].includes(loadName(item && item.n));
-const loadStoredSpaces = (item) => (isLoadBackpack(item) ? 0 : loadSpacesValue(item && item.esp));
+const loadStoredSpaces = (item) => (isLoadBackpack(item) ? Math.min(0, loadSpacesValue(item.esp)) : loadSpacesValue(item && item.esp));
 const loadItemSpaces = (item, sheet = S) => {
-  const intrinsic = Math.max(0, loadStoredSpaces(item) - (item?.mods?.includes?.('Discreta') ? 1 : 0));
+  const stored = loadStoredSpaces(item);
+  if (stored < 0) return stored;
+  const intrinsic = Math.max(0, stored+spaceChange(item));
   if (
     item?.n === 'Revólver compacto' &&
     sheet.arm?.find((w) => w.n === item.n) === item &&
@@ -1357,7 +1367,7 @@ function loadDetails(sheet = S) {
   const organized = loadAbility(sheet, 'Inventário Organizado');
   const usedArm = arms.reduce((sum, item) => sum + loadItemSpaces(item, sheet), 0);
   const usedItems = items.reduce((sum, item) => sum + loadItemSpaces(item, sheet), 0);
-  const used = usedArm + usedItems;
+  const used = Math.max(0, usedArm + usedItems);
   const forVal = Math.max(0, loadNum(sheet.attr && sheet.attr.FOR, 0));
   const intVal = Math.max(0, loadNum(sheet.attr && sheet.attr.INT, 0));
   const nex = Math.max(0, loadNum(sheet.nex, 0));
@@ -1489,8 +1499,13 @@ function skillTraining(n, sheet) {
     (sheet.classe === 'Ocultista' && ['Ocultismo', 'Vontade'].includes(n)) ||
     (sheet.origem === 'Profetizado' && (n === 'Vontade' || n === sheet.premonitionSkill));
   const tier = Math.max(automatic ? 1 : 0, sheet.sk[n]?.t || 0);
-  const power = hasPower(sheet, trainingPower[n]);
+  let power = hasPower(sheet, trainingPower[n]);
   let bonus = tier && power ? 2 : 0;
+  if (n === 'Investigação' && hasPower(sheet,'Memória Fotográfica')) {
+    if (tier || power) bonus += 2;
+    power = true;
+  }
+  if (n === 'Furtividade' && hasPower(sheet,'Passos Silenciosos')) bonus += 2;
   if (n === 'Vontade' && sheet.origem === 'Profetizado') bonus += 2;
   if (n === 'Diplomacia' && sheet.origem === 'Diplomata') bonus += 2;
   if (n === 'Fortitude' && hasPower(sheet, 'Vitalidade Reforçada')) bonus += 2;
@@ -1918,6 +1933,7 @@ function ritList() {
 const trackKey = (nex) => `${S.classe}|${S.trilha}|${nex}`;
 /* botões "Usar" por trilha, na ordem das habilidades: [PE, rótulo, NEX mínimo, SAN] */
 const TRAIL_COST = {
+  ...costs,
   Aniquilador: [[], [], [], []],
   Arqueiro: [[], [[2], [3, '+10', 65], [4, '+15', 99]], [[2], [1, 'ataque extra']], []],
   Enxadrista: [[[2]], [[2]], [[3, 'uso extra']], [[8]]],
@@ -2356,11 +2372,8 @@ function poderesParanormaisCatalogo() {
 /* ===== Grimório: busca ===== */
 let libQ = '';
 function libMatches() {
-  const q = qNorm(libQ.trim());
-  return LIB.map((r, i) => ({ r, i })).filter(
-    ({ r }) =>
-      !q || qNorm([r.n, r.el, ROM[r.c - 1], r.c + 'º circulo', r.c + ' circulo'].join(' ')).includes(q),
-  );
+  const matches = ritualMatcher(libQ);
+  return LIB.map((r, i) => ({ r, i })).filter(({ r }) => matches(r));
 }
 const LIB_TABS = [
   [0, 'Todos'],
@@ -2390,8 +2403,8 @@ function ritualPreview(r) {
     previewInfo(...costs) + previewText(r.desc);
 }
 function libLista() {
-  const rows = libMatches().filter(({ r }) => (!libC || r.c === libC) && (!libE || r.el === libE));
-  if (!rows.length) return libQ.trim() ? '<div class="cb-empty">Nada encontrado para essa busca.</div>' : '';
+  const rows = libMatches().filter(({ r }) => (!libC || r.c === libC) && (!libE || r.el === libE || r.secondary === libE));
+  if (!rows.length) return '<div class="cb-empty" role="status">Nenhum ritual encontrado. Revise a busca ou os filtros.</div>';
   const tile = ({ r, i }) => previewCard({
     name: r.n, i, action: 'add', badge: ROM[r.c - 1],
     element: r.el,
@@ -2410,19 +2423,27 @@ function libLista() {
 }
 function grimorioCatalogo() {
   return `<div class="cat-top">
+      <input id="libQ" class="cat-q" type="search" placeholder="Nome, elemento, círculo" value="${esc(libQ)}" aria-label="Buscar ritual por nome, elemento ou círculo" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
       <div class="cat-tabs lib-tabs" id="libChips" role="group" aria-label="Filtrar por círculo">${libChips()}</div>
       <div class="cat-tabs lib-els" id="libEls" role="group" aria-label="Filtrar por elemento">${libEls()}</div>
-      <input id="libQ" class="cat-q" type="search" placeholder="Buscar ritual…" value="${esc(libQ)}" aria-label="Buscar ritual no grimório" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     </div>
     <div class="cat-list cat-grid dlg-grid-2" id="libList">${libLista()}</div>`;
 }
 
 function defTotal() {
+  let armor=0,shield=0;
+  for(const item of S.inv) {
+    const name=loadName(item.n);
+    const bonus=(item.mods?.includes('Reforçada')?2:0)+(item.maldicoes||[]).filter(n=>['Cinética','Letárgica'].includes(n)).length*2;
+    if(name.startsWith('protecao leve')) armor=Math.max(armor,5+bonus);
+    if(name.startsWith('protecao pesada')) armor=Math.max(armor,10+bonus);
+    if(name.startsWith('escudo')) shield=Math.max(shield,2+bonus);
+  }
   const loadPenalty = loadDetails().overloaded ? 5 : 0;
   return (
     10 +
     (Number(S.attr.AGI) || 0) +
-    (Number(S.def) || 0) +
+    Math.max(Number(S.def)||0,armor+shield) +
     (S.origem === 'Policial' ? 2 : 0) -
     condMax('def') -
     loadPenalty
@@ -2644,11 +2665,11 @@ function weaponCard(w, i) {
             <div class="inv-chips">
               <span class="inv-chip">${esc(w.sk)}${info.hit ? ' +' + info.hit : ''}</span>${info.agile ? '<span class="inv-chip">Ágil</span>' : ''}
               ${ammo ? `<span class="inv-chip">${esc(ammo.m)} · Reserva ${ammoReserve(ammo.m)}</span>` : ''}
-              <span class="inv-chip">Crít ${esc(info.crit)}</span>${info.range != null ? `<span class="inv-chip">${info.range && info.range !== '—' ? esc(info.range) : 'Corpo a corpo'}</span>` : ''}${w.tipo ? `<span class="inv-chip">${esc(TIPO_DANO[w.tipo] || w.tipo)}</span>` : ''}<span class="inv-chip">${fmtLoad(esp)} ${esp === 1 ? 'espaço' : 'espaços'}</span>
+              <span class="inv-chip">Crít ${esc(info.crit)}</span>${info.range != null ? `<span class="inv-chip">${info.range && info.range !== '—' ? esc(info.range) : 'Corpo a corpo'}</span>` : ''}${w.tipo ? `<span class="inv-chip">${esc(TIPO_DANO[w.tipo] || w.tipo)}</span>` : ''}
             </div>
-            ${Array.isArray(w.mods) && w.mods.length ? `<div class="inv-chips" style="margin-top:4px">${w.mods.map((m) => `<span class="inv-chip mod-chip">${esc(m)}</span>`).join('')}</div>` : ''}
           </div>
         </div>
+        ${gearRow(w,i,'arm',fmtLoad(esp),esc,S,LIB)}
         ${bayonetControl(w, i)}
         <div class="cb-rolls">
           ${attackControl(i, info)}
@@ -2672,19 +2693,20 @@ function inventoryCard(it, i) {
   const esp = loadItemSpaces(it);
   const isAmmo = isInventoryAmmo(it);
   return `
-      <article class="inv-card item-card tam-g" data-cat="${esc(it.cat)}" data-org="inv" data-oi="${i}" tabindex="0">
+      <article class="inv-card item-card tam-g" data-cat="${esc(invRank(it))}" data-org="inv" data-oi="${i}" tabindex="0">
         <div class="inv-card-top">
-          <span class="inv-medal" title="Categoria ${esc(it.cat)}"><small>Cat.</small><b>${esc(it.cat) || '–'}</b></span>
+          <span class="inv-medal" title="Categoria ${esc(invRank(it))}"><small>Cat.</small><b>${esc(invRank(it)) || '–'}</b></span>
           <div class="inv-card-title">
             <h4>${esc(it.n)}</h4>
             <div class="inv-chips">
-              <span class="inv-chip" title="Espaços ocupados">${fmtLoad(esp)} ${esp === 1 ? 'espaço' : 'espaços'}</span>
+
               ${isMilitaryBackpack(it) ? '<span class="inv-chip" title="Bônus de carga não cumulativo">+2 de capacidade</span>' : ''}
             </div>
           </div>
         </div>
+        ${gearRow(it,i,'inv',fmtLoad(esp),esc,S,LIB)}
         ${itemUsesHtml(it, i)}
-        ${!isAmmo && !isKitMelhoria(it) && it.desc ? `<p class="inv-desc">${esc(it.desc)}</p>` : ''}
+        ${!isAmmo && it.desc ? `<p class="inv-desc">${esc(gearDescription(it))}</p>` : ''}
         ${orgX('inv', i, it.n)}
       </article>`;
 }
@@ -2709,7 +2731,7 @@ function combatPanel() {
   const armas = S.arm.map(weaponCard).join('');
   const cats = ['I', 'II', 'III', 'IV']
     .map((c, idx) => {
-      const qCat = S.inv.filter((it) => it.cat === c).length + S.arm.filter((w) => catEf(w) === c).length;
+      const qCat = S.inv.filter((it) => invRank(it) === c).length + S.arm.filter((w) => catEf(w) === c).length;
       const maxCat = lim[idx + 1];
       const ov = qCat > maxCat;
       const full = maxCat > 0 && qCat === maxCat;
@@ -3081,7 +3103,7 @@ const MOD_ARMA = [
 const catNum = (c) => ({ 0: 0, I: 1, II: 2, III: 3, IV: 4 })[String(c ?? '0')] ?? 0;
 const catStr = (n) => ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || String(n);
 const isKitMelhoria = (it) =>
-  /^kit de melhorias?\b/.test(
+  /^kit de melhorias?$/.test(
     String((it && it.n) || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -3130,128 +3152,151 @@ const modReqOk = (req, w) =>
 const catEf = (w) => {
   const favorite = S.trilha === 'Aniquilador' && S.nex >= 10 && S.favArm === w.n;
   const discount = favorite ? (S.nex >= 99 ? 3 : S.nex >= 45 ? 2 : 1) : 0;
-  return catStr(Math.max(0, catNum(w.cat) + (Array.isArray(w.mods) ? w.mods.length : 0) - discount));
+  return catStr(Math.max(0, catNum(w.cat) + gearCost(w) - discount));
 };
-// O item e a arma são conferidos novamente ao confirmar, inclusive após trocar de ficha.
-function chooseWeapon(kit) {
-  if (!isKitMelhoria(kit) || !S.inv.includes(kit)) return;
-  const weapons = S.arm.slice();
-  const cards = weapons
-    .map((w, i) => {
-      const n = w.mods?.length || 0;
-      return previewCard({
-        name: w.n, badge: catEf(w),
-        detail: previewInfo(w.sk, 'Dano ' + w.dano, 'Crít ' + w.crit, w.alc,
-          n ? n + (n === 1 ? ' melhoria' : ' melhorias') : 'Sem melhorias', ...(w.mods || [])),
-        select: `<button type="button" class="preview-add kit-select" data-weapon="${i}"
-          aria-label="Escolher ${esc(w.n)}">Escolher</button>`,
-      });
-    })
-    .join('');
-  modal(
-    'Kit de melhoria',
-    weapons.length
-      ? `<div class="kit-view">
-    <div class="kit-heading"><b>Escolha a arma</b><span>1 de 2</span></div>
-    <div class="kit-grid">${cards}</div></div>`
-      : '<div class="cb-empty">Adicione uma arma à ficha para usar o kit.</div>',
-    null,
-    { closeLabel: 'Cancelar' },
-  );
-  $('#dlg .kit-grid')?.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-weapon]');
-    if (b) chooseMods(kit, weapons[+b.dataset.weapon]);
+function spaceChange(item){
+  const list=item?.mods||[];
+  return Number(list.includes('Blindada'))+Number(list.includes('Reforçada'))-Number(list.includes('Discreto')||list.includes('Discreta'));
+}
+function alignErase(card) {
+  const arrow=card.querySelector('.xp-chev,.rit-chev');
+  if (!arrow) return;
+  const a=arrow.getBoundingClientRect(), box=card.getBoundingClientRect();
+  card.style.setProperty('--erase-x', (a.left+a.width/2-box.left-card.clientLeft)+'px');
+  card.style.setProperty('--erase-y', (a.top+a.height/2-box.top-card.clientTop)+'px');
+}
+function gearRiteKey(rite) {
+  return JSON.stringify([rite.n,rite.el||'']);
+}
+function resolveGearRite(link,sheet,library) {
+  const legacy=typeof link==='string';
+  const match=r=>legacy?r.n===link:r.n===link.n&&(r.el||'')===(link.el||'');
+  return sheet.rit.find(match)||library.find(match)||(legacy?{n:link}:link);
+}
+function availableCurses(item,type) {
+  if(type==='ace' && !/^(utens[ií]lio|vestimenta)/i.test(item.n) && !/^(utens[ií]lio|vestimenta)/i.test(item.desc||''))return [];
+  return (gearCurses[type]||[]).filter(([n])=>n!=='Empuxo'||item.sk==='Luta');
+}
+function gearDescription(item) {
+  const text=item.desc||'';
+  if(!/^(proteção (leve|pesada)|escudo)/i.test(item.n))return text;
+  const extra=(item.mods?.includes('Reforçada')?2:0)+(item.maldicoes||[]).filter(n=>n==='Cinética'||n==='Letárgica').length*2;
+  let result=text.replace(/^Defesa \+(\d+)/,(_,value)=>'Defesa +'+(+value+extra));
+  if(item.mods?.includes('Blindada'))result=result.replace(/RD 2\b/,'RD 5');
+  return result;
+}
+function gearRow(item, index, kind, spaces, escape, sheet, library) {
+  const tags = (Array.isArray(item.linkedRites) ? item.linkedRites : []).map(link=>{
+    const rite=resolveGearRite(link,sheet,library);
+    const name=rite.el?rite.n+' · '+rite.el:rite.n;
+    const badge = `<span class="inv-chip mod-chip">${escape(name)}</span>`;
+    if (!rite?.desc) return badge;
+    return `<details class="gear-rite"><summary class="inv-chip mod-chip">${escape(name)}</summary>
+      <p class="inv-desc">${escape(rite.desc)}</p></details>`;
   });
-}
-
-function chooseMods(kit, w) {
-  const sheet = S;
-  if (!sheet.arm.includes(w) || !sheet.inv.includes(kit)) return;
-  const existing = Array.isArray(w.mods) ? w.mods : [];
-  const available = MOD_ARMA.filter(([name]) => !existing.includes(name));
-  const option = ([name, effect]) => `<label class="kit-option">
-    <input type="checkbox" value="${esc(name)}"><span><b>${esc(name)}</b><small>${esc(effect)}</small></span></label>`;
-  const body = `<div class="kit-view">
-    <div class="kit-heading"><b>Escolha as melhorias</b><span>2 de 2</span></div>
-    <div class="kit-summary"><div><strong>${esc(w.n)}</strong>
-      <small>${esc(w.sk)} · ${esc(w.dano)} · <span class="kit-crit">Crít. ${esc(w.crit)}</span></small></div>
-      <div class="kit-cat"><small>Categoria</small><b id="kitCat">${esc(catEf(w))}</b></div>
-    </div>
-    ${existing.length ? `<div class="kit-installed">Já aplicadas · ${existing.map(esc).join(' · ')}</div>` : ''}
-    <p class="kit-note">Cada melhoria aumenta a categoria em 1. Aplicar consome um kit.</p>
-    <p id="kitLimit" role="status" hidden>Acima do limite da patente</p>
-    <div class="kit-grid" id="kitMods">${available.map(option).join('')}</div>
-    <div class="cb-empty" id="kitNone" hidden>Não há novas melhorias disponíveis para esta arma.</div>
-    <details class="kit-locked"><summary></summary><div></div></details>
+  for(const n of [...item.mods||[],...item.maldicoes||[],...item.modsMunicao||[]]) tags.push(`<span class="inv-chip mod-chip">${escape(n)}</span>`);
+  const note=item.notaMod??item.upgradeNote;
+  return `${note?`<p class="gear-note inv-desc">${escape(note)}</p>`:''}<div class="gear-line inv-chips">
+    <span class="inv-chip">${spaces} ${Number(spaces)===1?'espaço':'espaços'}</span>
+    ${tags.join('')}
+    <button type="button" data-a="gearbox" data-i="${index}" data-l="${kind}" class="gear-edit mod-action" aria-haspopup="dialog">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 6h4m4 0h10M1 14h10m4 0h4"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
+      ${availableCurses(item,gearType(item,kind,CAT_ITEMS)).length?'Melhorias e maldições':'Melhorias'}</button>
   </div>`;
-  const choices = () => Array.from(document.querySelectorAll('#kitMods input:checked'), (x) => x.value);
-  const fits = (name, mods) => modReqOk(MOD_REQ[name], { ...w, mods });
-  modal(
-    'Melhorar arma',
-    body,
-    () => {
-      const index = S.inv.indexOf(kit);
-      const added = choices(),
-        mods = [...existing, ...added];
-      if (
-        sheet !== S ||
-        index < 0 ||
-        !isKitMelhoria(kit) ||
-        !S.arm.includes(w) ||
-        !added.length ||
-        new Set(added).size !== added.length ||
-        added.some((n) => !available.some(([name]) => name === n) || !fits(n, mods))
-      )
-        return false;
-      w.mods = mods;
-      S.inv.splice(index, 1);
-    },
-    { okLabel: 'Aplicar', closeLabel: 'Voltar' },
-  );
-  const foot = $('#dlg .dlg-foot');
-  const back = foot.querySelector('[data-a="close"]');
-  back.removeAttribute('data-a');
-  back.onclick = () => chooseWeapon(kit);
-  const ok = foot.querySelector('.primary');
-  const list = $('#kitMods'),
-    locked = $('#dlg .kit-locked');
-  function sync() {
-    // Contrapeso também pode ser escolhido com Ferrolho Automático no mesmo lote.
-    for (const box of list.querySelectorAll('input:checked')) {
-      if (!fits(box.value, [...existing, ...choices()])) box.checked = false;
-    }
-    const added = choices(),
-      mods = [...existing, ...added];
-    const missing = [];
-    for (const box of list.querySelectorAll('input')) {
-      box.disabled = !fits(box.value, mods);
-      box.closest('label').hidden = box.disabled;
-      if (box.disabled)
-        missing.push(
-          `<div><b>${esc(box.value)}</b><span>Requer ${esc(MOD_REQ_TXT[MOD_REQ[box.value]])}</span></div>`,
-        );
-    }
-    locked.hidden = !missing.length;
-    locked.querySelector('summary').textContent = 'Indisponíveis (' + missing.length + ')';
-    locked.querySelector('div').innerHTML = missing.join('');
-    $('#kitNone').hidden = !!list.querySelector('input:enabled');
-    const next = catEf({ ...w, mods });
-    const change = added.length ? catEf(w) + ' → ' + next : next;
-    $('#kitCat').textContent = change;
-    ok.disabled = !added.length;
-    const limit = PAT[S.patente]?.[catNum(next)] || 0;
-    const total =
-      S.arm.filter((a) => a !== w && catEf(a) === next).length +
-      S.inv.filter((it) => it !== kit && it.cat === next).length +
-      1;
-    ok.textContent = added.length ? `Aplicar (${added.length})` : 'Aplicar';
-    $('#kitLimit').hidden = !added.length || total <= limit;
-  }
-  list.addEventListener('change', sync);
-  sync();
-  $('#dlg .dlg-body').scrollTop = 0;
 }
 
+const gearOptions = {"pro": [["Antibombas", "+5 em resistência contra efeitos de área. Só pesada."], ["Blindada", "RD da proteção passa a 5. +1 espaço. Só pesada."], ["Discreta", "−1 espaço e +5 em Crime para ocultar, mesmo sem treino. Só leve."], ["Reforçada", "+2 Defesa e +1 espaço. Incompatível com Discreta."]], "ace": [["Aprimorado", "O bônus de perícia passa a +5."], ["Discreto", "−1 espaço e +5 em Crime para ocultar, mesmo sem treino."], ["Função adicional", "+2 em outra perícia aprovada pelo mestre."], ["Aprimorado (função adicional)", "Aumenta para +5 o bônus da função adicional."], ["Instrumental", "Funciona também como kit de uma perícia à escolha."]], "mun": [["Dum Dum", "+1 no multiplicador de crítico."], ["Explosiva", "+2d6 de dano."]], "arm": [["Alongada", "+2 nos testes de ataque"], ["Calibre Grosso", "+1 dado do mesmo tipo de dano (exige munição de calibre grosso)"], ["Certeira", "+2 nos testes de ataque"], ["Compensador", "Anula a penalidade em testes de ataque por disparar rajadas (armas automáticas)"], ["Cruel", "+2 nas rolagens de dano"], ["Discreta", "−1 espaço ocupado, +5 em Crime para ser ocultada e permite teste destreinado"], ["Dum Dum", "+1 no multiplicador de crítico (só balas curtas e longas)"], ["Explosiva", "+2d6 de dano (só balas curtas e longas)"], ["Ferrolho Automático", "A arma se torna automática"], ["Mira Laser", "+2 na margem de ameaça"], ["Mira Telescópica", "+1 categoria de alcance e permite Ataque Furtivo em qualquer alcance"], ["Perigosa", "+2 na margem de ameaça"], ["Silenciador", "−10 na penalidade em Furtividade para se esconder no mesmo turno em que atacou"], ["Tática", "Pode sacar a arma como uma ação livre"], ["Visão de Calor", "Ignora qualquer camuflagem do alvo ao disparar"]]};
+const gearCurses = {"arm": [["Antielemento", "Conhecimento", "Escolha um elemento. Contra criatura desse elemento, 2 PE ao atacar para +4d8 se acertar."], ["Ritualística", "Conhecimento", "Guarde um ritual de área ou com alvo ser pagando os PE normais. Ao acertar, ação livre para liberá-lo sobre o alvo ou centrado nele. Guarda um por vez."], ["Senciente", "Conhecimento", "Movimento e 2 PE. A arma flutua e ataca uma vez por rodada com suas estatísticas, em alcance curto ou o da arma se maior. Mantenha por 1 PE no início do turno ou ela cai."], ["Empuxo", "Energia", "Corpo a corpo. Arremesse em alcance curto ou aumente o alcance existente em uma categoria. +1 dado de dano no arremesso. Retorna no turno, pegue com reação."], ["Energética", "Energia", "2 PE por ataque para +5 no ataque, ignorar resistência a dano e converter o dano em Energia."], ["Vibrante", "Energia", "Recebe Ataque Extra de Operações Especiais. Se já possui, diminui o custo em 1 PE."], ["Consumidora", "Morte", "Acertos deixam lento pela cena. Por 2 PE ao atacar, um acerto imobiliza por uma rodada."], ["Erosiva", "Morte", "+1d8 de Morte. Com 2 PE ao atacar, um acerto causa ainda 2d4 de Morte no início dos próximos dois turnos da vítima."], ["Repulsora", "Morte", "+2 Defesa enquanto empunhada. Ao bloquear, gaste 2 PE para mais +5 de Defesa."], ["Lancinante", "Sangue", "+1d8 de Sangue. Multiplique também este dado no crítico."], ["Predadora", "Sangue", "Dobre a margem de ameaça antes dos demais bônus. +1 faixa de alcance à distância. Ignore camuflagem e cobertura, exceto total."], ["Sanguinária", "Sangue", "Cada acerto acumula 1d6 de sangramento por rodada. No crítico, o alvo fica fraco e você recebe 2d10 PV temporários."]], "pro": [["Abascanta", "Conhecimento", "+5 em resistência contra rituais. Uma vez por cena, reação e PE iguais ao custo do ritual para refleti-lo ao conjurador. Você toma as decisões."], ["Profética", "Conhecimento", "Resistência 10 a Conhecimento. Gaste 2 PE para repetir um teste de resistência uma vez."], ["Sombria", "Conhecimento", "+5 em Furtividade e sem penalidade de carga nessa perícia. Movimento e 1 PE para parecer roupa comum."], ["Cinética", "Energia", "+2 em Defesa e RD 2 para leve ou escudo, RD 5 para pesada."], ["Lépida", "Energia", "+10 em Atletismo e +3 m de deslocamento. Por 2 PE, até o fim do turno ignore terreno difícil e quedas de até 9 m, e escale com o deslocamento terrestre."], ["Voltaica", "Energia", "Resistência 10 a Energia. Movimento e 2 PE para causar 2d6 de Energia aos seres adjacentes ao fim de cada turno pela cena."], ["Letárgica", "Morte", "+2 Defesa. Chance de ignorar o dano extra de críticos e furtivos de 25% em leve ou escudo e 50% em pesada."], ["Repulsiva", "Morte", "Resistência 10 a Morte. Movimento e 2 PE para causar 2d8 de Morte a quem atacar você corpo a corpo pela cena."], ["Regenerativa", "Sangue", "Resistência 10 a Sangue. Movimento e 1 PE recuperam 1d12 PV."], ["Sádica", "Sangue", "No início do turno, +1 em ataque e dano por 10 pontos de dano sofridos desde o fim do turno anterior."]], "ace": [["Carisma", "Conhecimento", "+1 Presença sem PE extras."], ["Conjuração", "Conhecimento", "Empunhe para conjurar um ritual de 1º círculo vinculado. Se já o conhece, −1 PE no custo."], ["Escudo Mental", "Conhecimento", "Resistência mental 10."], ["Reflexão", "Conhecimento", "Uma vez por rodada, pague o custo em PE de um ritual que o tenha como alvo para refleti-lo ao conjurador. Você toma as decisões."], ["Sagacidade", "Conhecimento", "+1 Intelecto sem novas perícias."], ["Defesa", "Energia", "+5 Defesa."], ["Destreza", "Energia", "+1 Agilidade."], ["Potência", "Energia", "+1 na DT das magias e habilidades."], ["Esforço Adicional", "Morte", "+5 PE após um dia de uso."], ["Disposição", "Sangue", "+1 Vigor."], ["Pujança", "Sangue", "+1 Força."], ["Vitalidade", "Sangue", "+15 PV após um dia de uso."], ["Proteção Elemental · Conhecimento", "Conhecimento", "Resistência 10 a Conhecimento."], ["Proteção Elemental · Energia", "Energia", "Resistência 10 a Energia."], ["Proteção Elemental · Morte", "Morte", "Resistência 10 a Morte."], ["Proteção Elemental · Sangue", "Sangue", "Resistência 10 a Sangue."]]};
+function gearCost(item) {
+  const curses = item.maldicoes?.length || 0;
+  return (item.mods?.length || 0) + (curses ? curses + 1 : 0);
+}
+function gearType(item,kind,catalog) {
+  const name = item.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  if(kind==='arm' || name==='soqueira') return 'arm';
+  if(/^balas (curtas|longas)$/.test(name)) return 'mun';
+  if(/^(protecao (leve|pesada)|escudo)/.test(name)) return 'pro';
+  if(item.grupo==='ace' || catalog.ace.some(([n])=>n===item.n) || /^(vestimenta|utensilio)/.test(name)) return 'ace';
+}
+function gearEditor(index,kind,current,library,catalog,requirements,fits,category,itemCategory,spaces,format,validate,simulate,escape,modal) {
+  const sheet=current(), item=sheet[kind]?.[index];
+  if(!item || !['arm','inv'].includes(kind)) return;
+  const type=gearType(item,kind,catalog);
+  const mods=[...new Set((item.mods||[]).map(n=>n==='Dura-Dura'?'Dum Dum':n==='Contrapeso'?'Compensador':n))];
+  const curses=item.maldicoes||[], linked=item.linkedRites||[];
+  const attrs={Conhecimento:'Intelecto',Energia:'Agilidade',Morte:'Presença',Sangue:'Força ou Vigor'};
+  const allowed=(n,list)=>{
+    if(item.n==='Soqueira') return ['Certeira','Cruel','Discreta','Perigosa','Tática'].includes(n);
+    if(type==='arm') return fits(requirements[n==='Compensador'?'Contrapeso':n],{...item,mods:list});
+    if(type==='pro'){
+      if(['Blindada','Antibombas'].includes(n)) return /^proteção pesada/i.test(item.n);
+      if(n==='Discreta') return /^proteção leve/i.test(item.n)&&!list.includes('Reforçada');
+      if(n==='Reforçada') return !list.includes('Discreta');
+    }
+    return n!=='Aprimorado (função adicional)'||list.includes('Função adicional');
+  };
+  const options=(gearOptions[type]||[]).filter(([n])=>mods.includes(n) ||
+    (type==='mun'||!['Dum Dum','Explosiva'].includes(n))&&allowed(n,['Ferrolho Automático','Função adicional']));
+  const choices=availableCurses(item,type);
+  const rites=new Map();
+  for(const r of [...sheet.rit,...library]) if(!rites.has(gearRiteKey(r))) rites.set(gearRiteKey(r),r);
+  const picked=new Set(linked.map(link=>{
+    const r=resolveGearRite(link,sheet,library);
+    rites.set(gearRiteKey(r),r);
+    return gearRiteKey(r);
+  }));
+  const ordered=[...rites.values()].sort((a,b)=>Number(picked.has(gearRiteKey(b)))-Number(picked.has(gearRiteKey(a)))||a.n.localeCompare(b.n,'pt-BR'));
+  const option=(k,n,desc,checked,value=n,el='')=>`<label class="kit-option" ${el?'data-element="'+escape(el)+'"':''}><input type="checkbox" data-pick="${k}" value="${escape(value)}" ${checked?'checked':''}><span><b>${escape(n)}</b><small>${escape(desc)}</small></span></label>`;
+  const body=`<div class="kit-view" id="oficina">
+    <div class="kit-heading"><b>${escape(item.n)}</b><span id="prevCat"></span></div>
+    <div class="linked-panel kit-view"><details><summary>Rituais vinculados (${picked.size})</summary>
+    <input class="cat-q" type="search" placeholder="Buscar nome ou elemento…" aria-label="Buscar ritual">
+    <div class="kit-grid">${ordered.map(r=>option('rite',r.n,[r.c&&r.c+'º círculo',r.el].filter(Boolean).join(' · '),picked.has(gearRiteKey(r)),gearRiteKey(r))).join('')}</div><small hidden>Nenhum ritual encontrado.</small></details></div>
+    ${item.n==='Coronhada'&&['1d4','1d6','1d4/1d6'].includes(item.dano)?'<label class="kit-option"><input id="coronha" type="checkbox" '+(item.dano==='1d6'?'checked':'')+'><span>Coronhada com 1d6 em vez de 1d4</span></label>':''}
+    ${options.length?`<small>Melhorias · +1 categoria por escolha</small><div class="kit-grid">${options.map(([n,desc])=>option('mod',n,desc,mods.includes(n))).join('')}</div>`:''}
+    ${choices.length?`<b>Maldições</b><small>A primeira soma duas categorias. Cada outra soma uma. A partir de Agente Especial. Falhar no atributo indicado custa 2 SAN por maldição. Bônus iguais não se acumulam.</small>
+    <div class="kit-grid">${choices.map(([n,el,desc])=>option('curse',n,el+' · '+attrs[el]+' — '+desc,curses.includes(n),n,el)).join('')}</div>`:''}
+    <small>Use o campo abaixo para indicar perícia, ritual ou elemento. Aplique manualmente os efeitos de uso, bônus de atributo, dano condicional e custos de SAN.${type==='mun'?' Os bônus acompanham a próxima recarga com esta caixa.':''}</small>
+    <label>Notas das melhorias<textarea id="modNota" rows="2">${escape(item.notaMod??item.upgradeNote??'')}</textarea></label>
+    <p id="avisoMod" role="status"></p></div>`;
+  const selected=k=>Array.from((k==='rite'?panel:root).querySelectorAll('[data-pick="'+k+'"]:checked'),b=>b.value);
+  function sync(){
+    const chosen=selected('mod'), marked=selected('curse');
+    const next={...item,mods:[...mods.filter(n=>!options.some(([v])=>v===n)),...chosen],maldicoes:[...curses.filter(n=>!choices.some(([v])=>v===n)),...marked],notaMod:root.querySelector('#modNota').value.trim(),linkedRites:selected('rite').map(key=>{const r=rites.get(key);return {n:r.n,el:r.el||''}})};
+    next.upgradeNote=next.notaMod;
+    const butt=root.querySelector('#coronha');
+    if(butt) next.dano=butt.checked?'1d6':'1d4';
+    const cat=kind==='arm'?category(next):itemCategory(next);
+    panel.querySelector('summary').textContent='Rituais vinculados ('+next.linkedRites.length+')';
+    heading.querySelector('#prevCat').textContent='Cat. '+cat+' · '+format(spaces(next,simulate(sheet,kind,next,+index)))+' esp.';
+    const els=choices.filter(([n])=>marked.includes(n)).map(([,el])=>el);
+    const bad=chosen.find(n=>!allowed(n,chosen));
+    const conflict=els.some(el=>['Conhecimento','Morte'].includes(el))&&els.some(el=>['Sangue','Energia'].includes(el));
+    const error=bad?'Verifique os requisitos de '+bad+'.':conflict?'Esses elementos são opressores entre si. Remova uma das maldições.':'';
+    warning.textContent=error||(['0','I','II','III','IV'].includes(cat)?'':'A categoria ultrapassa IV. Confira os limites com o mestre.');
+    document.querySelector('#dlg .primary').disabled=!!error;
+    return error?null:next;
+  }
+  modal('Melhorias',body,()=>{
+    const next=sync();
+    if(!next || current()!==sheet || sheet[kind][index]!==item || !validate(simulate(sheet,kind,next,+index))) return false;
+    Object.assign(item,next);
+  });
+  const root=document.querySelector('#oficina');
+  const heading=root.querySelector('.kit-heading'),warning=root.querySelector('#avisoMod');
+  heading.classList.add('gear-summary');
+  document.querySelector('#dlg .dlg-body').before(heading);
+  document.querySelector('#dlg .dlg-foot').before(warning);
+  root.onchange=sync;
+  const panel=document.querySelector('#dlg .linked-panel');
+  const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  panel.querySelector('input').oninput=e=>{
+    for(const label of panel.querySelectorAll('label')) label.hidden=!normalize(label.textContent).includes(normalize(e.target.value));
+    panel.querySelector("details > small").hidden=!!panel.querySelector('label:not([hidden])');
+  };
+  sync();
+}
+function invRank(i){return catStr(catNum(i.cat)+gearCost(i))}
 // Os valores derivados não alteram a fórmula original ao salvar ou abrir a ficha.
 
 /* 30-armas */
@@ -3274,19 +3319,19 @@ const agileWeapon = (w) =>
         (isBayonet(w) && w.fixada === true) ||
         (['desarmado', 'ataque desarmado', 'soco'].includes(loadName(w.n)) &&
           loadAbility(S, 'Artista Marcial')))));
-const hasMod = (w, n) => Array.isArray(w.mods) && w.mods.includes(n);
+const hasMod = (w, n) => !!(w.mods?.includes(n)||w.modsMunicao?.includes(n));
 function weaponInfo(w) {
   const agile = agileWeapon(w);
   const skillAttr = sk(w.sk).a;
   const chosen = [w.atributoArma, S.sk[w.sk]?.a].find((a) => a === 'AGI' || a === 'FOR');
   const attr = agile ? chosen || (Number(S.attr.AGI) >= Number(S.attr.FOR) ? 'AGI' : 'FOR') : skillAttr;
   const hit = hasMod(w, 'Alongada') || hasMod(w, 'Certeira') ? 2 : 0;
-  const mult = Number(/x(\d+)/i.exec(w.crit)?.[1] || 2) + Number(hasMod(w, 'Dura-Dura'));
+  const mult = Number(/x(\d+)/i.exec(w.crit)?.[1] || 2) + Number(hasMod(w,'Dum Dum')||hasMod(w,'Dura-Dura'));
   const master = S.trilha === 'Aniquilador' && S.nex >= 99 && S.favArm === w.n;
   const threat =
     Number(/^(\d+)/.exec(w.crit)?.[1] || 20) -
     (hasMod(w, 'Perigosa') || hasMod(w, 'Mira Laser') ? 2 : 0) -
-    (master ? 2 : 0);
+    (master ? 2 : 0) - (w.maldicoes?.includes('Predadora')?21-Number(/^(\d+)/.exec(w.crit)?.[1]||20):0);
   const crit = threat === 20 ? 'x' + mult : threat + (mult === 2 ? '' : '/x' + mult);
   // "1d6/1d8" (uma mão / duas mãos): usa a primeira opção, como o catálogo faz.
   let dice = String(w.dano || '').split('/')[0].trim();
@@ -3302,11 +3347,12 @@ function weaponInfo(w) {
     (hasMod(w, 'Cruel') ? 2 : 0) +
     (modIsFirearm(w) && S.origem === 'Militar' ? 2 : 0);
   if (bonus) dice += (bonus > 0 ? '+' : '') + bonus;
-  const extra = hasMod(w, 'Explosiva') ? '+2d6' : '';
+  if(w.maldicoes?.includes('Lancinante')) dice+='+1d8';
+  const extra = (hasMod(w,'Explosiva')?'+2d6':'')+(w.maldicoes?.includes('Erosiva')?'+1d8':'');
   const ranges = ['Curto', 'Médio', 'Longo', 'Extremo'];
-  const range =
-    hasMod(w, 'Mira Telescópica') && ranges.includes(w.alc)
-      ? ranges[Math.min(3, ranges.indexOf(w.alc) + 1)]
+  const steps=Number(hasMod(w,'Mira Telescópica'))+Number(!!w.maldicoes?.includes('Predadora'));
+  const range = steps && ranges.includes(w.alc)
+      ? ranges[Math.min(3, ranges.indexOf(w.alc) + steps)]
       : w.alc;
   return { agile, attr, hit, mult, crit, dice, extra, range };
 }
@@ -3397,7 +3443,7 @@ const FORMS = {
     ['dano', 'Fórmula de Dano (ex: 1d10+3)'],
     ['crit', 'Crítico (ex: 19/x3)'],
     ['cat', 'Categoria', ['0', 'I', 'II', 'III', 'IV']],
-    ['esp', 'Espaços de Carga (0 = não ocupa)'],
+    ['esp', 'Espaços de carga (−2 alivia 2)'],
     ['cap', 'Capacidade do carregador (0 = sem munição)'],
     ['mun', 'Munição usada', AM],
     ['desc', 'Modificações & Notas', 1],
@@ -3415,7 +3461,7 @@ const FORMS = {
   inv: [
     ['n', 'Nome do Item'],
     ['cat', 'Categoria', ['0', 'I', 'II', 'III', 'IV']],
-    ['esp', 'Espaços de Carga'],
+    ['esp', 'Espaços de carga (−2 alivia 2)'],
     ['desc', 'Descrição / Modificações', 1],
   ],
 };
@@ -3549,12 +3595,120 @@ function updateArchiveActions(empty) {
   create.title = empty ? 'Gerenciar criações da biblioteca' : 'Criar conteúdo na ficha ativa ou na biblioteca';
   if (empty) {
     start.querySelector('.first-actions').append(action('slotnew'), action('slotimp'), action('arqimportar'));
-    start.append(create);
+    start.append(create, action('trashlist'));
   } else {
     $('#archive .archive-actions').prepend(action('slotnew'));
+    $('#archive .archive-dropdown').append(action('trashlist'));
     $('#archive .archive-dropdown').prepend(create, action('arqimportar'), action('slotimp'));
   }
 }
+// A lixeira fica neste navegador, separada por conta e fora dos backups compartilhados.
+function createTrashActions({store, openDb, dialog, escape, notify, canAdd, refresh, nameOf, newId}) {
+  const scope = () => 'trash-v1:' + (store.accountScope || 'local') + ':';
+  const dlg = () => document.querySelector('#dlg');
+  async function access(mode, operation) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('kv', mode);
+      tx.onabort = () => reject(tx.error);
+      const request = operation(tx.objectStore('kv'));
+      tx.oncomplete = () => resolve(request.result);
+    });
+  }
+  async function finishRestore(key, sheetId, account) {
+    // Preserve a cópia se o armazenamento falhar, mesmo com a ficha aberta.
+    const storageKey = account ? 'op-account-draft-v1:' + account : 'ficha_op_slots_v3';
+    const saved = raw => {
+      try {
+        const data = JSON.parse(raw);
+        return (account ? data?.data : data)?.slots?.some(sheet => sheet.id === sheetId);
+      } catch { return false; }
+    };
+    let persisted = false;
+    try { persisted = saved(localStorage.getItem(storageKey)); } catch {}
+    if (!persisted && !account) persisted = saved(await access('readonly', kv => kv.get(storageKey)));
+    if (!persisted) throw new Error('Gravação não confirmada');
+    await access('readwrite', kv => kv.delete(key));
+  }
+  function confirmAction(title, message, label, action, danger = true) {
+    dialog(title, '<p class="dlg-confirm">' + message + '</p>', action, {size:'sm', danger, okLabel:label});
+    dlg().querySelector('footer [data-a=close]').focus({preventScroll:true});
+  }
+  function slotdel(id) {
+    const target = store.slots.find(s => s.id === id);
+    if (!target || store.slots.length <= 1) return;
+    const prefix = scope();
+    confirmAction('Mover para a lixeira?',
+      'Você poderá recuperar <b>' + escape(nameOf(target)) + '</b> em Minhas Fichas → Ferramentas → Lixeira neste navegador.',
+      'Mover para a lixeira', () => {
+        const ok = dlg().querySelector('[data-a=ok]');
+        if (!ok || ok.disabled) return false;
+        ok.disabled = true;
+        const record = {key:prefix + newId(), date:Date.now(), sheet:target};
+        // A exclusão só ocorre depois de confirmar a gravação da cópia.
+        access('readwrite', kv => kv.put(record, record.key)).then(() => {
+          if (!ok.isConnected || !dlg().open || scope() !== prefix ||
+              !store.slots.includes(target) || !store.deleteSlot(id)) {
+            access('readwrite', kv => kv.delete(record.key)).catch(() => {});
+            if (ok.isConnected && dlg().open) dlg().close();
+            return;
+          }
+          dlg().close();
+          refresh(store.getActive());
+        }).catch(() => {
+          ok.disabled = false;
+          if (ok.isConnected) dialog('Ficha preservada', '<p class="dlg-confirm">Não foi possível salvar a cópia na lixeira. Verifique o armazenamento do navegador.</p>', null, {size:'sm'});
+        });
+        return false;
+      });
+  }
+  async function trashlist() {
+    const prefix = scope();
+    dialog('Lixeira', '<p class="dlg-hint" role="status">Carregando fichas…</p>', null, {size:'sm'});
+    const body = dlg().querySelector('.dlg-body');
+    try {
+      const rows = await access('readonly', kv => kv.getAll(IDBKeyRange.bound(prefix, prefix + '\uffff')));
+      if (!body.isConnected || !dlg().open || prefix !== scope()) return;
+      rows.sort((a,b) => b.date - a.date);
+      body.innerHTML = '<p class="dlg-hint">' + (rows.length ?
+        'Fichas excluídas neste navegador. Restaurar cria uma nova ficha sem substituir as atuais.' :
+        'Nenhuma ficha na lixeira deste navegador.') + '</p>';
+      for (const record of rows) {
+        const item = document.createElement('section');
+        item.className = 'item-card trash-entry';
+        const name = escape(nameOf(record.sheet));
+        item.innerHTML = '<strong>' + name + '</strong><small>' + escape(record.sheet.classe || 'Sem classe') +
+          ' · ' + new Date(record.date).toLocaleString('pt-BR') + '</small>' +
+          '<div><button type="button" class="mini-btn">Restaurar</button><button type="button" class="mini-btn danger">Excluir de vez</button></div>';
+        const [restore, purge] = item.querySelectorAll('button');
+        restore.onclick = () => {
+          if (prefix !== scope() || !canAdd() || restore.disabled) return;
+          restore.disabled = true;
+          const sheet = store.importSlot(structuredClone(record.sheet));
+          dlg().close();
+          refresh(sheet);
+          finishRestore(record.key, sheet.id, store.accountScope).catch(() => notify('A cópia foi mantida na lixeira. Verifique o salvamento da ficha.'));
+        };
+        purge.onclick = () => confirmAction('Excluir definitivamente?',
+          'A ficha <b>' + name + '</b> não poderá ser recuperada pela lixeira.', 'Excluir de vez', () => {
+            if (prefix !== scope()) return false;
+            const btn = dlg().querySelector('[data-a=ok]');
+            if (btn.disabled) return false;
+            btn.disabled = true;
+            access('readwrite', kv => kv.delete(record.key)).then(() => {
+              if (btn.isConnected && dlg().open && prefix === scope()) trashlist();
+            }).catch(() => {btn.disabled = false; notify('Não foi possível apagar a cópia.');});
+            return false;
+          });
+        body.append(item);
+      }
+    } catch {
+      if (body.isConnected) body.textContent = 'Não foi possível abrir a lixeira neste navegador.';
+    }
+  }
+  return {slotdel, trashlist};
+}
+
 function agentName(sheet) {
   return String(sheet.personagem || '').trim() || 'Agente sem nome';
 }
@@ -3719,8 +3873,8 @@ function openAgentOptions(sheet) {
                   id: sheet.id,
                   glyph: 'trash',
                   className: 'agent-menu-danger',
-                  label: 'Excluir do navegador',
-                  hint: 'Mantém o backup da nuvem',
+                  label: 'Mover para a lixeira',
+                  hint: 'Recuperar em Ferramentas → Lixeira',
                 })
               : ''
           }
@@ -3855,7 +4009,7 @@ function anotBindEditor() {
 }
 
 /* 34-editor */
-function openForm(list, idx) {
+function openForm(list, idx, initial = {}) {
   const obj =
     S[list][idx] ||
     (list === 'rit'
@@ -3878,18 +4032,18 @@ function openForm(list, idx) {
             ? { n: '', desc: '' }
             : { n: '', cat: '0', esp: 1, desc: '', qm: '' });
 
-  formState = { ...obj };
+  formState = { ...obj, ...initial };
   if (list === 'arm') formState.agil ||= 'Automático';
   if (list === 'arm' || list === 'inv') {
-    if (isLoadBackpack(formState)) formState.esp = 0;
+    if (isLoadBackpack(formState)) formState.esp = loadStoredSpaces(formState);
     else if (formState.esp == null || formState.esp === '') formState.esp = 1;
   }
   if (list === 'hab' && !formState.tipo) formState.tipo = habTipo(obj) || 'Poder';
 
   const isAmmo = list === 'inv' && isInventoryAmmo(obj);
-  const withUses = list === 'inv' && !isAmmo && !isKitMelhoria(obj);
+  const withUses = list === 'inv' && !isAmmo;
   const coreFields =
-    isAmmo || (list === 'inv' && isKitMelhoria(obj))
+    isAmmo
       ? FORMS[list].filter(([key]) => key !== 'desc')
       : FORMS[list];
   const fields = withUses ? [...coreFields, ...USE_FIELDS] : coreFields;
@@ -3946,11 +4100,7 @@ function openForm(list, idx) {
         );
       } else if (!Array.isArray(type)) next[k] = $('#f_' + k).value;
     });
-    if (list === 'inv' && isKitMelhoria(next)) {
-      next.desc = '';
-      delete next.usesMax;
-      delete next.usesLeft;
-    } else if (withUses) readUses(next);
+    if (withUses) readUses(next);
     if (list === 'hab' && next.tipo === 'Origem') next.manualCost = true;
     next.n = next.n.trim() || 'Sem nome';
     if (list === 'rit') {
@@ -4642,15 +4792,8 @@ function updateCatalogEntries(sheet) {
     if (base?.cd && r.cd == null) r.cd = 1;
     if (base?.cv && r.cv == null) r.cv = 1;
   }
+  sheet.inv = sheet.inv.filter(it => !isKitMelhoria(it) || (it.desc && !it.desc.startsWith('Ferramentas e componentes para melhorar ou amaldiçoar armas.')));
   for (const it of sheet.inv) {
-    if (isKitMelhoria(it)) {
-      if (
-        it.desc ===
-        'Ferramentas e componentes para melhorar ou amaldiçoar armas. Sem este kit não é possível aplicar melhorias.'
-      )
-        it.desc = '';
-      continue;
-    }
     // A ficha antiga tinha um uso por frasco. Mantenha as aplicações já gastas.
     if (
       it.n === 'Cicatrizante' &&
@@ -4696,8 +4839,6 @@ function inventoryCount(it) {
 }
 function itemUsesHtml(it, i) {
   const { ammo, max, left } = inventoryCount(it);
-  if (isKitMelhoria(it))
-    return `<div class="wp-ammo"><button type="button" class="use-btn sm" data-a="usekit" data-i="${i}" aria-label="Usar kit de melhoria"><b>Usar</b></button></div>`;
   if (!max) return '';
   return `<div class="wp-ammo">
     ${countMeter(left, max, ammo ? 'Munição' : 'Usos')}
@@ -4752,11 +4893,16 @@ function reloadWeapon(weapon) {
   const state = weapon && ammoState(weapon);
   if (!state || state.c === state.cap) return false;
   let charge = state.c;
+  let mods=charge?weapon.modsMunicao||[]:null;
   for (const box of ammoBoxes(state.m)) {
+    const picks=['Dum Dum','Explosiva'].filter(n=>box.mods?.includes(n));
+    if(mods&&mods.join()!==picks.join())continue;
+    mods=picks;
     charge += takeFromStock(box, state.cap - charge);
     if (charge === state.cap) break;
   }
   if (charge === state.c) return false;
+  weapon.modsMunicao=mods;
   weapon.carga = charge;
   return true;
 }
@@ -5611,25 +5757,18 @@ Object.assign(ACTIONS, {
       openAgent();
     });
   },
-  slotdel: (id) => {
-    const target = Store.slots.find((s) => s.id === id);
-    if (!target) return;
-    if (Store.slots.length <= 1) {
-      return;
+  ...createTrashActions({
+    store: Store, openDb: idbOpen, dialog: modal, escape: esc, notify: showIssue,
+    canAdd: canAddSlots, nameOf: agentName, newId: uid,
+    refresh(sheet) {
+      S = sheet;
+      applyAppearance();
+      render();
+      $('#agentSearch').value = '';
+      archiveCards();
+      setTimeout(() => focusArchiveAgent(sheet.id), 0);
     }
-    modal(
-      `Excluir Slot: ${esc(target.personagem || 'Agente sem Nome')}?`,
-      confirmBody('Esta ação removerá permanentemente este agente dos seus slots salvos no navegador.'),
-      () => {
-        Store.deleteSlot(id);
-        S = currentOrDefaults();
-        render();
-        archiveCards();
-        setTimeout(() => focusArchiveAgent(S.id), 0);
-      },
-      { size: 'sm', danger: true, okLabel: 'Excluir' },
-    );
-  },
+  }),
 });
 
 /* 47-ferramentas */
@@ -6094,7 +6233,7 @@ Object.assign(ACTIONS, {
     if (l !== 'anot' || !S.anot[i]) return;
     openForm(l, +i);
   },
-  usekit: (i) => chooseWeapon(S.inv[+i]),
+  gearbox: (i,k) => gearEditor(i,k,()=>S,LIB,CAT_ITEMS,MOD_REQ,modReqOk,catEf,invRank,loadItemSpaces,fmtLoad,validateLoadSheet,loadWithEntry,esc,modal),
   lib: () => {
     libQ = '';
     libC = 0;
@@ -7741,7 +7880,7 @@ const HB_FORMS = {
     ['n', 'Nome do pacote'],
     ['mun', 'Munição compatível', AM.slice(1)],
     ['cat', 'Categoria', ['0', 'I', 'II', 'III', 'IV']],
-    ['esp', 'Espaços de carga'],
+    ['esp', 'Espaços de carga (−2 alivia 2)'],
     ['qm', 'Quantidade por pacote', 'count'],
   ],
   armas: [
@@ -7753,7 +7892,7 @@ const HB_FORMS = {
     ['cat', 'Categoria', ['0', 'I', 'II', 'III', 'IV']],
     ['alc', 'Alcance (ex: Curto)'],
     ['tipo', 'Tipo de dano', Object.values(TIPO_DANO)],
-    ['esp', 'Espaços de Carga'],
+    ['esp', 'Espaços de carga (−2 alivia 2)'],
     ['cap', 'Capacidade do carregador (0 = sem munição)'],
     ['mun', 'Munição usada', AM],
     ['desc', 'Modificações & Notas', 1],
@@ -7954,11 +8093,7 @@ function openHbForm(t, id) {
         });
         next.n = String(next.n).trim() || 'Sem nome';
         if (t === 'itens') {
-          if (isKitMelhoria(next)) {
-            next.desc = '';
-            delete next.usesLeft;
-            delete next.usesMax;
-          } else readUses(next);
+          readUses(next);
         }
         if (t === 'municoes') next.qm = Math.max(1, useCount(next.qm));
         if (t === 'rituais') {
