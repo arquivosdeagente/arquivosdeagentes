@@ -146,6 +146,13 @@ async function enter() {
     .filter(visible)
     .map((k) => `<a href="#${k}" title="${pages[k][0]}">${icon(k)}<span>${pages[k][0]}</span></a>`)
     .join('');
+  if (can('settings')) {
+    const link = document.createElement('a');
+    link.href = './?painel=dev#habilidades';
+    link.title = 'Habilidades';
+    link.innerHTML = icon('settings') + '<span>Habilidades</span>';
+    $('nav').append(link);
+  }
   $('.return').insertAdjacentHTML('afterbegin', icon('back'));
   for (const k of ['toggle', 'expand', 'reload']) $('#' + k).innerHTML = icon(k === 'toggle' ? 'menu' : k);
   const narrow = matchMedia('(max-width: 930px)');
