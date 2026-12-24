@@ -425,6 +425,25 @@ function iniciarConta({ B, re }) {
           q = null;
         }
       }
+      // Uma edição autorizada pode ter atualizado a versão na nuvem.
+      // Só trocamos o arquivo com o portal aberto e sem rascunhos locais.
+      B.atualizarConta = async (conta) => {
+        const sessao = C;
+        const livre = () => g === conta && Q?.id === conta && C === sessao &&
+          !A && !P && !q && !kd(conta) && !document.querySelector("#portal").hidden;
+        if (A || q) await ua();
+        if (!livre()) return false;
+        const atual = await Xe("read");
+        if (!livre()) return false;
+        if (atual.version > p && atual.document) {
+          B.switchTo(g, atual.document);
+          E = structuredClone(atual.document);
+          p = atual.version;
+          Io(g, p, E);
+          F("Fichas atualizadas.");
+        }
+        return true;
+      };
       function us(I, j = "fichas-da-conta.json") {
         let H = URL.createObjectURL(new Blob([JSON.stringify(I, null, 2)], { type: "application/json" }));
         (Object.assign(document.createElement("a"), { href: H, download: j }).click(),

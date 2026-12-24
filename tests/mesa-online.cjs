@@ -2,6 +2,7 @@
 const { chromium } = require("playwright");
 const { db, setup, login, ids, sql } = require("./postgres.cjs");
 const assert = require("node:assert/strict");
+let revogacaoTestada = false;
 let browser,
   fila = Promise.resolve();
 const erros = [];
@@ -38,22 +39,28 @@ async function participante(n, w) {
     if (req.method() === "OPTIONS") return r.fulfill({ headers, status: 204 });
     const op = u.pathname.split("/").pop();
     if (op === "user") return r.fulfill({ json: user, headers });
-    if (!["op_account_status", "op_account_read", "op_campanhas", "op_account_save"].includes(op))
+    if (
+      !["op_account_status", "op_account_read", "op_campanhas", "op_ficha_mesa", "op_account_save"].includes(
+        op,
+      )
+    )
       return r.abort();
     fila = fila
       .then(async () => {
         await login(n, "aal1");
         const b = req.postDataJSON() || {};
         let data;
-        if (op === "op_campanhas")
-          data = await sql("select public.op_campanhas($1,$2) data", b.acao, b.pedido);
+        if (op === "op_campanhas" || op === "op_ficha_mesa")
+          data = await sql("select public." + op + "($1,$2) data", b.acao, b.pedido);
         else if (op === "op_account_save")
           data = await sql("select public.op_account_save($1,$2) data", b.expected_version, b.archive_data);
         else data = await sql("select public." + op + "() data");
         return r.fulfill({ headers, json: data });
       })
-      .catch((e) => {
-        erros.push(e.message);
+      .catch(async (e) => {
+        if (op === "op_ficha_mesa" && e.code === "42501" && req.postDataJSON().acao === "salvar")
+          revogacaoTestada = true;
+        else erros.push(e.message);
         return r.fulfill({ status: 400, headers, json: { message: e.message, code: e.code } });
       });
     await fila;
@@ -69,6 +76,23 @@ async function participante(n, w) {
 }
 async function teste() {
   await setup();
+  await login(3);
+  const base = {
+    id: "um",
+    personagem: "Aurora",
+    attr: { FOR: 1, AGI: 1, VIG: 1, INT: 1, PRE: 1 },
+    classe: "Especialista",
+    nex: 5,
+    cur: { pv: 5 },
+    notas: "Investigação",
+    rit: [],
+    arm: [],
+    hab: [],
+    inv: [{ n: "Caderno" }],
+    anot: [],
+  };
+  const outra = { ...base, id: "dois", personagem: "Outra", notas: "Segredo" };
+  await sql("select public.op_account_save(0,$1) data", { activeId: "dois", slots: [base, outra] });
   browser = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/chromium" });
   const mestre = await participante(2, 1366),
     jogador = await participante(3, 390);
@@ -90,9 +114,58 @@ async function teste() {
   await jogador.p.getByText("Oráculo", { exact: true }).waitFor();
   await jogador.click("detalhes");
   assert(!/Pista confidencial|Excluir campanha|Notas do mestre/.test(await jogador.p.innerText("#panel")));
+  await jogador.click("agentes");
+  await jogador.click("vincular");
+  await jogador.submit();
+  await jogador.p.waitForSelector("[data-mesa=autorizar]");
   await mestre.click("atualizar:agentes");
+  await mestre.p.getByText("Aurora", { exact: true }).waitFor();
+  assert.equal(await mestre.p.locator('[data-mesa^="ficha:"]').count(), 0);
+  await jogador.click("autorizar");
+  await jogador.click("sim-autorizar:");
+  await jogador.p.waitForSelector("[data-mesa=bloquear]");
+  await jogador.p.screenshot({ path: "/tmp/camp-390-jogador.png" });
+  await mestre.click("atualizar:agentes");
+  await mestre.p.waitForSelector('[data-mesa="ficha:1"]');
   await mestre.p.getByText("Ana", { exact: true }).waitFor();
   await mestre.p.screenshot({ path: "/tmp/camp-1366-online.png" });
+  await mestre.click("ficha:1");
+  await mestre.p.waitForSelector(".editor-mesa button.primary:enabled");
+  await mestre.p.screenshot({ path: "/tmp/camp-1366-edit.png" });
+  const frame = mestre.p.frameLocator(".editor-mesa iframe");
+  await frame.locator('#app [data-k="personagem"]').first().fill("Aurora II");
+  await frame.locator('.res-step[data-a="dec"][data-i="pv"]').first().click();
+  await mestre.p.click(".editor-mesa .primary");
+  await mestre.p.getByText("Aurora II", { exact: true }).waitFor();
+  await jogador.click("atualizar:agentes");
+  await jogador.p.locator("#panel").getByText("Aurora II", { exact: true }).waitFor();
+  await mestre.p.setViewportSize({ width: 390, height: 820 });
+  await mestre.click("ficha:1");
+  await mestre.p.waitForSelector(".editor-mesa button.primary:enabled");
+  await mestre.p.screenshot({ path: "/tmp/camp-390-edit.png" });
+  await frame.locator('#app [data-k="personagem"]').first().fill("Não salvar");
+  await jogador.click("bloquear");
+  await jogador.p.waitForSelector("[data-mesa=autorizar]");
+  await mestre.p.click(".editor-mesa .primary");
+  await mestre.p.getByText(/Acesso encerrado/).waitFor();
+  assert(revogacaoTestada);
+  mestre.p.once("dialog", (d) => d.accept());
+  await mestre.p.click(".editor-mesa button:first-child");
+  await mestre.click("atualizar:agentes");
+  await mestre.p.waitForSelector('[data-mesa="ficha:1"]', { state: "detached" });
+  await login(3);
+  const { document } = await sql("select public.op_account_read() data");
+  assert.deepEqual(document.slots[1], outra);
+  assert.equal(document.activeId, "dois");
+  assert.equal(document.slots[0].personagem, "Aurora II");
+  assert.equal(document.slots[0].notas, base.notas);
+  assert.equal(document.slots[0].cur.pv, 4);
+  assert.deepEqual(document.slots[0].inv, base.inv);
+  assert.equal(
+    await mestre.p.evaluate(() => localStorage.getItem("ficha_op_slots_v3")?.includes("Aurora") || false),
+    false,
+  );
+  await jogador.click("detalhes");
   await jogador.click("sair");
   await jogador.click("sim-sair:");
   await jogador.p.waitForSelector(".vazio");
@@ -103,7 +176,7 @@ async function teste() {
 }
 teste()
   .catch((e) => {
-    console.log(e.message, erros);
+    console.log(e.stack, erros);
     process.exitCode = 1;
   })
   .finally(async () => {

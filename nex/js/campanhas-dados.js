@@ -69,6 +69,14 @@ function dadosDasCampanhas(estado) {
     return acao === "excluir" ? null : mesa;
   }
 
+  async function ficha(acao, pedido) {
+    conferir();
+    if (!conta) throw Error("conta");
+    const { data, error } = await estado().db.rpc("op_ficha_mesa", { acao, pedido: { ...pedido, conta } });
+    conferir();
+    if (error) throw error;
+    return data;
+  }
   async function executar(acao, pedido = {}) {
     conferir();
     if (!conta) {
@@ -79,7 +87,11 @@ function dadosDasCampanhas(estado) {
     const { data, error } = await estado().db.rpc("op_campanhas", { acao, pedido: { ...pedido, conta } });
     conferir();
     if (error) throw error;
+    if (!data?.archived && data?.members?.some((m) => !m.owner && m.agents.length && (m.me || data.owner))) {
+      const permitidos = await ficha("permissoes", { id: data.id });
+      for (const m of data.members) m.edicao = permitidos.includes(m.id);
+    }
     return data;
   }
-  return { conta, executar };
+  return { conta, executar, ficha };
 }

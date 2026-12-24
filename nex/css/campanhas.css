@@ -227,3 +227,186 @@ html body #portal #panel.painel-mesa {
     }
   }
 }
+
+/* Mesmo componente de recursos que a grade de Minhas Fichas. */
+html body #portal #panel.painel-mesa:has(.equipe-mesa) {
+  width: min(94%, 860px);
+  & .equipe-mesa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  & .jogador,
+  & .agente-mesa {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  & .jogador small {
+    text-align: right;
+  }
+  & .agente-mesa > div {
+    flex: 1;
+  }
+  & .agente-mesa b,
+  & .agente-mesa small {
+    display: block;
+  }
+  & .agente-mesa b {
+    font-size: 18px;
+  }
+  & .agente-mesa .nivel {
+    text-align: center;
+  }
+  & .agente-mesa .selo {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 56px;
+    border: var(--bd-soft);
+    border-radius: 8px;
+    background: #0004;
+  }
+  & .selo .arq-sym {
+    width: 36px;
+    height: 36px;
+  }
+  & .resumo:only-child {
+    padding: 0;
+    border: 0;
+  }
+  & .record-bars {
+    display: grid;
+    gap: 4px;
+    margin: 8px 0;
+  }
+  & .record-bars .res-row {
+    display: flex;
+    gap: 0;
+    min-height: 25px;
+    color: white;
+    font: var(--font-label);
+    box-shadow: none;
+    letter-spacing: normal;
+  }
+  & .res-ico {
+    width: 32px;
+  }
+  & .res-ico i {
+    width: 17px;
+    height: 17px;
+  }
+  & .record-bars progress {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  & .meter-face {
+    gap: 4px;
+    flex-wrap: wrap;
+    padding: 2px 8px;
+  }
+  & .meter-face > * {
+    position: relative;
+    text-shadow: 0 1px 2px #0008;
+  }
+  & .meter-face span {
+    font: var(--font-tab);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-section);
+  }
+  & .bloco .texto {
+    font-size: 14px;
+  }
+  & .bloco .linha {
+    gap: 6px;
+  }
+}
+html body dialog.editor-mesa[open] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg, #101013);
+  color: var(--text, white);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  & header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 8px 12px;
+    border-bottom: var(--bd-soft);
+  }
+  & button {
+    margin: 0;
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+  & span {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  & iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  @media (max-width: 620px) {
+    & span {
+      order: 1;
+      width: 100%;
+      text-align: center;
+    }
+    & button {
+      font-size: 14px;
+      padding: 6px 10px;
+    }
+  }
+}
+html body #portal #panel.painel-mesa:has(.equipe-mesa) {
+  &:not(:has(.equipe-mesa > :nth-child(2))) {
+    width: min(94%, 540px);
+  }
+  & .convite-mesa {
+    flex: 1;
+  }
+  & .convite-mesa[open] {
+    flex-basis: 100%;
+  }
+  & .convite-mesa summary {
+    text-align: center;
+    cursor: pointer;
+    padding: 10px 4px;
+  }
+  & .mesa .linha:empty {
+    display: none;
+  }
+  & .mesa .linha:has(.convite-mesa) {
+    flex-wrap: wrap;
+  }
+  & .resumo .linha {
+    flex-wrap: wrap;
+  }
+}
+html body dialog.editor-mesa[open] header button {
+  background: var(--bg-ctrl, #222);
+  border: var(--bd-soft);
+  color: var(--text, white);
+  border-radius: 8px;
+}
+html body dialog.editor-mesa[open] header button.primary {
+  color: var(--tab-active-fg, #111);
+  background: var(--tab-active-bg, #eee);
+}

@@ -1,4 +1,5 @@
 (() => {
+  const modoMesa = window.parent !== window && new URLSearchParams(location.search).get("painel") === "ficha-mesa";
   const { Ca, Ie, pa, qa, lo, mo, Ze, Do, ve, Vi, ka, Di, Ge, uo, xs, As, To, Sa, Ti, Be } = criarCatalogoDePersonagens();
   var zi = {};
   var Oi = (e) => e === "Sem classe" || e === "Mundano",
@@ -3721,7 +3722,7 @@
   function Va() {
     return T.getActive() ?? Bo(!1);
   }
-  T.init();
+  if (!modoMesa) T.init();
   ue(Va());
   var Na = null;
   function s1() {
@@ -9680,6 +9681,7 @@
   (function () {
     ee({
       inicio: () => {
+        if (modoMesa) return window.frameElement?.sairMesa?.();
         (v("#archive").hidden && xa(), to(), v("#archiveTitle").focus({ preventScroll: !0 }));
       },
       agentoptions: (a) => {
@@ -10850,7 +10852,7 @@
   hn(O);
   r1(oo);
   w1();
-  var Il = Nd(),
+  var Il = modoMesa ? Promise.resolve() : Nd(),
     B = {
       ready: Il,
       showArchive: to,
@@ -10882,6 +10884,25 @@
         (oe(), v("#dlg").open && v("#dlg").close());
       },
     };
+  // Editor temporário. A única comunicação com a conta é o salvamento
+  // explícito pelo painel da campanha, que revalida a permissão no servidor.
+  if (modoMesa) {
+    window.frameElement?.iniciarMesa?.((ficha) => {
+      B.switchTo("mesa", { activeId: ficha.id, slots: [ficha] });
+      T.finishLoad({ mirror: false });
+      v("#portal").hidden = true;
+      const voltar = v('[data-a="inicio"]');
+      voltar.title = "Voltar à equipe";
+      voltar.setAttribute("aria-label", voltar.title);
+      B.openAgent(ficha.id);
+      return () => {
+        if (v("#dlg").open || Na) throw Error("dialogo");
+        Yo();
+        return structuredClone(d());
+      };
+    });
+    return;
+  }
   iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an });
   iniciarConta({ B, re });
 })();
