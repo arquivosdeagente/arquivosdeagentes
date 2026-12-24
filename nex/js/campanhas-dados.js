@@ -35,15 +35,7 @@ function dadosDasCampanhas(estado) {
     conferir();
     const salvo = ler();
     const lista = salvo.games;
-    if (acao === "listar")
-      return lista.map((g) => ({
-        ...g,
-        count: g.members.length,
-        next: g.agenda
-          .filter((s) => !s.done && s.when >= new Date().toISOString())
-          .map((s) => s.when)
-          .sort()[0],
-      }));
+    if (acao === "listar") return lista;
     let mesa = lista.find((g) => g.id === p.id);
     if (acao === "criar") {
       mesa = {

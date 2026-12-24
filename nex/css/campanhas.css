@@ -52,10 +52,6 @@ html body #portal #panel.painel-mesa {
     max-width: 100%;
     font-size: max(16px, 1em);
   }
-  & .mesa input[type="datetime-local"] {
-    appearance: none;
-    min-height: 46px;
-  }
   & .mesa textarea {
     resize: vertical;
     line-height: 1.45;
@@ -193,7 +189,7 @@ html body #portal #panel.painel-mesa {
   }
   & .mesa .abas {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 4px;
     padding: 4px;
     background: var(--bg-ctrl);
@@ -224,25 +220,8 @@ html body #portal #panel.painel-mesa {
     text-align: center;
     color: var(--soft-text);
   }
-  & .registro .previsao {
-    display: block;
-    font-size: calc(14px * var(--txt, 1));
-    margin-top: 6px;
-    text-transform: none;
-    letter-spacing: normal;
-  }
   & .mesa .registro b {
     margin-block: 6px;
-  }
-  & .mesa .sessao small {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 4px 12px;
-  }
-  & .mesa .proxima small {
-    color: var(--text);
-    font-weight: bold;
   }
   & .mesa form > strong {
     padding-bottom: 10px;

@@ -130,11 +130,13 @@ async function teste() {
   await mestre.fill("title", "Operação Eclipse");
   await mestre.fill("apelido", "Oráculo");
   await mestre.submit();
-  await mestre.click("mestre:agenda");
+  await mestre.click("mestre");
   await mestre.p.getByText("Painel do mestre", {exact:true}).waitFor();
   await mestre.fill("notas", "Pista confidencial");
   await mestre.submit();
   await mestre.click("agentes");
+  assert.equal(await mestre.p.locator("[data-mesa=vincular], .equipe-mesa .jogador").count(), 0);
+  await mestre.p.getByText("0 jogadores", {exact:true}).waitFor();
   await mestre.click("convidar");
   const codigo = await mestre.p.inputValue("#codigo-mesa");
   await jogador.click("entrar");
@@ -143,11 +145,10 @@ async function teste() {
   assert.match(await jogador.p.innerText("#panel"), /Ao entrar, você concorda/);
   await jogador.p.screenshot({ path: "/tmp/camp-390-regra.png" });
   await jogador.submit();
-  await jogador.p.getByText("Oráculo", { exact: true }).waitFor();
-  assert.equal(await jogador.p.locator('[data-mesa^="mestre:"]').count(), 0);
-  await jogador.click("detalhes");
+  await jogador.p.getByText("1 jogador", {exact:true}).waitFor();
+  assert(!/Oráculo|Sessões|Missão/.test(await jogador.p.innerText("#panel")));
+  assert.equal(await jogador.p.locator('[data-mesa="mestre"]').count(), 0);
   assert(!/Pista confidencial|Excluir campanha|Notas do mestre/.test(await jogador.p.innerText("#panel")));
-  await jogador.click("agentes");
   await jogador.click("vincular");
   await jogador.submit();
   await jogador.p.waitForSelector('[data-mesa="retirar:0"]');
@@ -167,7 +168,6 @@ async function teste() {
   await outro.p.locator("#panel").getByText("Aurora", { exact: true }).waitFor();
   const editor = await participante(3, 1366);
   await editor.click("abrir:0");
-  await editor.click("agentes");
   await editor.click("propria:0");
   await editor.p.locator('#app [data-k="personagem"]').first().fill("Aurora I");
   await editor.p.locator('.res-step[data-a="inc"][data-i="pv"]').first().click();
@@ -230,7 +230,6 @@ async function teste() {
   await jogador.click("retomar");
   await jogador.p.waitForSelector('[data-mesa="retirar:0"]');
   await mestre.p.waitForSelector('[data-mesa="ficha:1"]');
-  await jogador.click("detalhes");
   await jogador.click("sair");
   await jogador.click("sim-sair:");
   await jogador.p.waitForSelector(".vazio");
