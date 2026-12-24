@@ -245,7 +245,7 @@ function iniciarConta({ B, re }) {
                   : I?.status === 429 || I?.code === "over_email_send_rate_limit"
                     ? "Limite de envios atingido. Aguarde antes de tentar novamente."
                     : I?.code === "weak_password"
-                      ? "O servidor recusou a senha. Confira os requisitos de segurança da conta."
+                      ? "O servidor recusou esta senha. " + senhaNova.ajuda
                       : I?.code === "email_address_invalid"
                         ? "Confira o endereço de e-mail."
                         : I?.code === "signup_disabled"
@@ -591,13 +591,10 @@ function iniciarConta({ B, re }) {
               autocomplete: j ? "new-password" : "current-password",
               minLength: j ? 8 : 1,
               maxLength: 128,
-              ...(j
-                ? { inputMode: "numeric", pattern: "[0-9]{8,128}", title: "Use pelo menos 8 dígitos." }
-                : {}),
             }),
             bt = R("div");
           ((bt.className = "op-password"), (Pa.id = "op-password"));
-          Pa.placeholder = j ? "Pelo menos 8 dígitos" : "Sua senha";
+          Pa.placeholder = j ? "8 ou mais caracteres" : "Sua senha";
           let Mi = R("label", "Senha");
           Mi.htmlFor = Pa.id;
           let io = R("button");
@@ -610,7 +607,8 @@ function iniciarConta({ B, re }) {
           (gs(!1), io.addEventListener("click", () => gs(Pa.type === "password")), bt.append(Mi, Pa, io));
           let no = R("button", j ? "Criar conta" : "Entrar");
           if (j) {
-            let qe = R("small", "Enviaremos um link de confirmação por e-mail.");
+            senhaNova.configurar(Pa);
+            let qe = R("small", senhaNova.ajuda + " Enviaremos a confirmação por e-mail.");
             ((qe.id = "op-password-help"), Pa.setAttribute("aria-describedby", qe.id), bt.append(qe));
           }
           const playerField = R("label", "Nome do jogador"),
@@ -636,8 +634,8 @@ function iniciarConta({ B, re }) {
             Z.addEventListener("submit", async (qe) => {
               if ((qe.preventDefault(), no.disabled)) return;
               const playerName = playerInput.value.trim();
-              if (j && (!playerName || !/^[0-9]{8,128}$/.test(Pa.value)))
-                return F("Informe o nome e uma senha de pelo menos 8 dígitos.");
+              if (j && !playerName) return F("Informe o nome do jogador.");
+              if (j && !senhaNova.validar(Pa)) return Pa.reportValidity();
               ((no.disabled = !0), (Ee.readOnly = !0), gs(!1));
               let Vo = j,
                 ar = Ee.value.trim(),
