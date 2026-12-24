@@ -13931,10 +13931,18 @@
     min-width: 44px;
   }
   html body #portal .tools > button,
-  html body #portal #identity button:is(.profile, [data-route="signup"]) {
+  html body #portal #identity button.profile {
     border-radius: 999px;
     border: var(--bd-soft);
     background: var(--bg-ctrl);
+  }
+
+  html body #portal #identity button[data-route="signup"] {
+    border-radius: 999px;
+    background: var(--tab-active-bg);
+    border-color: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+    white-space: nowrap;
   }
 
   /* ===== Navegação e abas ===== */
