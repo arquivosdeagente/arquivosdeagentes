@@ -11625,20 +11625,87 @@
           de.scrollIntoView({ block: "nearest" }));
       }
     }
+    // Conteúdo estático do rodapé. Nenhum dado de conta ou de ficha é interpolado.
+    const revisao = '<p class="revisao">Última atualização em <time datetime="2026-12-24">24 de dezembro de 2026</time></p>';
     var L = {
       terms: [
         "Termos de uso",
-        "Utilize o arquivo para suas partidas. Compartilhe apenas material autorizado e mantenha cópias das fichas importantes.",
+        `<article class="texto-legal" aria-labelledby="panelTitle">
+          ${revisao}
+          <p>O Arquivos de Agentes é um projeto independente de fãs. Aqui você pode criar personagens, organizar fichas e consultar material de apoio para suas partidas de Ordem Paranormal RPG.</p>
+          <h3>Usar o site e cuidar da conta</h3>
+          <p>Você pode jogar como visitante ou entrar em uma conta para sincronizar fichas. Use um e-mail ao qual tenha acesso. Mantenha em segredo sua senha, os links de recuperação e as chaves dos backups.</p>
+          <p>Se você for menor de idade, peça a um responsável para ler estes termos com você. Obtenha a autorização necessária antes de criar uma conta ou compartilhar dados pessoais.</p>
+          <h3>Compartilhar uma ficha</h3>
+          <p><strong>Quem tiver o código de uma ficha pública poderá ler e editar a ficha.</strong> Antes de torná-la pública, revise as anotações e as imagens. Para encerrar a colaboração, escolha “Privada” e confirme em “Aplicar privacidade”. As cópias já baixadas continuarão com quem as recebeu.</p>
+          <p>Se outra pessoa compartilhou uma ficha com você, combine as alterações com ela. Não divulgue o código nem repasse o conteúdo sem autorização.</p>
+          <h3>Conteúdo e autoria</h3>
+          <p>Você mantém os direitos que tiver sobre suas criações. Ao enviar conteúdo, autoriza o site a armazená-lo, exibi-lo, sincronizá-lo e compartilhá-lo conforme os recursos e as opções que escolher.</p>
+          <p>Use apenas textos e imagens que tenha permissão para utilizar. Ordem Paranormal RPG é uma criação de Cellbit. Os direitos sobre as obras, marcas e ilustrações de terceiros continuam com seus respectivos titulares.</p>
+          <h3>Convivência e moderação</h3>
+          <p>Não use o site para assediar pessoas, expor dados alheios, distribuir conteúdo ilegal, acessar contas ou fichas sem permissão ou prejudicar o serviço. A equipe pode analisar denúncias e restringir o acesso em caso de abuso. Para denunciar uma ficha pública, use “Denunciar ficha pública” em “Minha conta”, quando disponível.</p>
+          <h3>Salvamento e disponibilidade</h3>
+          <p>Falhas de conexão, manutenção, limites de armazenamento e edições simultâneas podem interromper o salvamento. Confira a sincronização antes de sair e exporte uma cópia em JSON antes de limpar o navegador ou trocar de aparelho.</p>
+          <h3>Atualizações e privacidade</h3>
+          <p>Consulte a data no início deste texto para identificar a versão atual. Estes termos preservam os direitos garantidos pela legislação aplicável.</p>
+          <p><a href="#privacidade">Ler a Política de Privacidade</a></p>
+        </article>`,
       ],
       privacy: [
         "Política de privacidade",
-        "Fichas de visitante, campanhas e preferências ficam neste navegador. Ao entrar, o Supabase processa seu e-mail, sessão, fichas, campanhas e preferências. A ordem dos acessos recentes fica neste dispositivo. Não publique dados pessoais em fichas compartilhadas ou relatos públicos.",
+        `<article class="texto-legal" aria-labelledby="panelTitle">
+          ${revisao}
+          <p><strong>Mesmo sem conta, sua ficha pode ter um backup na nuvem.</strong> Veja o que fica no aparelho, o que vai para o servidor e quem pode acessar cada cópia.</p>
+          <h3>Como visitante</h3>
+          <p>O navegador guarda fichas, preferências, itens da biblioteca pessoal e a ordem dos acessos recentes. Com os backups ativos, criar, salvar ou exportar uma ficha pode enviar automaticamente uma cópia ao Supabase. O backup começa privado.</p>
+          <h3>Ao entrar na conta</h3>
+          <p>O Supabase processa e-mail, senha e dados de sessão para autenticar você e recuperar o acesso. O site usa o nome de jogador e, se você escolher, nome de exibição e foto de perfil. Fichas, imagens, anotações, preferências e dados de campanhas que você salvar na conta podem ser sincronizados entre dispositivos.</p>
+          <p>O navegador também guarda dados de sessão e rascunhos. Em aparelhos compartilhados, saia da conta e proteja o perfil do navegador.</p>
+          <h3>Código e chave do proprietário</h3>
+          <p>Para abrir um backup privado em outro aparelho, guarde o código e a chave do proprietário separadamente. O navegador guarda a chave fora da ficha. Ela não acompanha o arquivo JSON. Quem tiver o código e a chave pode controlar o backup.</p>
+          <p><strong>Ficha pública significa acesso para leitura e edição por qualquer pessoa com o código.</strong> Isso inclui fotos e anotações. Voltar ao modo privado impede novos acessos apenas pelo código, sem apagar cópias já baixadas.</p>
+          <h3>Hospedagem e segurança</h3>
+          <p>O GitHub Pages entrega as páginas do site. O Supabase oferece autenticação, banco de dados e backups. Esses serviços podem processar endereço IP, data, hora e informações do navegador, inclusive fora do Brasil, para operar e proteger o serviço.</p>
+          <p>A equipe usa registros de acesso, sincronização e denúncias para investigar falhas e abusos. O painel de administração exige permissões específicas, segundo fator e justificativa para consultar o conteúdo de uma ficha privada.</p>
+          <p>Para entender como cada serviço trata seus dados, consulte as políticas de privacidade do <a href="https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a> e do <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>
+          <h3>Por quanto tempo ficam os dados?</h3>
+          <p>Os dados locais podem permanecer até você ou o navegador removê-los. Limpar o navegador pode apagar fichas locais e chaves, mas não apaga os backups no servidor. Exporte suas fichas e guarde as chaves antes de limpar os dados.</p>
+          <p>O backup por código mantém até 50 versões recentes por ficha. Ao excluir uma ficha da conta, uma cópia pode permanecer para recuperação. A exclusão local, a exclusão da conta e a remoção de um backup por código são operações distintas.</p>
+          <h3>Dados de crianças e adolescentes</h3>
+          <p>Se você for menor de idade, peça ajuda a um responsável antes de incluir fotos ou informações pessoais. Prefira um apelido e evite colocar nome completo, escola, endereço ou telefone nas fichas. Responsáveis também podem solicitar a revisão ou a remoção de dados.</p>
+          <h3>Seus direitos e como pedir ajuda</h3>
+          <p>Nos termos da Lei Geral de Proteção de Dados (LGPD), você pode pedir confirmação do tratamento, acesso, correção, informações sobre compartilhamento e, quando aplicável, portabilidade, bloqueio ou exclusão dos dados. Também pode revogar o consentimento quando ele for a base do tratamento.</p>
+          <p>Para baixar suas fichas, use “Minha conta” e “Exportar fichas da conta” ou faça um backup em JSON pelo menu da ficha.</p>
+          <p>Para falar com a equipe sobre seus dados, use “Reportar problema” no rodapé apenas para solicitar um canal privado de atendimento.</p>
+          <p><strong>Os relatos no GitHub são públicos.</strong> Não publique e-mail, senha, códigos, chaves, arquivos de ficha ou capturas com dados pessoais.</p>
+          <p><a href="#termos">Ler os Termos de Uso</a></p>
+        </article>`,
       ],
       credits: [
         "Créditos",
         "Ordem Paranormal RPG é uma criação de Cellbit. Arquivos de Agentes é um projeto independente de fãs.",
       ],
     };
+    // Os links diretos abrem o mesmo diálogo usado pelos botões do rodapé.
+    function documentoDaURL() {
+      if (location.hash === "#privacidade") return "privacy";
+      if (location.hash === "#termos") return "terms";
+    }
+    function abrirDocumento() {
+      const id = documentoDaURL();
+      if (id && !o.hidden) {
+        P(...L[id]);
+        r.scrollTop = 0;
+      } else if (!id && r.open && r.querySelector(".texto-legal")) {
+        r.close();
+      }
+    }
+    B.ready.then(abrirDocumento);
+    addEventListener("hashchange", abrirDocumento);
+    r.addEventListener("close", () => {
+      if (!r.open && documentoDaURL() && r.querySelector(".texto-legal"))
+        history.replaceState(history.state, "", location.pathname + location.search);
+    });
     ((o.onclick = (w) => {
       let y = w.target.closest("[data-route]")?.dataset.route;
       if (!y) return;
@@ -11728,7 +11795,11 @@
       else if (M === "delete" && S()[z])
         (P("Excluir campanha", _i(S()[z], z)), a("#panel [data-route=games]").focus());
       else if (M === "remove") N({ games: S().filter((X, R) => R !== +z) }, () => $());
-      else if (L[M]) P(...L[M]);
+      else if (M === "privacy" || M === "terms") {
+        const hash = M === "privacy" ? "#privacidade" : "#termos";
+        history.replaceState(history.state, "", hash);
+        abrirDocumento();
+      } else if (L[M]) P(...L[M]);
       else if (M === "account" || M === "signup") {
         let X = new CustomEvent("account-open", { cancelable: !0, detail: { signup: M === "signup" } });
         window.dispatchEvent(X) &&

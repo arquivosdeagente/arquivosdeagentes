@@ -1303,3 +1303,31 @@ html body :is(#app, #dlg) .search-box input:is(:focus, :focus-visible) {
     letter-spacing: 0;
   }
 }
+
+/* Leitura dos documentos no diálogo do rodapé. */
+#portal #panel .texto-legal {
+  white-space: normal;
+  color: var(--soft-text);
+  font: 400 calc(16px * var(--txt, 1)) / 1.55 var(--f-body);
+  overflow-wrap: anywhere;
+}
+#portal #panel .texto-legal .revisao {
+  color: var(--muted);
+  font-size: calc(14px * var(--txt, 1));
+}
+#portal #panel .texto-legal h3 {
+  color: var(--text);
+  font: 400 calc(19px * var(--txt, 1)) / 1.3 var(--f-title);
+  letter-spacing: normal;
+  margin: 1.25em 0 0.45em;
+}
+#portal #panel .texto-legal p {
+  margin: 0 0 0.85em;
+}
+#portal #panel .texto-legal :is(strong, a) {
+  color: var(--text);
+}
+#portal #panel .texto-legal a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
