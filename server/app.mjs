@@ -47,11 +47,13 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
       data TEXT NOT NULL, publica INTEGER NOT NULL, json_gzip BLOB NOT NULL,
       PRIMARY KEY(id,versao)
     );`);
+  if (!db.prepare('PRAGMA table_info(fichas)').all().some(c => c.name === 'somente_leitura'))
+    db.exec('ALTER TABLE fichas ADD COLUMN somente_leitura INTEGER NOT NULL DEFAULT 0 CHECK(somente_leitura IN (0,1))');
   const byCode=db.prepare('SELECT * FROM fichas WHERE codigo=?');
   const resources = new Map([
-    ...['assets','sheet','portal','styles'].flatMap(dir =>
+    ...['assets','sheet','portal','styles','nex/js','nex/css','nex/fontes','nex/imagens'].flatMap(dir =>
       readdirSync(new URL('../'+dir+'/',import.meta.url),{withFileTypes:true})
-        .filter(f => f.isFile() && /^[a-z0-9_-]+\.(png|webp|css|js)$/.test(f.name))
+        .filter(f => f.isFile() && /^[a-z0-9_-]+\.(png|webp|css|js|woff2)$/.test(f.name))
         .map(f => dir+'/'+f.name)),
     'home.js','home.css','index.html','backup-schema.js','backup-config.js','accounts.js','account-config.js','accounts.css',
     'vendor/supabase.min.js','public-state.js','public-state.css','dev.html','recuperar.html',
@@ -74,8 +76,10 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
     return {row,owner};
   }
   const meta=(r,owner)=>({codigo:r.codigo,versao:r.versao,publica:!!r.publica,
-    proprietario:owner,criada:r.criada,atualizada:r.atualizada});
+    somenteLeitura:!!r.somente_leitura,proprietario:owner,criada:r.criada,atualizada:r.atualizada});
   function write(id,key,data) {
+    if (data.acesso!==undefined && (!id || data.publica!==undefined || !['leitura','colaborar'].includes(data.acesso)))
+      fail(422,'Modo de acesso inválido.');
     const json=JSON.stringify(data.ficha);
     const compressed=gzipSync(json,{level:3});
     return transaction(()=>{
@@ -89,7 +93,7 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
           if(existing.ficha!==json) fail(409,'O primeiro envio foi salvo. Recupere a versão antes de atualizar.',meta(existing,true));
           return {...meta(existing,true),chaveProprietario:secret};
         }
-        const insert=db.prepare('INSERT INTO fichas VALUES (?,?,?,?,?,1,?,?,?) ON CONFLICT(codigo) DO NOTHING');
+        const insert=db.prepare('INSERT INTO fichas (id,codigo,dono,chave_hash,publica,versao,criada,atualizada,ficha) VALUES (?,?,?,?,?,1,?,?,?) ON CONFLICT(codigo) DO NOTHING');
         for(let i=0;i<12;i++){
           const candidate=generate();
           if(insert.run(randomUUID(),candidate,randomUUID(),digest,+!!data.publica,now,now,json).changes){id=candidate;break;}
@@ -98,12 +102,14 @@ export function app({file=':memory:',origins=[],generate=code,rate=120}={}) {
       } else {
         const access=authorize(id,key),r=access.row;
         owner=access.owner;
-        if(!owner && data.publica!==undefined) fail(403,'Somente o proprietário pode alterar a privacidade.');
+        if(!owner && (data.publica!==undefined || data.acesso!==undefined)) fail(403,'Somente o proprietário pode alterar a privacidade.');
+        if(!owner && r.somente_leitura) fail(403,'Somente leitura. Suas alterações ficam na cópia local.',{somenteLeitura:true});
         if(data.versaoBase!==r.versao) fail(409,'Há uma versão mais recente.',{versaoAtual:r.versao});
-        const pub=+(data.publica ?? r.publica);
-        if(r.ficha===json && r.publica===pub) return meta(r,owner);
-        db.prepare('UPDATE fichas SET ficha=?, publica=?, atualizada=?, versao=versao+1 WHERE id=? AND versao=?')
-          .run(json,pub,now,r.id,r.versao);
+        const pub=data.acesso ? 1 : +(data.publica ?? r.publica);
+        const leitura=data.acesso ? +(data.acesso==='leitura') : pub && r.somente_leitura;
+        if(r.ficha===json && r.publica===pub && r.somente_leitura===leitura) return meta(r,owner);
+        db.prepare('UPDATE fichas SET ficha=?, publica=?, somente_leitura=?, atualizada=?, versao=versao+1 WHERE id=? AND versao=?')
+          .run(json,pub,leitura,now,r.id,r.versao);
       }
       const row=byCode.get(id);
       db.prepare('INSERT INTO historico VALUES (?,?,?,?,?)').run(row.id,row.versao,now,row.publica,compressed);

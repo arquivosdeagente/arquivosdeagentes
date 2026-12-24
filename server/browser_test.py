@@ -491,8 +491,8 @@ def exercise(browser):
     hit(owner, 'arqcodigo')
     owner.locator('#cloudOptions summary').click()
     owner.locator('#dlg .csel-btn').first.click()
-    owner.locator('.csel-opt[data-l=pub]').click()
-    owner.get_by_text('Qualquer pessoa com o código pode ver e editar.').wait_for()
+    owner.locator('.csel-opt[data-l=colaborar]').click()
+    owner.get_by_text('Qualquer pessoa com o código pode ver e editar o original.').wait_for()
     assert not link(owner)['publica']
     hit(owner, 'nuvatualizar')
     version(owner, 3)

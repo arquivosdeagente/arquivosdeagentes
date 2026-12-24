@@ -6,6 +6,10 @@ Execute os testes na raiz do repositório. Use Node 24, Python com Playwright, C
 node --test server/test.mjs
 node tests/central.cjs
 node tests/portal.cjs
+node tests/permissoes-fichas.cjs
+node tests/leitura.cjs
+node tests/api-leitura.cjs
+python tests/navegacao.py
 node tests/interaction.cjs
 CAPTURES=/tmp/arquivos/revisao node tests/redesign.cjs
 CAPTURES=/tmp/arquivos/catalogos node tests/catalog.cjs
@@ -20,13 +24,13 @@ O Firefox deve estar instalado pelo Playwright. Para cada alteração visual, co
 
 O teste visual abre o servidor local em uma porta livre, usa um banco em memória e intercepta o status da conta. Os agentes Alfa e Zeta são criados no contexto descartável do navegador. A queda de conexão é simulada com a página aberta. A suíte de contas e administração usa PostgreSQL efêmero e sessões de teste. As suítes não exigem credenciais de produção.
 
-## Organização
+## Organização da versão do GitHub Pages
 
-- `styles/system.css` reúne fontes, medidas, cores e estilos compartilhados. As três páginas carregam esse arquivo antes dos estilos específicos. O teste visual compara a tipografia dos cabeçalhos e o acabamento das janelas no navegador.
-- `index.html` contém a estrutura da página, do arquivo e da ficha.
-- `portal/` reúne a apresentação da página inicial e a busca na biblioteca. `home.js` coordena a navegação, as preferências e o estado da conta.
-- `sheet/main.js` coordena a ficha e expõe `archiveAPI`. Os catálogos, o pentagrama, os temas e a persistência estão em módulos próprios.
-- `styles/` contém os estilos da ficha e do arquivo, carregados na ordem indicada pelo HTML. Os temas reutilizam fontes e o símbolo da Ordem com a Central DEV.
-- `assets/` guarda imagens públicas. Os fundos dos temas são resolvidos a partir do módulo de temas para funcionarem em subdiretórios do GitHub Pages.
+- `index.html` contém a estrutura e carrega os estilos em `nex/css/`.
+- `nex/js/inicio.js` carrega os módulos em ordem. Atualize o parâmetro de versão no HTML quando a inicialização mudar.
+- `portal.js` controla o menu e os diálogos. `guia.js` e `documentos.js` contêm o tutorial e os documentos do rodapé.
+- `conta.js` acompanha a sessão e sincroniza o arquivo da conta.
+- `ficha.js` coordena o editor, a biblioteca e o arquivo local. `compartilhamento.js` gerencia o backup por código, a chave e os modos de acesso.
+- A função em `supabase/functions/fichas/` valida os pedidos. O banco decide quem pode alterar o original e consultar o histórico.
 
-Ao publicar, envie os diretórios e módulos com o HTML. Para testar localmente, sirva o projeto por HTTP com `node server/app.mjs`.
+Os testes de leitura usam PostgreSQL descartável. O teste de navegação intercepta as chamadas de rede e usa fichas de exemplo. Ao executar o site fora dos testes, confira o destino em `backup-config.js` antes de salvar qualquer ficha.

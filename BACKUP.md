@@ -1,6 +1,6 @@
 # Backup por código
 
-O serviço usa Node.js 24 e SQLite. O servidor entrega a ficha e a API, sem dependências de produção. O GitHub Pages sozinho mantém a ficha local e a exportação JSON. Ele não executa a API.
+O GitHub Pages usa [Supabase](supabase/README.md) para os backups. As instruções de publicação no Render abaixo se aplicam ao servidor alternativo com Node.js 24 e SQLite. O servidor entrega a ficha e a API, sem dependências de produção. O GitHub Pages sozinho mantém a ficha local e a exportação JSON. Ele não executa a API.
 
 ## Publicar com o Render
 
@@ -13,11 +13,11 @@ O serviço usa Node.js 24 e SQLite. O servidor entrega a ficha e a API, sem depe
 
 ## Uso
 
-- Novos agentes, edições salvas e exportações geram backups privados por padrão quando há servidor configurado. A gravação automática agrupa mudanças próximas. Aguarde a confirmação em **Atualizar backup** antes de fechar o navegador se precisar garantir que tudo foi enviado. Sem rede, mantenha uma cópia JSON. O navegador pode interromper requisições ao fechar.
+- Novos agentes, edições salvas e exportações geram backups privados por padrão quando há servidor configurado. A gravação automática agrupa mudanças próximas. Aguarde a confirmação em **Salvar agora** antes de fechar o navegador se precisar garantir que tudo foi enviado. Sem rede, mantenha uma cópia JSON. O navegador pode interromper requisições ao fechar.
 - Guarde o código e, separadamente, a **chave do proprietário** em um gerenciador de senhas. O navegador guarda a chave fora da ficha. Ela não acompanha o arquivo JSON. Sem a chave, o código sozinho não recupera uma ficha privada. Quem obtiver a chave e o código poderá agir como proprietário.
 - Em **Importar por código**, informe o código e, se necessário, a chave. A ficha abre em um novo slot vinculado ao mesmo registro. A biblioteca pessoal de modelos e outras fichas não são compartilhadas.
-- Para colaborar, o proprietário seleciona **Pública** e confirma em **Atualizar backup**. Compartilhe apenas o código. Qualquer pessoa com o código pode ler e alterar uma ficha pública, inclusive notas e imagens. Voltar a privada impede novos acessos de terceiros, mas não apaga cópias já baixadas.
-- A colaboração funciona por versões. Use **Baixar versão da nuvem** para ver alterações feitas por outra pessoa. Se duas edições partirem da mesma versão, só a primeira será gravada. Duplique seu slot antes de baixar a versão remota para conciliar mudanças manualmente.
+- Em **Compartilhar por código → Mais opções**, escolha **Somente leitura** para permitir cópias ou **Leitura e edição** para permitir que qualquer pessoa com o código altere o original. Confirme em **Aplicar privacidade** e aguarde a confirmação. As duas opções incluem notas e imagens. Compartilhe apenas o código. Voltar a privada impede novos acessos de terceiros, mas não apaga cópias já baixadas.
+- A colaboração funciona por versões. Use **Baixar da nuvem** para ver alterações feitas por outra pessoa. Se duas edições partirem da mesma versão, só a primeira será gravada. Duplique seu slot antes de baixar a versão remota para conciliar mudanças manualmente.
 - **Histórico de versões** mostra ao proprietário as 50 versões mais recentes. Abrir uma versão recupera uma cópia independente sem substituir o registro compartilhado. Para substituir o conteúdo do código original, exporte a cópia e cole o JSON no slot original em **Salvar & Backup**, depois confirme em **Atualizar backup**.
 
 ## Operação

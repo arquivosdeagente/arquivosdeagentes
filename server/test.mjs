@@ -93,3 +93,16 @@ test('Pages autorizado, origens externas bloqueadas e banco fora dos arquivos pÃ
   assert.equal((await fetch(base+'/data/fichas.sqlite')).status,404);
   assert.equal((await fetch(base+'/api/fichas',{method:'POST',headers:{'Content-Type':'application/json'},body:'{'})).status,400);
 });
+test('somente leitura permite cÃ³pias e preserva o original', async t => {
+  const {call}=await start(t);
+  const a=await call('POST','',{ficha});
+  const url='/'+a.codigo;
+  const ler=await call('PUT',url,{ficha,versaoBase:1,acesso:'leitura'},a.chaveProprietario);
+  assert.equal(ler.somenteLeitura,true);
+  assert.deepEqual((await call('GET',url)).ficha,ficha);
+  assert.equal((await call('PUT',url,{ficha,versaoBase:2})).status,403);
+  assert.equal((await call('PUT',url,{ficha,versaoBase:2,acesso:'colaborar'})).status,403);
+  const editar=await call('PUT',url,{ficha,versaoBase:2,acesso:'colaborar'},a.chaveProprietario);
+  assert.equal(editar.somenteLeitura,false);
+  assert.equal((await call('PUT',url,{ficha,versaoBase:3})).status,200);
+});

@@ -107,13 +107,19 @@ export async function handler(req: Request): Promise<Response> {
 
   try {
     const data = action === "criar" || action === "editar" ? await readData(req) : {};
+    // A publicação é explícita. A chave e a versão são verificadas pelo banco.
+    const mode = data.acesso;
+    if (mode !== undefined && (action !== "editar" || !key || data.publica !== undefined ||
+        (mode !== "leitura" && mode !== "colaborar"))) {
+      return send(422, { erro: "Modo de acesso inválido ou chave ausente." });
+    }
     const response = await fetch(new URL("/rest/v1/rpc/agentes_backup_v1", project), {
       method: "POST",
       redirect: "error",
       signal: AbortSignal.timeout(20000),
       headers: { apikey: serverKey, Authorization: "Bearer " + serverKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        acao: action, codigo_busca: code ?? null, hash_dono: key ? await digest(key) : null,
+        acao: mode ?? action, codigo_busca: code ?? null, hash_dono: key ? await digest(key) : null,
         dados: data.ficha ?? null, privacidade: data.publica ?? null,
         base_versao: data.versaoBase ?? null, revisao: version ? Number(version) : null,
         candidatos: action === "criar" ? Array.from({ length: 12 }, makeCode) : [],

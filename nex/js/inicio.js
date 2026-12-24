@@ -5,10 +5,12 @@
       ? "recuperar"
       : new URLSearchParams(location.search).get("painel");
 
+  // A inicialização e os módulos precisam usar a mesma versão em caches do Pages.
+  const versao = new URL(document.currentScript.src).search;
   function carregar(nome) {
     const script = document.createElement("script");
     script.async = false;
-    script.src = "nex/js/" + nome + ".js";
+    script.src = "nex/js/" + nome + ".js" + versao;
     document.body.append(script);
   }
 
@@ -55,6 +57,7 @@
 
   carregar("personagens");
   carregar("rituais");
+  for (const modulo of ["guia", "documentos", "portal", "conta", "compartilhamento"]) carregar(modulo);
   const controle = new AbortController();
   const limite = setTimeout(() => controle.abort(), 2500);
   const cache = "nex.catalogo.v1";
