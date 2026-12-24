@@ -105,7 +105,7 @@ function prepararDocumentos({ painel: r, portal: o, abrir: P, arquivo: B }) {
   addEventListener("hashchange", abrirDocumento);
   r.addEventListener("close", () => {
     if (!r.open && documentoDaURL() && r.querySelector(".texto-legal"))
-      history.replaceState(history.state, "", location.pathname + location.search);
+      history.replaceState(history.state, "", o.classList.contains("em-campanhas") ? "#campanhas" : location.pathname + location.search);
   });
   return mostrar;
 }

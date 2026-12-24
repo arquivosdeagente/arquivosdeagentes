@@ -1,4 +1,4 @@
-"""Janelas do portal, dados fictícios e armazenamento de visitante em navegador isolado."""
+"""Página de Campanhas, dados fictícios e armazenamento de visitante em navegador isolado."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ORIGEM="https://arquivosdeagente.github.io/arquivosdeagentes/"
@@ -19,13 +19,13 @@ def teste(b,w):
         p.wait_for_timeout(350)
         p.screenshot(path=f'/tmp/camp-{w}-{nome}.png')
         assert not erros,erros
-        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth && (!document.querySelector("#panel[open]") || panel.scrollWidth<=panel.clientWidth+1)'),nome
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth && (!document.querySelector("#panel[open]") && campanhas.scrollWidth<=campanhas.clientWidth+1)'),nome
     def click(acao):
         p.locator(f'[data-mesa="{acao}"]').first.click()
     def preencher(chave,valor):
-        p.fill(f'#panel [name="{chave}"]',valor)
+        p.fill(f'#campanhas [name="{chave}"]',valor)
     def enviar():
-        p.click("#panel [type=submit]")
+        p.click("#campanhas [type=submit]")
     p.goto(ORIGEM)
     foto('inicio')
     p.locator('[data-route=new]:visible').first.click()
@@ -33,14 +33,38 @@ def teste(b,w):
     p.reload()
     p.locator('.tile[data-route=games]').click()
     foto('vazio')
+    assert p.url.endswith('#campanhas') and not p.locator('.hero').is_visible()
+    p.go_back()
+    p.locator('.hero').wait_for()
+    p.go_forward()
+    p.locator('#campanhas h1').wait_for()
+    assert p.locator('#portal nav [data-route=games]').get_attribute('aria-current')=='page'
+    p.click('#campanhas [data-route=home]')
+    p.locator('.hero').wait_for()
+    if w<1250:
+        p.click('.burger')
+        p.click('#panel [data-route=games]')
+    else:
+        p.click('nav [data-route=games]')
+    assert not p.locator('dialog[open]').count()
+    if w==390:
+        p.click('footer [data-route=terms]')
+        p.click('#panel [data-route=close]')
+        p.wait_for_url('**/#campanhas')
+        assert p.locator('#campanhas').is_visible()
     click("nova")
     preencher('title','Operação Névoa')
     preencher('players','Ana, Bia')
     foto('criar')
+    if w==1366:
+        p.once('dialog',lambda d:d.dismiss())
+        p.go_back()
+        p.wait_for_url('**/#campanhas')
+        assert p.input_value('#campanhas [name=title]')=='Operação Névoa'
     enviar()
     click("mestre")
     foto("mestre")
-    assert not p.locator('#panel').locator('[data-mesa=agenda], [name=description], [data-mesa=vincular]').count()
+    assert not p.locator('#campanhas').locator('[data-mesa=agenda], [name=description], [data-mesa=vincular]').count()
     click("agentes")
     p.get_by_text("Ana, Bia").wait_for()
     foto('equipe')
@@ -55,7 +79,7 @@ def teste(b,w):
       localStorage['portal-guest'] = JSON.stringify(dados)
     }""")
     click('abrir:0')
-    assert 'Anterior' not in p.inner_text('#panel')
+    assert 'Anterior' not in p.inner_text('#campanhas')
     click('mestre')
     preencher('notas','Pista secreta')
     p.once('dialog',lambda d:d.dismiss())
@@ -67,7 +91,7 @@ def teste(b,w):
     assert antiga["description"]=="Anterior" and antiga["sessions"]=="Histórico" and antiga["agenda"]==[{"title":"Antiga"}]
     p.reload()
     click('abrir:0')
-    assert "Pista secreta" not in p.inner_text("#panel")
+    assert "Pista secreta" not in p.inner_text("#campanhas")
     click("mestre")
     assert p.input_value('[name="notas"]')=="Pista secreta"
     preencher("title","A"*100)
@@ -78,7 +102,7 @@ def teste(b,w):
     click("sim-arquivar:")
     click("mesa")
     click("lista")
-    p.locator('#panel summary').click()
+    p.locator('#campanhas summary').click()
     click("abrir:0")
     click("mestre")
     p.locator(".opcoes-mesa summary").click()
@@ -101,6 +125,6 @@ def teste(b,w):
     p.close()
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
-    for largura in [390,1366,320]:
+    for largura in [390,1366,768,320]:
         teste(b,largura)
     b.close()

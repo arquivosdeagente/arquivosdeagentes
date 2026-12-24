@@ -39,9 +39,9 @@ async function run() {
       await page.click('.tile[data-route=games]');
     }
     const submit = async (page, name) => {
-      await page.fill('#panel [name=title]', name);
-      await page.click('#panel form .primary');
-      await page.waitForSelector('#panel [aria-busy=true]', { state: 'detached' });
+      await page.fill('#campanhas [name=title]', name);
+      await page.click('#campanhas form .primary');
+      await page.waitForSelector('#campanhas [aria-busy=true]', { state: 'detached' });
     };
     const gameNames = () => first.evaluate(() =>
       JSON.parse(localStorage.getItem('portal-guest')).games.map(g => g.title)
@@ -50,18 +50,18 @@ async function run() {
     await submit(first, 'Primeira');
     await submit(second, 'Segunda');
     assert.deepEqual(await gameNames(), ['Segunda','Primeira']);
-    await first.click('[data-mesa=detalhes]');
-    await first.click('[data-mesa=editar]');
+    await first.click('[data-mesa=mestre]');
     await second.click('[data-mesa=lista]');
     await second.click('[data-mesa="abrir:1"]');
-    await second.click('[data-mesa=detalhes]');
+    await second.click('[data-mesa=mestre]');
+    await second.click('.opcoes-mesa summary');
     await second.click('[data-mesa=excluir]');
     await second.click('[data-mesa="sim-excluir:"]');
-    await second.waitForSelector('#panel .registro');
+    await second.waitForSelector('#campanhas .registro');
     await submit(first, 'Primeira editada');
     assert.deepEqual(await gameNames(), ['Segunda']);
-    assert.equal(await first.inputValue('#panel [name=title]'), 'Primeira editada');
-    assert.match(await first.innerText('#panel [role=alert]'), /outra aba/);
+    assert.equal(await first.inputValue('#campanhas [name=title]'), 'Primeira editada');
+    assert.match(await first.innerText('#campanhas [role=alert]'), /outra aba/);
     await first.close();
     await second.close();
     const editor = await open();

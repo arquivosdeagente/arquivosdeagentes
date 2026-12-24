@@ -5,6 +5,13 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an }) {
       t = a("#archive");
     o.innerHTML = Hi();
     var r = a("#panel");
+    const tituloPortal = document.title;
+    const pagina = document.createElement("section");
+    pagina.id = "campanhas";
+    pagina.hidden = true;
+    pagina.setAttribute("aria-labelledby", "titulo-campanhas");
+    o.querySelector("footer").before(pagina);
+    const navCampanhas = o.querySelector('nav [data-route="games"]');
     r.addEventListener("cancel", kr);
     var s = {},
       i = {},
@@ -145,9 +152,11 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an }) {
         o.hidden || E());
     }
     (addEventListener("portal-state", (w) => {
+      const bloqueado = s.blocked;
       s = w.detail;
       let y = s.user?.id;
-      const retomarMesa = y && y !== l && location.hash === "#campanhas" && r.open && r.querySelector(".mesa");
+      const retomarMesa = y !== l && !pagina.hidden && !s.blocked;
+      if (s.blocked || retomarMesa) sairCampanhas(false);
       ((y !== l || s.blocked) && (r.close(), c && A(), (i = {}), (n = 0), (u = !1)),
         (l = y),
         l
@@ -158,7 +167,7 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an }) {
             ((n = s.status.home?.revision || 0), (i = s.status.home?.content || {}), (u = !0))
           : ((!r.open || !u) && (i = f("portal-guest") || {}), (u = !0)),
         p());
-      if (retomarMesa) abrirCampanhas();
+      if (retomarMesa || (bloqueado && !s.blocked && location.hash === "#campanhas")) abrirCampanhas();
     }),
       addEventListener("offline", p),
       addEventListener("agent-open", (w) => {
@@ -224,23 +233,43 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an }) {
           de.scrollIntoView({ block: "nearest" }));
       }
     }
-    const campanhas = prepararCampanhas({ painel: r, abrir: P, arquivo: B, estado: () => s, escapar: ce, icone: re });
+    const campanhas = prepararCampanhas({
+      painel: pagina, portal: o, sair: sairCampanhas, arquivo: B, estado: () => s, escapar: ce, icone: re,
+    });
+    function sairCampanhas(limparRota = true) {
+      if (pagina.hidden) return;
+      pagina.hidden = true;
+      document.title = tituloPortal;
+      campanhas.encerrar();
+      o.classList.remove("em-campanhas");
+      navCampanhas.removeAttribute("aria-current");
+      o.scrollTop = 0;
+      if (limparRota && location.hash === "#campanhas")
+        history.replaceState(history.state, "", location.pathname + location.search);
+    }
     function abrirCampanhas() {
       if (o.hidden || s.blocked) return;
-      if (!location.hash) history.replaceState(history.state, "", "#campanhas");
-      campanhas();
+      if (location.hash !== "#campanhas") history.pushState(history.state, "", "#campanhas");
+      o.classList.add("em-campanhas");
+      navCampanhas.setAttribute("aria-current", "page");
+      document.title = "Campanhas – Arquivos de Agentes";
+      pagina.hidden = false;
+      campanhas.iniciar();
     }
     function rotaCampanhas() {
-      if (location.hash === "#campanhas") abrirCampanhas();
+      if (location.hash === "#campanhas") {
+        if (pagina.hidden) abrirCampanhas();
+      } else if (!pagina.hidden) {
+        if (!campanhas.descartar()) {
+          history.pushState(history.state, "", "#campanhas");
+          return;
+        }
+        sairCampanhas(false);
+        o.querySelector(".brand").focus({ preventScroll: true });
+      }
     }
     B.ready.then(rotaCampanhas);
     addEventListener("hashchange", rotaCampanhas);
-    r.addEventListener("close", () => {
-      if (r.open || !r.querySelector(".mesa")) return;
-      r.replaceChildren();
-      if (location.hash === "#campanhas")
-        history.replaceState(history.state, "", location.pathname + location.search);
-    });
     const mostrarDocumento = prepararDocumentos({ painel: r, portal: o, abrir: P, arquivo: B });
     const { Dd } = criarGuia({ U, re });
     const menu = a('#portal .burger');
@@ -254,6 +283,11 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an }) {
       let y = w.target.closest("[data-route]")?.dataset.route;
       if (!y) return;
       let [M, z] = y.split(":");
+      if (!pagina.hidden && ["games", "home", "news", "files", "new", "agent", "slotimp", "arqimportar"].includes(M)) {
+        if (!campanhas.descartar()) return;
+        if (M !== "games") sairCampanhas();
+        if (M === "home") o.querySelector(".brand").focus({ preventScroll: true });
+      }
       if (M === "guia") {
         P("Como jogar", Dd(z));
         let X = r.querySelector(".guia h3") || r.querySelector("#panelTitle");

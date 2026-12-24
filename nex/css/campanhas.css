@@ -1,18 +1,232 @@
-/* O portal reutiliza a janela, os controles e o tema das demais seções. */
+/* O portal reutiliza os controles e o tema das demais seções. */
 @media (min-width: 900px) {
   html body #portal .shortcuts:has(> .tile[data-route="games"]) {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     max-width: 850px !important;
   }
 }
-html body #portal #panel.painel-mesa {
-  width: min(94%, 630px);
+/* A aba usa o cabeçalho, a rolagem e o rodapé do portal. */
+html body #portal.em-campanhas {
+  & > .wrap > :is(.hero, .shortcuts, #recent, #bulletins) {
+    display: none !important;
+  }
+  & nav [data-route="home"] {
+    color: var(--muted);
+    box-shadow: none;
+  }
+  & nav [aria-current="page"] {
+    color: var(--text);
+    box-shadow: inset 0 -2px var(--accent-hi);
+  }
+  & #panel.side [data-route="home"] {
+    color: var(--text);
+    background: var(--bg-card);
+    border: var(--bd-soft);
+  }
+  & #panel.side [data-route="games"] {
+    color: var(--tab-active-fg);
+    background: var(--tab-active-bg);
+  }
+}
+html body #portal #campanhas {
+  max-width: 1100px;
+  margin-inline: auto;
+  padding-block: clamp(18px, 3vw, 40px) 64px;
+  min-height: calc(100dvh - 210px);
   & .mesa {
     display: grid;
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
     overflow-wrap: anywhere;
     line-height: 1.45;
     font-size: calc(16px * var(--txt, 1));
+  }
+  & h1 {
+    color: var(--text);
+    font: 400 calc(clamp(32px, 4vw, 50px) * var(--txt, 1)) / 1.15 var(--f-title);
+    margin: 0;
+    max-width: none;
+    text-align: left;
+    outline: none;
+    letter-spacing: normal;
+  }
+  & .trilha, & .topo-mesa, & .acesso-local {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  & .topo-mesa {
+    border-bottom: var(--bd-soft);
+    padding-bottom: 24px;
+  }
+  & .topo-mesa > :is(button, .linha), & .acesso-local button {
+    flex: none;
+  }
+  & .mesa .topo-mesa .linha button {
+    flex: auto;
+  }
+  & .identidade small {
+    margin-bottom: 10px;
+  }
+  & .mesa small, & .mesa summary {
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+  & .estado-equipe::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 8px;
+  }
+  & .vazio, & .grade-mesas {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  & .vazio .escolha {
+    padding: clamp(20px, 3vw, 36px);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 14px;
+  }
+  & .mesa .escolha strong {
+    font-size: calc(26px * var(--txt, 1));
+    margin: 6px 0 0;
+  }
+  & .escolha p {
+    color: var(--soft-text);
+    max-width: 42ch;
+  }
+  & .mesa .escolha button {
+    margin-top: 14px;
+    justify-self: start;
+    padding-inline: 22px;
+  }
+  & .simbolo {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    background: var(--bg-ctrl);
+    border: var(--bd-soft);
+    border-radius: 12px;
+  }
+  & .mesa .simbolo svg {
+    width: 25px;
+    height: 25px;
+  }
+  & .mesa form:not([data-form="gestao"]), & .mesa:has(form:not([data-form="gestao"])),
+  & .mesa:has(> .bloco):not(:has(.equipe-mesa)) {
+    width: min(100%, 650px);
+    margin-inline: auto;
+  }
+  & .mesa form label {
+    display: grid;
+    gap: 8px;
+    font: var(--font-label);
+    color: var(--text);
+  }
+  & .mesa :is(input, textarea, select) {
+    background: var(--bg-field);
+    color: var(--text);
+    border: var(--bd-ctrl);
+    border-radius: var(--r-ctrl);
+    min-height: 46px;
+    padding: 12px;
+    font: inherit;
+    width: 100%;
+    max-width: 100%;
+    font-size: max(16px, 1em);
+    font-family: var(--f-body);
+    font-weight: 400;
+  }
+  & .mesa [aria-invalid] {
+    border-color: var(--danger, #e57878);
+  }
+  & .mesa :is(input, textarea, select, summary):focus-visible {
+    outline: 2px solid var(--accent-hi);
+    outline-offset: 2px;
+  }
+  & .mesa .busca-mesa {
+    max-width: 380px;
+  }
+  & .mesa .danger {
+    color: #ffabab;
+    border-color: #ffabab55;
+  }
+  & .mesa .equipe-local {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+  }
+  & .mesa .equipe-local p {
+    color: var(--soft-text);
+  }
+  & .mesa > [data-mesa=sair].texto {
+    justify-self: end;
+  }
+  & .mesa [data-form="gestao"] button[type=submit] {
+    justify-self: end;
+    padding-inline: 28px;
+  }
+  & .mesa [data-form="gestao"] {
+    gap: 20px;
+  }
+  & .mesa .abas {
+    display: flex;
+    gap: 28px;
+    border-bottom: var(--bd-soft);
+  }
+  & .mesa .abas button {
+    padding: 8px 2px;
+    border-radius: 0;
+    border: none;
+    background: none;
+    color: var(--soft-text);
+    font-size: calc(16px * var(--txt, 1));
+  }
+  & .mesa .abas button[aria-pressed="true"] {
+    color: var(--text);
+    box-shadow: inset 0 -2px var(--accent-hi);
+  }
+  & .mesa .abas button:hover {
+    color: var(--text);
+  }
+  & .area-equipe {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+  }
+  & .mesa:has(.abas) .topo-mesa {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  & .mesa .convite-mesa summary {
+    background: var(--bg-ctrl);
+    border-radius: var(--r-ctrl);
+    border: var(--bd-ctrl);
+    font: var(--btn-font);
+    text-transform: none;
+    letter-spacing: normal;
+    padding: 14px;
+  }
+  & .convite-mesa label {
+    display: grid;
+    gap: 8px;
+  }
+  @media (min-width: 900px) {
+    & .area-equipe:has(> .linha) {
+      grid-template-columns: 1fr minmax(320px, 33%);
+    }
+    & .area-equipe > .linha {
+      grid-area: 1 / 2;
+    }
+    & .area-equipe:has(> .linha) .equipe-mesa {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    }
   }
   & .mesa :where(*, *::before, *::after) {
     min-width: 0;
@@ -22,7 +236,7 @@ html body #portal #panel.painel-mesa {
     gap: 8px;
     min-height: 46px;
     padding: 9px 14px;
-    border-radius: 30px;
+    border-radius: var(--r-ctrl);
     white-space: normal;
     line-height: 1.25;
   }
@@ -46,11 +260,6 @@ html body #portal #panel.painel-mesa {
     display: grid;
     gap: 12px;
     margin: 0;
-  }
-  & .mesa :is(input, textarea, select) {
-    width: 100%;
-    max-width: 100%;
-    font-size: max(16px, 1em);
   }
   & .mesa textarea {
     resize: vertical;
@@ -85,7 +294,6 @@ html body #portal #panel.painel-mesa {
     width: 100%;
   }
   & .registro,
-  & .vazio,
   & .bloco {
     padding: 18px;
     border-radius: var(--r-panel);
@@ -95,7 +303,7 @@ html body #portal #panel.painel-mesa {
   & .mesa .registro {
     display: grid;
     width: 100%;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto 1fr auto;
     gap: 16px;
     align-items: center;
     text-align: left;
@@ -111,7 +319,6 @@ html body #portal #panel.painel-mesa {
     display: none;
   }
   & .acesso-local {
-    display: grid;
     gap: 10px;
     border-top: var(--bd-soft);
     padding-top: 12px;
@@ -137,15 +344,13 @@ html body #portal #panel.painel-mesa {
   }
   & .mesa summary {
     cursor: pointer;
+    padding: 10px 0;
   }
   & .mesa [role=status]:not(:empty) {
     color: var(--text);
     text-align: center;
   }
   @media (min-width: 800px) {
-    &:has(.campos-mestre) {
-      width: min(94%, 860px);
-    }
     & .campos-mestre {
       grid-template-columns: 1fr 1fr;
     }
@@ -161,18 +366,11 @@ html body #portal #panel.painel-mesa {
     }
   }
   & .mesa .registro b,
-  & .mesa strong,
-  & .vazio b {
+  & .mesa strong {
     display: block;
     color: var(--text);
     font: 400 calc(20px * var(--txt, 1)) / 1.3 var(--f-title);
     margin: 3px 0;
-  }
-  & .identidade {
-    text-align: center;
-  }
-  & .identidade strong {
-    font-size: calc(26px * var(--txt, 1));
   }
   & .mesa small,
   & .orientacao {
@@ -187,26 +385,6 @@ html body #portal #panel.painel-mesa {
   & .mesa .orientacao {
     margin-block: 2px;
   }
-  & .mesa .abas {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 4px;
-    padding: 4px;
-    background: var(--bg-ctrl);
-    border: var(--bd-soft);
-    border-radius: 25px;
-  }
-  & .abas button {
-    font-size: calc(14px * var(--txt, 1));
-    padding: 5px;
-    min-height: 40px;
-    background: none;
-    border: 0;
-  }
-  & .abas button[aria-pressed="true"] {
-    background: var(--tab-active-bg);
-    color: var(--tab-active-fg);
-  }
   & .resumo {
     padding-top: 12px;
     border-top: var(--bd-soft);
@@ -215,24 +393,8 @@ html body #portal #panel.painel-mesa {
   & .bloco .linha {
     margin-top: 4px;
   }
-  & .vazio {
-    padding: 32px 20px;
-    text-align: center;
-    color: var(--soft-text);
-  }
   & .mesa .registro b {
     margin-block: 6px;
-  }
-  & .mesa form > strong {
-    padding-bottom: 10px;
-    border-bottom: var(--bd-soft);
-  }
-  & .vazio p {
-    max-width: 40ch;
-    margin: 8px auto 0;
-  }
-  & .mesa summary {
-    padding: 10px 0;
   }
   & .mesa details > :is(.registro, .bloco) {
     margin-top: 10px;
@@ -244,8 +406,52 @@ html body #portal #panel.painel-mesa {
     opacity: 0.7;
   }
 }
+@media (max-width: 740px) {
+  html body #portal #campanhas {
+    & .mesa {
+      gap: 16px;
+    }
+    & .vazio, & .grade-mesas {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    & .mesa .escolha {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      align-items: center;
+      gap: 12px;
+    }
+    & .mesa .escolha strong {
+      font-size: calc(22px * var(--txt, 1));
+      margin: 0;
+    }
+    & .mesa .escolha :is(p,button) {
+      grid-column: 1 / -1;
+      margin: 0;
+      justify-self: stretch;
+    }
+    & .mesa .topo-mesa, & .acesso-local {
+      flex-direction: column;
+      align-items: stretch;
+      padding-bottom: 14px;
+    }
+    & .mesa .estado-equipe {
+      text-align: right;
+      font-size: 12px;
+    }
+    & .mesa .cabecalho:has(.busca-mesa) {
+      flex-wrap: wrap;
+    }
+    & .mesa .busca-mesa {
+      max-width: none;
+    }
+    & .mesa [data-form="gestao"] button[type=submit] {
+      justify-self: stretch;
+    }
+  }
+}
 @media (max-width: 500px) {
-  html body #portal #panel.painel-mesa {
+  html body #portal #campanhas {
     & .mesa .linha:has(> .primary) {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -267,11 +473,11 @@ html body #portal #panel.painel-mesa {
 }
 
 /* Mesmo componente de recursos que a grade de Minhas Fichas. */
-html body #portal #panel.painel-mesa:has(.equipe-mesa) {
-  width: min(94%, 860px);
+html body #portal #campanhas:has(.equipe-mesa) {
+
   & .equipe-mesa {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
     gap: 14px;
     align-items: start;
   }
@@ -413,21 +619,14 @@ html body dialog.editor-mesa[open] {
     }
   }
 }
-html body #portal #panel.painel-mesa:has(.equipe-mesa) {
-  &:not(:has(.equipe-mesa > :nth-child(2))) {
-    width: min(94%, 540px);
-  }
+html body #portal #campanhas:has(.equipe-mesa) {
   & .convite-mesa {
     flex: 1;
   }
   & .convite-mesa[open] {
     flex-basis: 100%;
   }
-  & .convite-mesa summary {
-    text-align: center;
-    cursor: pointer;
-    padding: 10px 4px;
-  }
+
   & .mesa .linha:empty {
     display: none;
   }
@@ -449,4 +648,4 @@ html body dialog.editor-mesa[open] header button.primary {
   background: var(--tab-active-bg, #eee);
 }
 
-#portal #panel.painel-mesa .conteudo-equipe { display: contents; }
+#portal #campanhas .conteudo-equipe { display: contents; }

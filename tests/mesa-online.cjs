@@ -100,8 +100,8 @@ async function participante(n, w) {
   return {
     p,
     click: (op) => p.click('[data-mesa="' + op + '"]'),
-    fill: (key, val) => p.fill("#panel [name=" + key + "]", val),
-    submit: () => p.click("#panel [type=submit]"),
+    fill: (key, val) => p.fill("#campanhas [name=" + key + "]", val),
+    submit: () => p.click("#campanhas [type=submit]"),
   };
 }
 async function teste() {
@@ -131,7 +131,7 @@ async function teste() {
   await mestre.fill("apelido", "Oráculo");
   await mestre.submit();
   await mestre.click("mestre");
-  await mestre.p.getByText("Painel do mestre", {exact:true}).waitFor();
+  await mestre.p.getByText(/Painel do mestre ·/).waitFor();
   await mestre.fill("notas", "Pista confidencial");
   await mestre.submit();
   await mestre.click("agentes");
@@ -142,20 +142,20 @@ async function teste() {
   await jogador.click("entrar");
   await jogador.fill("codigo", codigo);
   await jogador.fill("apelido", "Ana");
-  assert.match(await jogador.p.innerText("#panel"), /Ao entrar, você concorda/);
+  assert.match(await jogador.p.innerText("#campanhas"), /Ao entrar, você concorda/);
   await jogador.p.screenshot({ path: "/tmp/camp-390-regra.png" });
   await jogador.submit();
   await jogador.p.getByText("1 jogador", {exact:true}).waitFor();
-  assert(!/Oráculo|Sessões|Missão/.test(await jogador.p.innerText("#panel")));
+  assert(!/Oráculo|Sessões|Missão/.test(await jogador.p.innerText("#campanhas")));
   assert.equal(await jogador.p.locator('[data-mesa="mestre"]').count(), 0);
-  assert(!/Pista confidencial|Excluir campanha|Notas do mestre/.test(await jogador.p.innerText("#panel")));
+  assert(!/Pista confidencial|Excluir campanha|Notas do mestre/.test(await jogador.p.innerText("#campanhas")));
   await jogador.click("vincular");
   await jogador.submit();
   await jogador.p.waitForSelector('[data-mesa="retirar:0"]');
   assert(
-    !/Autorizar mestre|Revogar acesso|Editar ficha|Agendar sessão/.test(await jogador.p.innerText("#panel")),
+    !/Autorizar mestre|Revogar acesso|Editar ficha|Agendar sessão/.test(await jogador.p.innerText("#campanhas")),
   );
-  assert.match(await jogador.p.innerText("#panel"), /O mestre pode editar a ficha original/);
+  assert.match(await jogador.p.innerText("#campanhas"), /O mestre pode editar a ficha original/);
   await jogador.p.screenshot({ path: "/tmp/camp-390-jogador.png" });
   await mestre.p.waitForSelector('[data-mesa="ficha:1"]');
   await mestre.p.getByText("Ana", { exact: true }).waitFor();
@@ -165,14 +165,14 @@ async function teste() {
   await outro.fill("codigo", codigo);
   await outro.fill("apelido", "Bia");
   await outro.submit();
-  await outro.p.locator("#panel").getByText("Aurora", { exact: true }).waitFor();
+  await outro.p.locator("#campanhas").getByText("Aurora", { exact: true }).waitFor();
   const editor = await participante(3, 1366);
   await editor.click("abrir:0");
   await editor.click("propria:0");
   await editor.p.locator('#app [data-k="personagem"]').first().fill("Aurora I");
   await editor.p.locator('.res-step[data-a="inc"][data-i="pv"]').first().click();
   for (const pessoa of [mestre, jogador, outro])
-    await pessoa.p.locator("#panel").getByText("Aurora I", { exact: true }).waitFor();
+    await pessoa.p.locator("#campanhas").getByText("Aurora I", { exact: true }).waitFor();
   await login(3);
   const antes = (await sql("select public.op_account_read() data")).document;
   for (const [k, v] of Object.entries(outra)) assert.deepEqual(antes.slots[1][k], v);
@@ -184,8 +184,8 @@ async function teste() {
   await frame.locator('.res-step[data-a="dec"][data-i="pv"]').first().click();
   await mestre.p.click(".editor-mesa .primary");
   await mestre.p.getByText("Aurora II", { exact: true }).waitFor();
-  await jogador.p.locator("#panel").getByText("Aurora II", { exact: true }).waitFor();
-  await outro.p.locator("#panel").getByText("Aurora II", { exact: true }).waitFor();
+  await jogador.p.locator("#campanhas").getByText("Aurora II", { exact: true }).waitFor();
+  await outro.p.locator("#campanhas").getByText("Aurora II", { exact: true }).waitFor();
   assert.equal(await outro.p.locator('[data-mesa^="ficha:"]').count(), 0);
   await mestre.p.setViewportSize({ width: 390, height: 820 });
   await mestre.click("ficha:1");
@@ -234,6 +234,9 @@ async function teste() {
   await jogador.click("sim-sair:");
   await jogador.p.waitForSelector(".vazio");
   await mestre.p.getByText("Ana", { exact: true }).waitFor({ state: "detached" });
+  await mestre.p.evaluate(() => window.dispatchEvent(new CustomEvent("portal-state", {detail: { user: null, blocked: false }})));
+  await mestre.p.waitForSelector("#campanhas [data-mesa=login]");
+  assert(!/Pista confidencial|Operação Eclipse/.test(await mestre.p.innerText("#campanhas")));
   assert.deepEqual(erros, []);
   console.log("Mesa online OK");
 }

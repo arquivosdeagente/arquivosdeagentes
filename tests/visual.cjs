@@ -141,7 +141,7 @@ async function run() {
       }
       for (const route of ['games', 'books']) {
         await page.click(`.tile[data-route=${route}]`);
-        const panel = page.locator('#panel[open]');
+        const panel = page.locator(route === 'games' ? '#campanhas:not([hidden])' : '#panel[open]');
         const overflow = await panel.evaluate((el) => {
           el.scrollLeft = 20;
           return [el.scrollWidth - el.clientWidth, el.scrollLeft];
@@ -154,7 +154,8 @@ async function run() {
           }));
           assert(list.extra <= 1 && list.height >= 100, `Biblioteca em ${width}×${height} ${JSON.stringify(list)}`);
         }
-        await panel.getByRole('button', { name: 'Fechar', exact: true }).click();
+        if (route === 'games') await panel.locator('[data-route=home]').click();
+        else await panel.getByRole('button', { name: 'Fechar', exact: true }).click();
         assert.equal(await panel.count(), 0);
       }
       await page.locator('#portal').evaluate((el) => { el.scrollTop = 0; });
@@ -199,16 +200,17 @@ async function run() {
     await page.locator('#results summary').first().click();
     await shot('biblioteca');
     await page.keyboard.press('Escape');
+    const titleStyle = loginTitle;
     await page.locator('.tile[data-route=games]').focus();
     await page.keyboard.press('Enter');
-    await page.waitForSelector('#panel[open]');
-    assert.equal(await page.locator('#panel article').count(), 0);
+    await page.waitForSelector('#campanhas h1');
+    assert.equal(await page.locator('#panel[open]').count(), 0);
+    assert.equal(await page.locator('#campanhas article').count(), 0);
     await page.click('[data-mesa=nova]');
-    assert.equal(await page.inputValue('#panel [name=title]'), '');
+    assert.equal(await page.inputValue('#campanhas [name=title]'), '');
     await shot('campanhas');
-    const titleStyle = await typography('#panelTitle');
     const portalBrand = await typography('#portal header .brand strong');
-    await page.keyboard.press('Escape');
+    await page.click('#campanhas [data-route=home]');
     await page.click('.ctas [data-route=new]');
     await page.waitForSelector('.stage:not([inert])');
     await page.evaluate(() => document.fonts.ready);
