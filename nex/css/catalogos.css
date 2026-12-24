@@ -1,0 +1,645 @@
+html body #dlg.cat-dlg :is(.cat-subs, .cat-tabs) {
+  box-sizing: border-box;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--r-panel);
+  background: rgba(255, 255, 255, 0.047);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html body #dlg.cat-dlg :is(.cat-subs, .cat-tabs) > button.mini-btn {
+  height: 36px;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--r-ctrl);
+  box-shadow: none;
+  font-family: var(--f-title);
+  text-transform: uppercase;
+}
+html body #dlg.cat-dlg input.cat-q {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--r-panel);
+}
+html body #dlg.cat-dlg .cat-list > .preview-card {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--r-panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html body #dlg.cat-dlg .cat-list > .preview-card:not(:has(.preview-element)) {
+  background: rgba(255, 255, 255, 0.047);
+}
+html body #dlg.cat-dlg .cat-list .preview-row > button {
+  min-height: 58px;
+  background: transparent;
+}
+html body #dlg.cat-dlg .cat-list .preview-name {
+  font-family: var(--f-title);
+  font-size: calc((15px) * var(--txt, 1));
+}
+html body #dlg.cat-dlg .cat-list .gear-icon {
+  width: 40px;
+  height: 40px;
+}
+html body #dlg.cat-dlg .dlg-x {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--r-ctrl);
+  background: rgba(255, 255, 255, 0.047);
+}
+
+
+html body #dlg #oficina [hidden],
+html body #dlg #oficina .work-picks:empty {
+  display: none !important;
+}
+html body #dlg #oficina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+html body #dlg #oficina .work-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px var(--card-inset);
+}
+html body #dlg #oficina .work-item > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+html body #dlg #oficina .work-item b {
+  font: 700 calc(15px * var(--txt, 1)) / 1.3 var(--f-title);
+}
+html body #dlg #oficina small {
+  display: block;
+  font: 400 calc(12px * var(--txt, 1)) / 1.5 var(--f-body);
+  color: var(--muted);
+}
+html body #dlg #oficina .work-total {
+  color: var(--muted);
+  font: 700 calc(11px * var(--txt, 1)) var(--f-title);
+  white-space: nowrap;
+}
+html body #dlg #oficina .work-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+html body #dlg #oficina .work-picks button {
+  padding: 5px 9px;
+  min-height: 30px;
+  height: auto;
+  font: 700 calc(11px * var(--txt, 1)) var(--f-title);
+  border: var(--bd-soft);
+  border-radius: var(--r-ctrl);
+  color: var(--text);
+  background: var(--bg-ctrl);
+}
+html body #dlg #oficina .work-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--r-panel);
+  background: rgba(255, 255, 255, 0.047);
+}
+html body #dlg #oficina .work-tabs button {
+  min-width: 0;
+  padding: 0 2px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--r-ctrl);
+  background: transparent;
+  color: var(--muted);
+  font: 700 calc(11px * var(--txt, 1)) / 1 var(--f-title);
+  text-transform: uppercase;
+}
+html body #dlg #oficina .work-tabs button[aria-pressed="true"] {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+}
+html body #dlg #oficina .work-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px 0 38px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--r-panel);
+  background: var(--bg-field)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a6a6' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")
+    no-repeat 12px center / 17px;
+  color: var(--text);
+  font: 400 calc(16px * var(--txt, 1)) var(--f-body);
+}
+html body #dlg #oficina :is([data-panel], .work-group, .cat-list) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+html body #dlg #oficina .work-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 0;
+  font: 700 calc(11px * var(--txt, 1)) / 1.3 var(--f-title);
+  text-transform: uppercase;
+}
+html body #dlg #oficina .work-group h4::after {
+  content: "";
+  height: 1px;
+  background: var(--line-soft);
+  flex: 1;
+}
+html body #dlg #oficina .preview-card {
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--r-panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.047);
+}
+html body #dlg #oficina .preview-card.on {
+  border-color: var(--accent-hi);
+}
+html body #dlg #oficina .preview-row > :is(.preview-item, .preview-toggle) {
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  box-sizing: border-box;
+  background: transparent;
+  margin: 0;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+html body #dlg #oficina .preview-item {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 6px var(--card-inset);
+  gap: 8px;
+  text-align: left;
+}
+html body #dlg #oficina .preview-item input[data-pick] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  inset: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+}
+html body #dlg #oficina .preview-item:has(:focus-visible),
+html body #dlg #oficina .preview-toggle:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -3px;
+  border-radius: var(--r-panel);
+}
+html body #dlg #oficina .preview-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--font-catalog-name);
+  font-family: var(--f-title);
+  font-size: calc((15px) * var(--txt, 1));
+  line-height: 1.3;
+  min-width: 0;
+  flex: 1;
+}
+html body #dlg #oficina .gear-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  flex: none;
+}
+html body #dlg #oficina .preview-name .nex-glyph {
+  width: 34px;
+  height: 34px;
+}
+html body #dlg #oficina .preview-toggle {
+  padding: 0;
+  flex: 0 0 var(--h-action);
+  justify-content: center;
+}
+html body #dlg #oficina .chosen-mark {
+  display: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--accent-hi);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html body #dlg #oficina input:checked ~ .chosen-mark {
+  display: block;
+}
+html body #dlg #oficina .preview-card:has(.preview-element) .preview-name {
+  text-shadow:
+    0 1px 3px #000,
+    0 0 8px #000;
+}
+html body #dlg #oficina .work-empty {
+  text-align: center;
+  padding: 14px;
+}
+
+
+/* Padrao unico de janelas e cartoes. Fica por ultimo para prevalecer. */
+:root {
+  --jan-r: 16px;
+  --cx-r: 10px;
+  --cx-borda: rgba(255, 255, 255, 0.09);
+  --cx-fundo: rgba(255, 255, 255, 0.047);
+  --cx-brilho: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+/* janelas */
+html body :is(#dlg, #cpDlg, #op-account-dialog):is(#dlg, #cpDlg, #op-account-dialog) {
+  border: 1px solid var(--cx-borda);
+  border-radius: var(--jan-r);
+  background: var(--dlg-bg, #161618);
+  box-shadow: 0 24px 80px #0009;
+  clip-path: none;
+}
+html body :is(#dlg, #cpDlg, #op-account-dialog)::backdrop {
+  background: #050506b8;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+html body #cselMenu {
+  border: 1px solid var(--cx-borda);
+  border-radius: var(--cx-r);
+  box-shadow: 0 12px 32px #0009;
+}
+html body :is(#dlg, #cpDlg) .dlg-head h3 {
+  font: var(--font-dialog);
+  letter-spacing: var(--ls-window);
+  text-align: center;
+}
+html body :is(#dlg, #cpDlg) .dlg-x {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--cx-borda);
+  border-radius: var(--r-ctrl, 7px);
+  background: var(--cx-fundo);
+}
+@media (max-width: 600px) {
+  html body :is(#dlg, #cpDlg, #op-account-dialog):is(#dlg, #cpDlg, #op-account-dialog)[open] {
+    border-radius: var(--jan-r) var(--jan-r) 0 0;
+  }
+}
+/* cartoes */
+html
+  body
+  :is(#app, #dlg, #cpDlg, #archive, #portal, #panel)
+  :is(
+    .wp-card,
+    .inv-card,
+    .hab2,
+    .rit-card,
+    .anot-card,
+    .item-card,
+    .cfg-card,
+    .rule-box,
+    .stat-card,
+    .slot-action-card,
+    .preview-card,
+    .hb-card,
+    .cloud-code-card,
+    .recipient-box,
+    .work-item
+  ):is(
+    .wp-card,
+    .inv-card,
+    .hab2,
+    .rit-card,
+    .anot-card,
+    .item-card,
+    .cfg-card,
+    .rule-box,
+    .stat-card,
+    .slot-action-card,
+    .preview-card,
+    .hb-card,
+    .cloud-code-card,
+    .recipient-box,
+    .work-item
+  ) {
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid var(--cx-borda);
+  border-radius: var(--cx-r);
+  box-shadow: var(--cx-brilho);
+  clip-path: none;
+}
+html
+  body
+  :is(#app, #dlg, #cpDlg, #archive, #portal, #panel)
+  :is(
+    .wp-card,
+    .inv-card,
+    .hab2,
+    .rit-card,
+    .anot-card,
+    .item-card,
+    .cfg-card,
+    .rule-box,
+    .stat-card,
+    .slot-action-card,
+    .preview-card,
+    .hb-card,
+    .cloud-code-card,
+    .recipient-box,
+    .work-item
+  ):is(
+    .wp-card,
+    .inv-card,
+    .hab2,
+    .rit-card,
+    .anot-card,
+    .item-card,
+    .cfg-card,
+    .rule-box,
+    .stat-card,
+    .slot-action-card,
+    .preview-card,
+    .hb-card,
+    .cloud-code-card,
+    .recipient-box,
+    .work-item
+  ):not(.rit-card, .preview-card:has(.preview-element), .on) {
+  background: var(--cx-fundo);
+}
+html body :is(#app, #dlg, #cpDlg, #archive, #portal, #panel) .preview-card.on {
+  border-color: var(--accent-hi);
+}
+html body :is(#app, #dlg, #cpDlg, #archive, #portal, #panel) :is(.cfg-card, .rule-box) {
+  padding: 12px;
+}
+html
+  body
+  :is(#app, #dlg, #cpDlg, #archive, #portal, #panel)
+  :is(.wp-card, .inv-card, .hab2, .rit-card, .anot-card, .item-card) {
+  margin-block: 0 8px;
+  overflow: hidden;
+}
+html
+  body
+  :is(#app, #dlg, #cpDlg, #archive, #portal, #panel)
+  :is(.wp-top, .inv-card-top, .hab2-top, .rit-main, .item-top) {
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 8px 4px 8px 12px;
+  gap: 10px;
+  align-items: center;
+}
+html
+  body
+  :is(#app, #dlg, #cpDlg, #archive, #portal, #panel)
+  :is(.wp-card, .inv-card, .hab2, .rit-card, .anot-card, .item-card)
+  .xp-head
+  :is(h3, h4) {
+  font: 400 calc(16px * var(--txt, 1)) / 1.25 var(--f-title);
+  letter-spacing: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+html
+  body
+  :is(#app, #dlg, #cpDlg, #archive, #portal, #panel)
+  :is(.wp-card, .inv-card, .hab2, .rit-card, .anot-card, .item-card)
+  .xp-pad {
+  padding: 10px 12px 12px;
+}
+/* espacamentos e alinhamentos */
+html body .stage #app .col-right .sec-hd > .sec-add.sec-add {
+  box-sizing: border-box;
+  width: 104px;
+  min-width: 104px;
+  height: 44px;
+  min-height: 44px;
+  margin-right: 0;
+}
+html body :is(#app, #app) .col-right .sec-hd {
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+}
+html body #dlg#dlg.cat-dlg .dlg-head {
+  padding-inline: 70px;
+}
+html body #dlg#dlg.cat-dlg .dlg-head .dlg-x.dlg-x {
+  right: 22px;
+  top: 50%;
+  translate: 0 -50%;
+  margin: 0;
+}
+/* alinhamento 2 */
+html body #app .col-left .id-fields .csel-id .csel-btn.csel-btn {
+  font-size: calc((16px) * var(--txt, 1));
+}
+html body #dlg#dlg .dlg-head .dlg-x.dlg-x {
+  right: 22px;
+}
+/* padrao no restante do site */
+html body #panel#panel [data-route="close"] {
+  translate: -8px 0;
+}
+html body #op-account-dialog#op-account-dialog .op-close {
+  right: 0;
+}
+html body #panel#panel [data-route="close"],
+html body #op-account-dialog#op-account-dialog .op-close {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--cx-borda);
+  border-radius: 7px;
+  background: var(--cx-fundo);
+}
+html body #panel#panel:not(.side) button:not([data-route="close"]) {
+  border-radius: 10px;
+}
+html body #portal#portal :is([data-route="new"], [data-route="files"]) {
+  border-radius: 10px;
+}
+html body #op-account-dialog#op-account-dialog :is(input, button[type="submit"]) {
+  border-radius: 10px;
+}
+html body #op-account-dialog#op-account-dialog {
+  border-radius: 16px;
+}
+@media (max-width: 600px) {
+  html body #op-account-dialog#op-account-dialog[open] {
+    border-radius: 16px 16px 0 0;
+  }
+}
+/* padrao completo: janela 16px, cartao e campo 10px */
+html
+  body
+  :is(#dlg, #cpDlg, #panel, #op-account-dialog):is(#dlg, #cpDlg, #panel, #op-account-dialog):not(
+    .side
+  ) {
+  border-radius: 16px;
+  border: 1px solid var(--cx-borda);
+  background-color: #111;
+}
+html body #panel#panel.side {
+  background-color: #111;
+}
+@media (max-width: 600px) {
+  html
+    body
+    :is(#dlg, #cpDlg, #panel, #op-account-dialog):is(#dlg, #cpDlg, #panel, #op-account-dialog):not(
+      .side
+    )[open] {
+    border-radius: 16px 16px 0 0;
+  }
+}
+html
+  body
+  :is(#portal, #panel, #archive):is(#portal, #panel, #archive)
+  :is(
+    .shortcuts,
+    aside,
+    details,
+    label:has(> input[type="checkbox"], > input[type="radio"]),
+    .archive-cover,
+    #archiveStart
+  ) {
+  border-radius: 10px;
+  border-color: var(--cx-borda);
+}
+html body #portal#portal :is(.shortcuts, aside),
+html body #archive#archive :is(.archive-cover, #archiveStart),
+html body #panel#panel details,
+html body .stage #app#app .col-right :is(.inv-load, .cb-stat) {
+  background-color: var(--cx-fundo);
+}
+html
+  body
+  :is(#app, #dlg, #panel, #archive, #op-account-dialog):is(
+    #app,
+    #dlg,
+    #panel,
+    #archive,
+    #op-account-dialog
+  )
+  :is(
+    input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="color"],
+        [type="file"],
+        [type="hidden"]
+      ),
+    select,
+    textarea,
+    .an-editor,
+    .rit-search,
+    .dt-box
+  ):not(.col-left *, .col-mid *, .res-bar *) {
+  border-radius: 10px;
+  border-color: var(--cx-borda);
+}
+html
+  body
+  :is(#dlg, #panel, #op-account-dialog):is(#dlg, #panel, #op-account-dialog)
+  :is(
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="search"],
+    input:not([type]),
+    select,
+    textarea,
+    .an-editor
+  ) {
+  background-color: rgba(0, 0, 0, 0.32);
+}
+html
+  body
+  :is(#app, #dlg, #panel, #archive):is(#app, #dlg, #panel, #archive)
+  :is(
+    .sec-add,
+    .archive-action,
+    .mini-btn:not(.cat-tabs > *, .cat-subs > *, .dlg-x),
+    #panel button:not([data-route="close"])
+  ) {
+  border-radius: 10px;
+}
+html
+  body
+  #dlg#dlg#dlg
+  :is(
+    .dlg-foot button,
+    .mini-btn:not(.cat-tabs > *, .cat-subs > *, .dlg-x, [data-a="cast"], [data-a="cast-old"]),
+    .an-editor ~ * button
+  ) {
+  border-radius: 10px;
+}
+html
+  body
+  :is(#dlg, #panel, #archive):is(#dlg, #panel, #archive):is(#dlg, #panel, #archive)
+  :is(button, .mini-btn):not(
+    .primary,
+    .archive-primary,
+    .on,
+    .use-btn,
+    .cast-btn,
+    .cat-tabs > *,
+    .cat-subs > *,
+    .cfg-tabs > *,
+    .work-tabs > *
+  ) {
+  border-color: var(--cx-borda);
+}
+html body #dlg#dlg#dlg :is(.criar-menu, .creation-options) button {
+  border-radius: 10px;
+}
+
+#app .attr-node input {
+  font-size: 31px !important;
+  line-height: 1 !important;
+  height: 31px !important;
+  margin-top: 3px;
+}
+#app .attr-node > span {
+  font-size: calc(9px * min(var(--txt, 1), 1.2)) !important;
+}
+#app .attr-node > button {
+  font-size: calc(18px * min(var(--txt, 1), 1.1)) !important;
+}
+#app .res-bar,
+#app .res-bar > .res-step {
+  height: calc(44px + (var(--txt, 1) - 1) * 34px) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex-shrink: 0 !important;
+}
+#app .res-mid {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+#app .sk-head,
+#app .sk-head span {
+  font-size: calc(10px * min(var(--txt, 1), 1.08)) !important;
+  letter-spacing: 0 !important;
+}

@@ -1,0 +1,138 @@
+:root {
+  --motion-section: 280ms;
+  --ease-section: cubic-bezier(0.26, 0.08, 0.25, 1);
+}
+@keyframes nex-entrada {
+  from {
+    opacity: 0.32;
+    transform: translateY(14px);
+  }
+}
+#fx-system { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-section: 0ms; }
+  #fx-system { display: block; }
+  #fx-site { display: none; }
+}
+@keyframes nex-progresso {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes nex-atalho {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes nex-lista {
+  from {
+    opacity: 0.2;
+    transform: translateY(-4px) scale(0.975);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #portal:not(.still):not([hidden]) .shortcuts > .tile {
+    animation: nex-atalho var(--motion-panel) var(--ease-enter) backwards;
+  }
+  #portal .shortcuts > .tile:nth-child(2) {
+    animation-delay: 24ms;
+  }
+  #portal .shortcuts > .tile:nth-child(3) {
+    animation-delay: 48ms;
+  }
+  #portal .shortcuts > .tile:nth-child(4) {
+    animation-delay: 72ms;
+  }
+  #portal .shortcuts > .tile:nth-child(n + 5) {
+    animation-delay: 96ms;
+  }
+  #portal:not(.still) #panel .guia-progresso .feito:not(:has(+ .feito)) {
+    transform-origin: left;
+    animation: nex-progresso var(--motion-sheet) var(--ease-enter);
+  }
+  body:not(:is(.nex-still, #_nx.nex))
+    :is(#portal, #archive, .stage, dialog)
+    :is(
+      .ctas button,
+      .tile,
+      .ico-btn,
+      .mini-btn,
+      .sec-add,
+      .dlg-foot button,
+      .cfg-tab-btn,
+      .csel-btn
+    ):enabled {
+    transition:
+      scale var(--motion-panel) var(--ease-settle),
+      background-color var(--motion-ui),
+      border-color var(--motion-ui),
+      color var(--motion-ui);
+  }
+  body:not(:is(.nex-still, #_nx.nex))
+    :is(#portal, #archive, .stage, dialog)
+    :is(
+      .ctas button,
+      .tile,
+      .ico-btn,
+      .mini-btn,
+      .sec-add,
+      .dlg-foot button,
+      .cfg-tab-btn,
+      .csel-btn
+    ):enabled:active {
+    transform: none;
+    scale: 0.972;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: ease-out;
+  }
+  @supports (transition-behavior: allow-discrete) {
+    body:not(:is(.nex-still, #_nx.nex))
+      :is(#panel:not(.library), #dlg:not(.cat-dlg), #op-account-dialog, #cpDlg):not([open]) {
+      opacity: 0;
+      translate: 0 12px;
+      animation: none;
+      pointer-events: none;
+      transition:
+        opacity 145ms ease-in,
+        translate 145ms ease-in,
+        display 145ms allow-discrete,
+        overlay 145ms allow-discrete;
+    }
+    body:not(:is(.nex-still, #_nx.nex))
+      :is(#panel:not(.library), #dlg:not(.cat-dlg), #op-account-dialog, #cpDlg):not(
+        [open]
+      )::backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 145ms ease-in,
+        display 145ms allow-discrete,
+        overlay 145ms allow-discrete;
+    }
+  }
+  #portal:not(.still):not([hidden]) > .wrap,
+  #portal:not(.still)[hidden] ~ #archive:not([hidden]) > .archive-shell,
+  #portal:not(.still) ~ .stage:not([inert]) > #app,
+  #portal:not(.still) #panel[open] .guia {
+    animation: nex-entrada var(--motion-section) var(--ease-section);
+  }
+  #portal:not(.still) ~ .csel-menu.show,
+  #portal:not(.still) ~ dialog .csel-menu.show {
+    animation: nex-lista var(--motion-ui) var(--ease-enter);
+    transform-origin: center top;
+  }
+}
+body:is(.nex-still, #_nx.nex) :is(#pnav, .res-bar, .meter-face)::before {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(#dlg, #cpDlg, #op-account-dialog, #portal #panel)[open],
+  html body dialog[open]::backdrop {
+    animation: none !important;
+  }
+}
+html body #portal.still ~ dialog[open],
+html body #portal.still ~ dialog[open]::backdrop {
+  animation: none !important;
+}

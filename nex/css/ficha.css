@@ -1,0 +1,919 @@
+html body #app .com-inv .gear-icon ~ .inv-card-title {
+  flex: 1;
+  min-width: 0;
+}
+html body :is(#app, #dlg) .gear-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  margin-right: 3px;
+  overflow: visible;
+}
+html body :is(#app, #dlg) .gear-icon .space-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 9px;
+  background: #e9e8e6;
+  color: #111;
+  box-shadow: 0 0 0 1.5px #101010;
+  font: 700 calc(11px * var(--txt, 1)) / 1 system-ui;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+html body #dlg .preview-name .space-count {
+  font-size: calc((10px) * var(--txt, 1));
+  min-width: 15px;
+  height: 15px;
+}
+html body #app .col-right article.xp-card.xp-xshow > .org-x {
+  right: auto;
+  left: calc(var(--remove-x) - 11px);
+  top: calc(var(--remove-y) - 11px);
+  margin: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-sizing: border-box;
+}
+html body #app .col-right article.hab2.xp-card {
+  & > .hab2-top {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px 4px 8px 12px;
+    min-height: 60px;
+    box-sizing: border-box;
+  }
+  & .hab2-tit {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+  }
+  & .hab2-tit h4 {
+    font: 400 calc(16px * var(--txt, 1)) / 1.2 var(--f-title);
+    letter-spacing: 0;
+    text-align: left;
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  & .xp-pad {
+    padding: 2px 12px 12px;
+    gap: 0;
+  }
+  & .xp-pad > .hab2-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 15px;
+    overflow: hidden;
+    margin: 0;
+    min-height: 40px;
+    padding-block: 7px;
+    box-sizing: border-box;
+  }
+  & .hab2-tags .hab2-tag {
+    position: relative;
+    display: block;
+    font: 600 calc(11px * var(--txt, 1)) / 1.5 var(--f-body);
+    letter-spacing: 0.035em;
+    color: var(--muted);
+    text-transform: uppercase;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+  }
+  & .hab2-tags .hab2-tag + .hab2-tag:before {
+    content: "";
+    width: 3px;
+    height: 3px;
+    background: currentColor;
+    opacity: 0.72;
+    border-radius: 50%;
+    position: absolute;
+    left: -9px;
+    top: calc(0.75em - 2.5px);
+  }
+  & .xp-pad > .hab2-desc {
+    background: var(--panel-2, rgba(0, 0, 0, 0.24));
+    border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+    border-radius: var(--r-sm);
+    padding: 10px 12px;
+    margin: 2px 0 0;
+    font: 400 calc(13px * var(--txt, 1)) / 1.55 var(--f-body);
+    color: var(--card-copy);
+    text-align: left;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  & .xp-pad > .hab2-desc:empty {
+    display: none;
+  }
+  & .xp-pad > :is(.hab2-foot, .use-grid, .tec-row) {
+    margin-top: 8px;
+  }
+  & .xp-pad .use-grid .use-btn {
+    border-radius: var(--r-sm);
+    min-height: 40px;
+  }
+}
+
+html body #app .com-inv .inv-cats .inv-cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 2px 6px;
+  min-width: 0;
+}
+html body #app .com-inv .inv-cats .inv-cat-n {
+  display: block;
+  font: 600 calc(11px * var(--txt, 1)) / 1.2 var(--f-body);
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+html body #app .com-inv .inv-cats .inv-cat em {
+  font: 400 calc(18px * var(--txt, 1)) / 1.1 var(--f-title);
+  color: var(--text);
+}
+
+
+/* Ficha • alinhamento das seções */
+html body :is(#app, #dlg, #archive) {
+  --nex-line: 1px solid color-mix(in srgb, var(--text) 11%, transparent);
+  --nex-inset: var(--panel-2, rgba(0, 0, 0, 0.24));
+  --nex-corner: var(--r-sm, 8px);
+}
+html body #app .col-right :is(.rit-card, .anot-card).xp-card {
+  border-radius: var(--r-md, 12px);
+  min-width: 0;
+  overflow: hidden;
+}
+html body #app .col-right :is(.rit-card, .anot-card).xp-card > .xp-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 60px;
+  height: auto;
+  padding: 8px 4px 8px 12px;
+  margin: 0;
+}
+html body #app .col-right .rit-card.xp-card .rit-body {
+  display: contents;
+}
+html body #app .col-right .rit-card.xp-card .rit-sigil {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  align-self: center;
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+html body #app .col-right .rit-card .rit-sigil img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+html body #app .col-right .rit-card.xp-card .rit-title {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+html body #app .col-right :is(.rit-card .rit-title h3, .anot-card .xp-head h4) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 0;
+  font: 400 calc(16px * var(--txt, 1)) / 1.25 var(--f-title);
+  letter-spacing: 0;
+  text-align: left;
+}
+html body #app .col-right .anot-card .xp-head h4 {
+  flex: 1;
+}
+html body #app .col-right :is(.rit-card, .anot-card).xp-card .xp-head :is(.rit-chev, .xp-chev) {
+  position: relative;
+  inset: auto;
+  align-self: center;
+  margin: 0 0 0 auto;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+html body #app .col-right :is(.rit-card, .anot-card).xp-card .xp-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: var(--nex-line);
+  padding: 12px;
+  min-width: 0;
+}
+html body #app .col-right :is(.rit-card, .anot-card) .xp-pad > * {
+  margin: 0;
+  min-width: 0;
+}
+html body #app .col-right .rit-card .rit-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  padding: 0;
+  border: 0;
+  align-items: start;
+  text-align: left;
+}
+html body #app .col-right .rit-card .rit-meta > span {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: 400 calc(14px * var(--txt, 1)) / 1.4 var(--f-body);
+  color: var(--text);
+}
+html body #app .col-right .rit-card .rit-meta > span:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+html body #app .col-right .rit-card .rit-meta b {
+  display: block;
+  color: var(--muted);
+  font: 400 calc(11px * var(--txt, 1)) / 1.4 var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+html body #app .col-right :is(.rit-card, .anot-card) .xp-pad .rit-desc {
+  padding: 10px 12px;
+  background: var(--description-bg, var(--nex-inset));
+  border: var(--nex-line);
+  border-radius: var(--nex-corner);
+  font: 400 calc(14px * var(--txt, 1)) / 1.55 var(--f-body);
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: var(--card-copy, var(--text));
+}
+html body #app .col-right .anot-card .anot-desc img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--nex-corner);
+}
+html body #app .col-right .anot-card .rit-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+html body #app .col-right .anot-card .rit-actions > span:empty {
+  display: none;
+}
+html body #app .col-right .anot-card .rit-actions .mini-btn {
+  flex: 1 1 92px;
+  min-height: 40px;
+  border-radius: var(--nex-corner);
+}
+html body #app .col-right .rit-card .rit-cast {
+  border-top: var(--nex-line);
+  padding-top: 10px;
+}
+html body #app .col-right .rit-card :is(.rit-rolls, .cast-grid) {
+  gap: 6px;
+}
+html body #app .col-right .rit-card .rit-rolls:empty {
+  display: none;
+}
+html body #app .col-right .rit-card :is(.use-btn, .roll-col) {
+  min-height: 44px;
+  min-width: 0;
+  border-radius: var(--nex-corner);
+  overflow-wrap: anywhere;
+}
+html body #app .col-mid :is(.sk-head, .sk-row) {
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+html body #app .col-mid .sk-row :is(.sk-extra input, .sk-tot, .sk-attr-wrap) {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+html body #app .col-mid .sk-row .sk-name strong {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+html body #app .col-mid .sk-row:focus-within {
+  border-color: var(--accent-hi);
+}
+html body #app :is(.main-tabs, .sub-tabs-sk, #pnav) > button {
+  min-width: 0;
+  text-align: center;
+  line-height: 1.2;
+}
+html body #app .col-right :is(.hab2-chip, button.rit-fil) {
+  min-height: 34px;
+  padding-block: 6px;
+  border-radius: var(--nex-corner);
+  line-height: 1.2;
+}
+html body :is(#app, #dlg, #archive) :is(.search-box, .rit-search, .archive-search) input {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+html body #archive :is(.archive-action, .archive-search input),
+html
+  body
+  #dlg
+  :is(
+    .cat-q,
+    .form-grid-2
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"],
+        [type="color"],
+        [type="hidden"]
+      ),
+    .form-grid-2 select
+  ) {
+  min-height: 44px;
+  border-radius: var(--nex-corner);
+  box-sizing: border-box;
+}
+html body #dlg .form-grid-2 {
+  gap: 12px;
+}
+html body #dlg .form-grid-2 > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html body #dlg .dlg-head h3 {
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.25;
+}
+html body #dlg textarea {
+  line-height: 1.5;
+  max-width: 100%;
+}
+html
+  body
+  :is(#app, #dlg, #archive)
+  :is(button, a, [role="button"], input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent-hi, var(--text));
+  outline-offset: -3px;
+}
+@media (max-width: 390px) {
+  html body #dlg .form-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  html body #dlg .form-grid-2 > * {
+    grid-column: 1/-1;
+  }
+  html body #app .col-right :is(.rit-card, .anot-card).xp-card .xp-pad {
+    padding: 10px;
+  }
+  html body #app .col-right .rit-card .rit-meta {
+    column-gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(#app, #archive, #dlg) :is(.xp-body, .xp-chev, .rit-chev, .mt-ind, .preview-card) {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
+  }
+}
+/* Rituais • manter as texturas dos cabeçalhos e o fundo original de cada elemento. */
+html body #app .col-right .rit-card.xp-card > .rit-main {
+  min-height: 82px;
+}
+html body #app .col-right .rit-card.xp-card .xp-pad {
+  background: rgba(0, 0, 0, 0.22);
+  --description-bg: transparent;
+}
+html body #app .col-right .rit-card.xp-card.el-Medo .xp-pad {
+  background: #11161d;
+}
+
+/* Uma coluna de largura igual por opção disponível. */
+html body #app .col-right .rit-card.xp-card .xp-pad .rit-rolls:not(:empty) {
+  display: grid;
+  grid-template-columns: none;
+  grid-template-rows: auto;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+  justify-content: stretch;
+  width: 100%;
+  gap: 6px;
+}
+html body #app .col-right .rit-card.xp-card .rit-rolls > .roll-col {
+  grid-column: auto;
+  justify-self: stretch;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  min-height: 58px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 2px;
+  gap: 6px;
+  border-radius: var(--r-sm);
+  text-align: center;
+}
+html body #app .col-right .rit-card.xp-card .rit-rolls > .roll-col strong {
+  font: 600 calc(15px * var(--txt, 1)) / 1.15 var(--f-title);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html body #app .col-right .rit-card.xp-card .rit-rolls > .roll-col span {
+  font: 700 calc(clamp(10px, 2.9vw, 12px) * var(--txt, 1)) / 1.2 var(--f-body);
+  letter-spacing: 0.02em;
+  white-space: normal;
+}
+html body #app .rit-card.xp-card > .rit-drawer.xp-body {
+  display: grid;
+}
+html body #app .xp-card .xp-head :is(.xp-chev, .rit-chev) {
+  touch-action: pan-y pinch-zoom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:is(.nex-still, #_nx.nex)) .stage[data-view="single"] #app > section:not(.swiping) {
+    transition: translate 165ms var(--ease-enter);
+  }
+}
+body:is(.nex-still, #_nx.nex) #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
+  transition: none;
+}
+
+/* Mesmo acabamento das abas de combate e habilidades */
+html body #app .col-right :is(.com-inv .wp-card, article.hab2).xp-card {
+  background: var(--row);
+  border: var(--bd-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--hair);
+  overflow: hidden;
+}
+html body #app .col-right :is(.com-inv .wp-card, article.hab2).xp-card > .xp-head,
+html body #app .col-right :is(.com-inv .wp-card, article.hab2).xp-card .xp-pad {
+  background: transparent;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:is(.nex-still, #_nx.nex)) #app .xp-card > .xp-body {
+    transition:
+      grid-template-rows 185ms cubic-bezier(0.32, 0.08, 0.26, 1),
+      opacity 135ms ease,
+      visibility 0s linear 185ms;
+  }
+  body:not(:is(.nex-still, #_nx.nex)) #app .xp-open > .xp-body {
+    transition-delay: 0s, 15ms, 0s;
+  }
+  body:not(:is(.nex-still, #_nx.nex)) #app .xp-card .xp-chev svg {
+    transition: transform 185ms ease-in-out;
+  }
+}
+
+
+@media (pointer: coarse) {
+  html body #portal header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(8, 8, 8, 0.96);
+  }
+}
+
+
+/* Padrao visual da ficha: rotulos >= 10px e raios consistentes. */
+#app .dt-box > span {
+  font-size: calc((10px) * var(--txt, 1));
+}
+#app .status-strip small {
+  font-size: calc((10px) * var(--txt, 1));
+  letter-spacing: 0.08em;
+}
+#app .res-row {
+  border-radius: var(--r-ctrl);
+}
+#app .main-tabs,
+#app .sub-tabs-sk {
+  border-radius: var(--r-panel);
+}
+#app :is(.main-tabs, .sub-tabs-sk) > :is(button, .mt-ind) {
+  border-radius: var(--r-ctrl);
+}
+@media (pointer: coarse) {
+  #app .dt-step {
+    position: relative;
+  }
+  #app .dt-step::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+}
+
+
+/* Um unico padrao para catalogos e para os cartoes de armas, inventario, habilidades e rituais. */
+html body #app .col-right :is(.wp-top, .inv-card-top, .hab2-top, .rit-main) {
+  box-sizing: border-box;
+  min-height: 60px;
+  height: auto;
+  padding: 8px 4px 8px 12px;
+  gap: 10px;
+  align-items: center;
+}
+html body #app .col-right :is(.wp-card, .inv-card, .hab2, .rit-card) {
+  border-radius: var(--r-panel);
+}
+html body #app .col-right :is(.wp-card, .inv-card, .hab2, .rit-card) .xp-head :is(h3, h4) {
+  font-size: calc((15px) * var(--txt, 1));
+  line-height: 1.3;
+  margin: 0;
+}
+html body #app .col-right :is(.org-grid, .rl-list) {
+  gap: 8px;
+}
+html body #app #hl {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+html body #app .col-right .rit-card .rit-main.xp-head {
+  min-height: 60px;
+  height: auto;
+  padding-block: 8px;
+}
+html body #app #hl > * {
+  margin-block: 0;
+}
+html body #app .col-right .gear-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  justify-content: center;
+  align-items: center;
+}
+html body #app .col-right .rit-sigil {
+  border-radius: var(--r-ctrl);
+}
+html body #app .col-right .hab2-top::before {
+  content: none;
+}
+html body #app .col-right :is(.hab2, .hab2.passiva, .item-card.hab-card, .item-card.trail-card) {
+  margin: 0 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--r-panel);
+  background: rgba(255, 255, 255, 0.047);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html body #app .col-right .hab2 .hab2-top {
+  padding-left: 14px;
+}
+html body #app .col-right .hab2 .hab2-top h4 {
+  font-family: var(--f-title);
+  font-size: calc((15px) * var(--txt, 1));
+}
+html body #app .col-right :is(.wp-card, .inv-card, .hab2, .rit-card) .xp-pad {
+  padding: 10px 12px 12px;
+  gap: 10px;
+}
+html body #app .col-right :is(.inv-desc, .hab2-desc, .rit-desc) {
+  font-size: calc((13px) * var(--txt, 1));
+  line-height: 1.55;
+}
+/* catalogos */
+html body #dlg.cat-dlg .preview-item {
+  min-height: 52px;
+  gap: 10px;
+}
+html body #dlg.cat-dlg .preview-name {
+  font-size: calc((14px) * var(--txt, 1));
+}
+html body #dlg.cat-dlg :is(.gear-icon, .preview-badge) {
+  box-sizing: border-box;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  display: inline-grid;
+  place-items: center;
+}
+html body #dlg.cat-dlg .preview-badge {
+  border-radius: var(--r-ctrl);
+}
+html body #dlg.cat-dlg .cat-top .cat-categories.cat-categories {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html body #dlg.cat-dlg .cat-top .cat-categories.cat-categories > button.mini-btn {
+  grid-column: auto;
+  min-width: 0;
+  padding-inline: 2px;
+  font-size: calc((10px) * var(--txt, 1));
+  letter-spacing: 0;
+}
+@media (max-width: 359px) {
+  html body #dlg.cat-dlg .cat-top .cat-categories.cat-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* alinhamento: nomes na mesma coluna, filtros de largura igual, anotacoes no padrao dos cartoes */
+html body #dlg.cat-dlg .preview-name:has(.gear-icon) {
+  column-gap: 10px;
+}
+html body #dlg.cat-dlg .cat-top :is(.cat-subs, #ppChips) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: none;
+}
+html body #dlg.cat-dlg .cat-top :is(.cat-subs, #ppChips) > button.mini-btn {
+  grid-column: auto;
+  min-width: 0;
+  width: 100%;
+  padding-inline: 2px;
+  font-size: calc((10px) * var(--txt, 1));
+  letter-spacing: 0;
+}
+html body #app .col-right .anot-card .item-top.xp-head {
+  box-sizing: border-box;
+  min-height: 60px;
+  height: auto;
+  padding: 8px 4px 8px 12px;
+  gap: 10px;
+  display: flex;
+  align-items: center;
+}
+html body #app .col-right .anot-card .item-top h4 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: calc((15px) * var(--txt, 1));
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+html body #app .col-right .anot-card .item-top::before {
+  content: "\270E";
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: var(--r-ctrl);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  font-size: calc((18px) * var(--txt, 1));
+}
+html body #app .col-right .anot-card {
+  border-radius: var(--r-panel);
+}
+html body #app .col-right .anot-card .xp-pad {
+  padding: 10px 12px 12px;
+  gap: 10px;
+}
+html body #app .col-right .anot-card .rit-actions {
+  border-top: 0;
+  margin: 0;
+  padding-top: 0;
+  gap: 8px;
+}
+html body #app .col-right .anot-card .rit-actions > span {
+  display: none;
+}
+html body #app .col-right .anot-card .rit-actions > .mini-btn {
+  flex: 1 1 0;
+  min-height: 44px;
+}
+html body #app .col-right .anot-card .anot-desc {
+  font-size: calc((13px) * var(--txt, 1));
+  line-height: 1.55;
+}
+html body #app .col-right .cb-blk[data-blk="alist"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html body #app .col-right .cb-blk[data-blk="alist"] > * {
+  margin-block: 0;
+}
+/* botoes de usar: mesmas medidas das abas (moldura 44px, botao 36px) */
+html body #app .col-right :is(.hab2, .wp-card, .inv-card) .use-grid {
+  box-sizing: border-box;
+  gap: 0;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--r-panel);
+  background: rgba(255, 255, 255, 0.047);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html body #app .col-right :is(.hab2, .wp-card, .inv-card) button.use-btn.use-btn.use-btn {
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-ctrl);
+  box-shadow: none;
+  clip-path: none;
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+  font: 700 calc(11px * var(--txt, 1)) / 1.2 var(--f-title);
+  letter-spacing: -0.165px;
+  text-transform: uppercase;
+  text-align: center;
+}
+html
+  body
+  #app
+  .col-right
+  :is(.hab2, .wp-card, .inv-card)
+  .use-grid
+  > button.use-btn
+  + button.use-btn {
+  margin-left: 3px;
+}
+html
+  body
+  #app
+  .col-right
+  :is(.hab2, .wp-card, .inv-card)
+  button.use-btn.use-btn.use-btn
+  :is(b, em) {
+  color: inherit;
+  font: inherit;
+  margin: 0;
+  white-space: nowrap;
+}
+html
+  body
+  #app
+  .col-right
+  :is(.hab2, .wp-card, .inv-card)
+  button.use-btn.use-btn.use-btn:is(:disabled, [aria-disabled="true"]) {
+  background: transparent;
+  color: var(--muted);
+  opacity: 1;
+}
+html
+  body
+  #app
+  .col-right
+  :is(.hab2, .wp-card, .inv-card)
+  .wp-ammo
+  > button.use-btn.use-btn.use-btn.use-btn {
+  height: 36px;
+  min-height: 36px;
+  margin: 4px;
+  padding: 0 14px;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.047),
+    0 0 0 4px rgba(255, 255, 255, 0.09);
+}
+html body #app .col-right :is(.hab2, .wp-card, .inv-card) button.use-btn:active:not(:disabled) {
+  opacity: 0.7;
+}
+/* Grimorio: cada ritual com o fundo do seu elemento */
+html body #dlg.cat-dlg .preview-card:has(.preview-element[alt="Sangue"]) {
+  background: #4d0d0b;
+}
+html body #dlg.cat-dlg .preview-card:has(.preview-element[alt="Morte"]) {
+  background: #0b0b0c;
+}
+html body #dlg.cat-dlg .preview-card:has(.preview-element[alt="Energia"]) {
+  background: #1d0733;
+}
+html body #dlg.cat-dlg .preview-card:has(.preview-element[alt="Conhecimento"]) {
+  background: #241804;
+}
+html body #dlg.cat-dlg .preview-card:has(.preview-element[alt="Medo"]) {
+  background: #11161d;
+}
+html body #dlg.cat-dlg .preview-card:has(.preview-element) .preview-row > button {
+  background: transparent;
+}
+html body #dlg.cat-dlg .preview-card:has(.preview-element) .preview-name {
+  text-shadow:
+    0 1px 3px #000,
+    0 0 8px #000;
+}
+html body #dlg.cat-dlg .preview-card:has(.preview-element) .preview-badge {
+  background: #0009;
+  text-shadow: none;
+}
+html body #dlg.cat-dlg .preview-card:has(.preview-element) .preview-element {
+  filter: drop-shadow(0 1px 3px #000);
+}
+html body #dlg.cat-dlg .preview-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 54px;
+}
+
+
+html
+  body
+  :is(#app, #dlg)
+  :is(.use-btn, .cast-btn, .mini-btn[data-a="cast"], .mini-btn[data-a="cast-old"]) {
+  border: 0 !important;
+  border-radius: 7px !important;
+  clip-path: none !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+  font-family: var(--f-title) !important;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+html
+  body
+  :is(#app, #dlg)
+  :is(.use-btn, .cast-btn, .mini-btn[data-a="cast"], .mini-btn[data-a="cast-old"])
+  :is(b, em) {
+  font-family: var(--f-title) !important;
+  color: inherit !important;
+}
+html
+  body
+  :is(#app, #dlg)
+  :is(.use-btn, .cast-btn, .mini-btn[data-a="cast"], .mini-btn[data-a="cast-old"]):not(
+    [class*="el-"]
+  ) {
+  background: var(--tab-active-bg) !important;
+  color: var(--tab-active-fg) !important;
+}
+html
+  body
+  :is(#app, #dlg)
+  :is(.use-btn, .cast-btn, .mini-btn[data-a="cast"], .mini-btn[data-a="cast-old"])[class*="el-"] {
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+html
+  body
+  :is(#app, #dlg)
+  :is(.use-btn, .cast-btn, .mini-btn[data-a="cast"], .mini-btn[data-a="cast-old"]):not(
+    [class*="el-"]
+  ):is(:disabled, .low) {
+  background: rgba(255, 255, 255, 0.047) !important;
+  color: var(--muted) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: none !important;
+}
+html
+  body
+  :is(#app, #dlg)
+  :is(.use-btn, .cast-btn, .mini-btn[data-a="cast"], .mini-btn[data-a="cast-old"]):hover:not(
+    :is(:disabled, .low)
+  ) {
+  filter: brightness(0.92);
+}
+html
+  body
+  :is(#app, #dlg)
+  :is(
+    .use-btn,
+    .cast-btn,
+    .mini-btn[data-a="cast"],
+    .mini-btn[data-a="cast-old"]
+  )[class*="el-"]:hover:not(:is(:disabled, .low)) {
+  filter: brightness(1.25);
+}
+html
+  body
+  :is(#app, #dlg)
+  :is(.use-btn, .cast-btn, .mini-btn[data-a="cast"], .mini-btn[data-a="cast-old"]):focus-visible {
+  outline: 2px solid var(--tab-active-bg);
+  outline-offset: 2px;
+}
