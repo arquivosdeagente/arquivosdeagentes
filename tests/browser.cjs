@@ -62,6 +62,9 @@ async function run() {
         case 'op_account_read':
           data = await sql('select public.op_account_read() data');
           break;
+        case 'op_account_live':
+          data = await sql('select public.op_account_live($1,$2,$3,$4) data', body.expected_version, body.payload, body.parcial, body.resumos);
+          break;
         case 'op_account_save':
           data = await sql(
             'select public.op_account_save($1,$2) data',

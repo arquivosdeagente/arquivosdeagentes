@@ -410,3 +410,5 @@ html body dialog.editor-mesa[open] header button.primary {
   color: var(--tab-active-fg, #111);
   background: var(--tab-active-bg, #eee);
 }
+
+#portal #panel.painel-mesa .conteudo-equipe { display: contents; }

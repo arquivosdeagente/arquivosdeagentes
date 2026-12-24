@@ -39,7 +39,107 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     agente: "Confira o agente escolhido.",
     sincronizar: "A ficha precisa estar salva na conta. Confira a sincronização em Minha conta.",
   };
+  // A conexão pertence à aba Equipe. Se o WebSocket falhar, a consulta
+  // periódica mantém a mesa atualizada até a reconexão.
+  let pararEquipe;
+  painel.addEventListener("close", () => pararEquipe?.());
+  function acompanharEquipe() {
+    const origem = fonte,
+      id = mesa.id,
+      db = estado().db;
+    const raiz = painel.querySelector(".mesa");
+    let canal,
+      timer,
+      emCurso = false,
+      pendente = false,
+      conectado = false,
+      encerrado = false;
+    const ativa = () => !encerrado && painel.open && raiz.isConnected && fonte === origem;
+    const agendar = (ms = 100) => {
+      if (!ativa()) return;
+      clearTimeout(timer);
+      timer = setTimeout(buscar, ms);
+    };
+    const voltar = () => {
+      if (!document.hidden) agendar(0);
+    };
+    pararEquipe = () => {
+      encerrado = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", voltar);
+      window.removeEventListener("online", voltar);
+      if (canal) db.removeChannel(canal);
+      pararEquipe = null;
+    };
+    const ocupada = () => raiz.inert || document.querySelector(".editor-mesa[open]");
+    async function buscar() {
+      if (!ativa() || document.hidden) return;
+      if (emCurso) {
+        pendente = true;
+        return;
+      }
+      if (ocupada()) return agendar(1200);
+      emCurso = true;
+      try {
+        const nova = await origem.executar("abrir", { id });
+        if (!ativa()) return;
+        if (ocupada() || nova.version < mesa.version) {
+          pendente = true;
+          return;
+        }
+        const aviso = raiz.querySelector(".estado-equipe");
+        if (aviso) aviso.textContent = "Atualização automática";
+        if (nova.archived || nova.retomar) return atualizar(nova, "agentes");
+        if (JSON.stringify(nova) === JSON.stringify(mesa)) return;
+        const anterior = mesa.members.find((m) => m.me);
+        const atual = nova.members.find((m) => m.me);
+        const recarregar = JSON.stringify(anterior?.agents) !== JSON.stringify(atual?.agents);
+        mesa = nova;
+        const bloco = raiz.querySelector(".conteudo-equipe");
+        const convite = bloco.querySelector("details[open]");
+        const foco = bloco.contains(document.activeElement) && document.activeElement.dataset.mesa;
+        const scroll = painel.scrollTop;
+        bloco.innerHTML = equipe();
+        raiz.querySelector(".identidade strong").textContent = mesa.title;
+        if (convite) bloco.querySelector("details")?.setAttribute("open", "");
+        if (foco)
+          bloco.querySelector('[data-mesa="' + CSS.escape(foco) + '"]')?.focus({ preventScroll: true });
+        painel.scrollTop = scroll;
+        if (recarregar) await arquivo.atualizarConta(origem.conta);
+      } catch (e) {
+        if (!ativa()) return;
+        if (e.code === "42501") {
+          mostrar(botao("lista", "Voltar às campanhas"));
+          erro("Você não tem mais acesso a esta campanha.");
+          return;
+        }
+        raiz.querySelector(".estado-equipe").textContent = "Reconectando…";
+        conectado = false;
+      } finally {
+        emCurso = false;
+        agendar(pendente ? 100 : conectado ? 25000 : 2200);
+        pendente = false;
+      }
+    }
+    document.addEventListener("visibilitychange", voltar);
+    window.addEventListener("online", voltar);
+    try {
+      canal = db.channel("equipe-" + id + "-" + tela);
+      canal
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "op_mesa_eventos", filter: "campanha=eq." + id },
+          () => agendar(),
+        )
+        .subscribe((status) => {
+          conectado = status === "SUBSCRIBED";
+          agendar();
+        });
+    } catch {}
+    agendar(0);
+  }
   function mostrar(html) {
+    pararEquipe?.();
     tela++;
     abrir("Campanhas", `<div class="mesa">${html}</div>`);
     painel.classList.add("painel-mesa");
@@ -172,13 +272,20 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
           `<button type="button" data-mesa="${id}" aria-pressed="${aba === id}">${label}</button>`,
       )
       .join("");
+    const aoVivo = aba === "agentes" && fonte.conta && !mesa.archived;
     const conteudo = aba === "agenda" ? agenda() : aba === "agentes" ? equipe() : detalhes();
     mostrar(
-      linha(voltar(), botao("atualizar:" + aba, "Atualizar", "texto")) +
+      linha(
+        voltar(),
+        aoVivo
+          ? '<small class="estado-equipe">Atualização automática</small>'
+          : botao("atualizar:" + aba, "Atualizar", "texto"),
+      ) +
         `<div class="identidade"><small>${mesa.owner ? "Mestre" : "Jogador"} · ${mesa.archived ? "Arquivada" : fonte.conta ? "Mesa online" : "Neste navegador"}</small>
        <strong>${esc(mesa.title)}</strong></div>
-      <div class="abas" role="group" aria-label="Seções da campanha">${abas}</div>${conteudo}`,
+      <div class="abas" role="group" aria-label="Seções da campanha">${abas}</div>${aoVivo ? `<div class="conteudo-equipe">${conteudo}</div>` : conteudo}`,
     );
+    if (aoVivo) acompanharEquipe();
   }
   function agenda() {
     const itens = mesa.agenda
@@ -251,6 +358,15 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       stats: recursos.map(([k, n]) => n + " " + (a.cur?.[k] ?? limites[k]) + "/" + limites[k]).join(" · "),
     };
   }
+  arquivo.resumosMesa = (slots) => {
+    const dados = Object.create(null);
+    for (const item of slots) {
+      try {
+        dados[item.id] = resumo(item);
+      } catch {}
+    }
+    return dados;
+  };
   function convite() {
     if (!fonte.conta || !mesa.owner || mesa.archived) return "";
     return mesa.invite
@@ -288,8 +404,8 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       ${barras(a.stats)}
       ${editar ? botao("ficha:" + i, "Editar ficha " + icone("arrow"), "primary") : ""}
       ${proprio ? botao("propria:" + j, "Abrir ficha " + icone("arrow"), "primary") : ""}
-      ${proprio && !m.owner ? (m.edicao ? ajuda("O mestre pode editar a ficha original. Desvincule para encerrar o acesso.") : ajuda("Ficha indisponível. Verifique a sincronização e atualize o resumo.")) : ""}
-      ${proprio ? linha(botao("vincular:" + j, "Atualizar resumo", "texto"), botao("retirar:" + j, "Desvincular", "texto")) : ""}
+      ${proprio && !m.owner ? (m.edicao ? ajuda("O mestre pode editar a ficha original. Desvincule para encerrar o acesso.") : ajuda("Ficha indisponível. Verifique a sincronização ou troque de ficha.")) : ""}
+      ${proprio ? linha(botao("vincular:" + j, fonte.conta ? "Trocar ficha" : "Atualizar resumo", "texto"), botao("retirar:" + j, "Desvincular", "texto")) : ""}
       ${!mesa.archived && mesa.owner && !m.me && !m.edicao ? "<small>Somente resumo · Aguardando a entrada do jogador ou a atualização da ficha.</small>" : ""}
     </article>`;
   }
@@ -315,7 +431,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       "</div>" +
       ajuda(
         fonte.conta
-          ? "Use Atualizar resumo após editar sua ficha. Quando o mestre salva, o resumo muda automaticamente."
+          ? "As fichas da equipe são atualizadas automaticamente após cada salvamento."
           : "Use Atualizar resumo após editar sua ficha.",
       )
     );
@@ -368,7 +484,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       <label>Escolha sua ficha<select name="ref">${opcoes.join("")}</select></label>
       <div class="bloco" id="previa-agente"></div>
       ${ajuda(!fonte.conta ? "Esta ficha fica neste navegador." : mesa.owner ? "Os jogadores verão apenas este resumo." : "O mestre poderá editar a ficha original selecionada. Se você trocar de ficha, o acesso à anterior termina. Os demais jogadores verão apenas o resumo.")}
-      ${salvar(i === undefined ? "Vincular agente" : "Atualizar resumo")}</form>`,
+      ${salvar(i === undefined ? "Vincular agente" : fonte.conta ? "Trocar ficha" : "Atualizar resumo")}</form>`,
     );
     const selecao = painel.querySelector("[name=ref]");
     selecao.onchange = () => {

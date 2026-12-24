@@ -117,15 +117,18 @@ function iniciarConta({ B, re }) {
       : { meta: t, order: s, updates: i };
   }
   async function Od(e, a, o, t) {
-    let r = () => e("save", { expected_version: a, archive_data: t });
+    const enviar = (payload, parcial) => e("live", {
+      expected_version: a, payload, parcial, resumos: B.resumosMesa(t.slots),
+    });
+    let r = () => enviar(t, false);
     if (!a || !o) return r();
     let s = Vl(o, t);
     if (!s) return { version: a };
     if (s.order.every((i) => s.updates[i]?.set.id === i) || JSON.stringify(s).length > 55e5) return r();
     try {
-      return await e("delta", { expected_version: a, changes: s });
+      return await enviar(s, true);
     } catch (i) {
-      if (i?.code !== "PGRST202") throw i;
+      if (!["PGRST202","42883"].includes(i?.code)) throw i;
       return r();
     }
   }

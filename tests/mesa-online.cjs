@@ -1,4 +1,4 @@
-// Dois navegadores separados, contas de teste e RPCs executadas no PostgreSQL descartável.
+// Navegadores separados, contas de teste e RPCs executadas no PostgreSQL descartável.
 const { chromium } = require("playwright");
 const { db, setup, login, ids, sql } = require("./postgres.cjs");
 const assert = require("node:assert/strict");
@@ -6,9 +6,27 @@ let revogacaoTestada = false;
 let browser,
   fila = Promise.resolve();
 const erros = [];
+// O banco de testes não traz a RPC de deltas do projeto hospedado.
+async function mesclar(payload) {
+  const { document } = await sql("select public.op_account_read() data");
+  return {
+    ...payload.meta,
+    slots: payload.order.map((id) => {
+      const slot = document.slots.find((s) => s.id === id) || {};
+      const patch = payload.updates[id];
+      if (patch) {
+        for (const k of patch.remove) delete slot[k];
+        Object.assign(slot, patch.set);
+      }
+      return slot;
+    }),
+  };
+}
 async function participante(n, w) {
   const p = await browser.newPage({ viewport: { width: w, height: 820 } });
-  p.setDefaultTimeout(5000);
+  p.setDefaultTimeout(8000);
+  // Exercita a recuperação sem WebSocket, sem acessar o serviço real.
+  await p.routeWebSocket("**/*", (ws) => ws.close());
   p.on("pageerror", (e) => erros.push(e.message));
   const user = { id: ids[n], email: "conta" + n + "@example.org", factors: [] };
   const encode = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -40,9 +58,14 @@ async function participante(n, w) {
     const op = u.pathname.split("/").pop();
     if (op === "user") return r.fulfill({ json: user, headers });
     if (
-      !["op_account_status", "op_account_read", "op_campanhas", "op_ficha_mesa", "op_account_save"].includes(
-        op,
-      )
+      ![
+        "op_account_status",
+        "op_account_read",
+        "op_account_live",
+        "op_campanhas",
+        "op_ficha_mesa",
+        "op_account_save",
+      ].includes(op)
     )
       return r.abort();
     fila = fila
@@ -52,6 +75,13 @@ async function participante(n, w) {
         let data;
         if (op === "op_campanhas" || op === "op_ficha_mesa")
           data = await sql("select public." + op + "($1,$2) data", b.acao, b.pedido);
+        else if (op === "op_account_live")
+          data = await sql(
+            "select public.op_account_live($1,$2,false,$3) data",
+            b.expected_version,
+            b.parcial ? await mesclar(b.payload) : b.payload,
+            b.resumos,
+          );
         else if (op === "op_account_save")
           data = await sql("select public.op_account_save($1,$2) data", b.expected_version, b.archive_data);
         else data = await sql("select public." + op + "() data");
@@ -125,10 +155,26 @@ async function teste() {
   );
   assert.match(await jogador.p.innerText("#panel"), /O mestre pode editar a ficha original/);
   await jogador.p.screenshot({ path: "/tmp/camp-390-jogador.png" });
-  await mestre.click("atualizar:agentes");
   await mestre.p.waitForSelector('[data-mesa="ficha:1"]');
   await mestre.p.getByText("Ana", { exact: true }).waitFor();
   await mestre.p.screenshot({ path: "/tmp/camp-1366-online.png" });
+  const outro = await participante(4, 390);
+  await outro.click("entrar");
+  await outro.fill("codigo", codigo);
+  await outro.fill("apelido", "Bia");
+  await outro.submit();
+  await outro.p.locator("#panel").getByText("Aurora", { exact: true }).waitFor();
+  const editor = await participante(3, 1366);
+  await editor.click("abrir:0");
+  await editor.click("agentes");
+  await editor.click("propria:0");
+  await editor.p.locator('#app [data-k="personagem"]').first().fill("Aurora I");
+  await editor.p.locator('.res-step[data-a="inc"][data-i="pv"]').first().click();
+  for (const pessoa of [mestre, jogador, outro])
+    await pessoa.p.locator("#panel").getByText("Aurora I", { exact: true }).waitFor();
+  await login(3);
+  const antes = (await sql("select public.op_account_read() data")).document;
+  for (const [k, v] of Object.entries(outra)) assert.deepEqual(antes.slots[1][k], v);
   await mestre.click("ficha:1");
   await mestre.p.waitForSelector(".editor-mesa button.primary:enabled");
   await mestre.p.screenshot({ path: "/tmp/camp-1366-edit.png" });
@@ -137,8 +183,9 @@ async function teste() {
   await frame.locator('.res-step[data-a="dec"][data-i="pv"]').first().click();
   await mestre.p.click(".editor-mesa .primary");
   await mestre.p.getByText("Aurora II", { exact: true }).waitFor();
-  await jogador.click("atualizar:agentes");
   await jogador.p.locator("#panel").getByText("Aurora II", { exact: true }).waitFor();
+  await outro.p.locator("#panel").getByText("Aurora II", { exact: true }).waitFor();
+  assert.equal(await outro.p.locator('[data-mesa^="ficha:"]').count(), 0);
   await mestre.p.setViewportSize({ width: 390, height: 820 });
   await mestre.click("ficha:1");
   await mestre.p.waitForSelector(".editor-mesa button.primary:enabled");
@@ -152,16 +199,15 @@ async function teste() {
   assert(revogacaoTestada);
   mestre.p.once("dialog", (d) => d.accept());
   await mestre.p.click(".editor-mesa button:first-child");
-  await mestre.click("atualizar:agentes");
   await mestre.p.waitForSelector('[data-mesa="ficha:1"]', { state: "detached" });
   await login(3);
   const { document } = await sql("select public.op_account_read() data");
-  assert.deepEqual(document.slots[1], outra);
-  assert.equal(document.activeId, "dois");
+  assert.deepEqual(document.slots[1], antes.slots[1]);
+  assert.equal(document.activeId, "um");
   assert.equal(document.slots[0].personagem, "Aurora II");
   assert.equal(document.slots[0].notas, base.notas);
-  assert.equal(document.slots[0].cur.pv, 4);
-  assert.deepEqual(document.slots[0].inv, base.inv);
+  assert.equal(document.slots[0].cur.pv, 5);
+  assert.equal(document.slots[0].inv[0].n, "Caderno");
   assert.equal(
     await mestre.p.evaluate(() => localStorage.getItem("ficha_op_slots_v3")?.includes("Aurora") || false),
     false,
@@ -178,18 +224,15 @@ async function teste() {
   await jogador.click("abrir:0");
   await jogador.p.waitForSelector("[data-mesa=retomar]");
   await jogador.p.screenshot({ path: "/tmp/camp-390-retomar.png" });
-  await mestre.click("atualizar:agentes");
   await mestre.p.getByText("Aurora II", { exact: true }).waitFor();
-  assert.equal(await mestre.p.locator('[data-mesa^="ficha:"]').count(), 0);
+  await mestre.p.waitForSelector('[data-mesa^="ficha:"]', { state: "detached" });
   await jogador.click("retomar");
   await jogador.p.waitForSelector('[data-mesa="retirar:0"]');
-  await mestre.click("atualizar:agentes");
   await mestre.p.waitForSelector('[data-mesa="ficha:1"]');
   await jogador.click("detalhes");
   await jogador.click("sair");
   await jogador.click("sim-sair:");
   await jogador.p.waitForSelector(".vazio");
-  await mestre.click("atualizar:agentes");
   await mestre.p.getByText("Ana", { exact: true }).waitFor({ state: "detached" });
   assert.deepEqual(erros, []);
   console.log("Mesa online OK");

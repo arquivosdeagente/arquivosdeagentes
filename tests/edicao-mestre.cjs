@@ -58,7 +58,15 @@ async function testar() {
     mesa(4, "agentes", { version: await versao(), agentes: [resumo], membro }),
     /sincronizar/,
   );
+  const evento = () => sql("select revisao as data from public.op_mesa_eventos where campanha=$1", id);
+  await login(5);
+  assert.equal(await evento(), undefined);
+  await login(3);
+  const revisao = await evento();
+  assert(revisao);
+  await negar(sql("update public.op_mesa_eventos set revisao=gen_random_uuid()"));
   await vincular([resumo]);
+  assert.notEqual(await evento(), revisao);
   await negar(ficha(2, "autorizar", { conta: ids[3], ref: base.id, version: await versao() }));
   assert.deepEqual(await ficha(2, "permissoes"), [membro]);
   assert.deepEqual(await ficha(4, "permissoes"), []);
