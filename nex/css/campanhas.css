@@ -734,33 +734,7 @@ html body #portal #campanhas {
     margin: 0;
   }
   & .mensagens-mesa legend { padding: 0 0 8px; font: var(--font-label); width: 100%; }
-  & .mesa fieldset label {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    justify-content: space-between;
-    padding: 9px 12px;
-    min-height: 44px;
-    background: var(--bg-ctrl);
-    border: var(--bd-soft);
-    border-radius: var(--r-ctrl);
-    cursor: pointer;
-    text-align: left;
-  }
-  & .mesa fieldset label:has(:checked) {
-    border-color: var(--accent-hi);
-    background: var(--accent-soft);
-  }
-  & .mesa fieldset input[type=checkbox] {
-    appearance: auto;
-    flex: none;
-    width: 18px;
-    height: 18px;
-    min-height: 0;
-    accent-color: var(--text);
-    padding: 0;
-    margin: 0;
-  }
+  & .mesa .csel-btn { justify-content: space-between; background: var(--bg-field); }
   & .mesa .mensagens-mesa [role=status] {
     float: right;
     font: var(--font-label);
@@ -841,5 +815,14 @@ html body #portal #campanhas {
   }
   @media (max-width: 370px) {
     & .mesa .abas:has(:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+}
+
+/* O menu compartilhado fica acima do portal, que usa z-index 550. */
+html body #cselMenu[aria-multiselectable="true"] {
+  z-index: 551;
+  & .csel-opt {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

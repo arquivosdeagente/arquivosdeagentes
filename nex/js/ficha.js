@@ -1850,6 +1850,7 @@
     options: o,
     variant: t = "csel-box",
     placeholder: r = "Selecionar...",
+    allLabel = null,
     onPick: s = null,
     label: i = "",
   }) {
@@ -1857,11 +1858,17 @@
       c = o.map((Q) => (typeof Q == "object" ? Q : { val: Q, label: String(Q) })),
       l = c.find((Q) => String(Q.val) === String(a)),
       u = l ? l.label : a ? String(a) : r;
-    Er[n] = { key: e, val: a, normOpts: c, onPick: s };
+    const config = { key: e, val: a, normOpts: c, onPick: s };
+    if (allLabel) {
+      c.unshift({ val: "", label: allLabel });
+      config.multi = { selected: new Set(), all: false, placeholder: r, label: i };
+    }
+    Er[n] = config;
+    const nomeAcessivel = allLabel ? i + ", " + u : i + " atual: " + u;
     let f = `<span class="csel-val">${x(u)}</span><span class="csel-arrow">&#9662;</span>`;
     return `
   <div class="csel ${t}" data-csel="${n}"${e ? ` data-field="${x(e)}"` : ""}>
-    <button type="button" class="csel-btn" data-a="csel" data-i="${n}" aria-haspopup="listbox" aria-controls="cselMenu" aria-expanded="false"${i ? ` aria-label="${x(i + " atual: " + u)}"` : ""}>
+    <button type="button" class="csel-btn" data-a="csel" data-i="${n}" aria-haspopup="listbox" aria-controls="cselMenu" aria-expanded="false"${i ? ` aria-label="${x(nomeAcessivel)}"` : ""}>
       ${e === "nex" ? `<span class="nex-chip">${f}</span>` : f}
     </button>
   </div>`;
@@ -1881,12 +1888,52 @@
   }
   function oe() {
     let e = v("#cselMenu");
+    if (e?.hasAttribute("aria-multiselectable")) {
+      e.removeAttribute("aria-multiselectable");
+      e.setAttribute("aria-label", "Opções");
+      e.replaceChildren();
+    }
     (e && e.parentElement !== document.body && document.body.appendChild(e),
       e && e.classList.remove("show"),
       document.querySelectorAll(".csel.open").forEach((a) => {
         (a.classList.remove("open"), a.querySelector(".csel-btn")?.setAttribute("aria-expanded", "false"));
       }),
       (oa = null));
+  }
+  function opcaoMarcada(config, opcao) {
+    const multi = config.multi;
+    if (!multi) return String(opcao.val) === String(config.val);
+    return opcao.val === "" ? multi.all : multi.selected.has(opcao.val);
+  }
+  function textoOpcao(opcao, marcada) {
+    return `<span>${x(opcao.label)}</span>${marcada ? '<span aria-hidden="true">✓</span>' : ""}`;
+  }
+  function alternarOpcao(id, config, valor) {
+    const botao = document.querySelector(`[data-csel="${id}"] .csel-btn`);
+    if (!botao || oa !== id) return oe();
+    const { multi, normOpts } = config;
+    // Marcar cada nome individualmente mantém o envio restrito a esses IDs.
+    if (valor === "") {
+      multi.all = !multi.all;
+      multi.selected = new Set(multi.all ? normOpts.slice(1).map(o => o.val) : []);
+    } else {
+      multi.all = false;
+      if (!multi.selected.delete(valor)) multi.selected.add(valor);
+    }
+    Vs().querySelectorAll(".csel-opt").forEach((el, indice) => {
+      const opcao = normOpts[indice];
+      const marcada = opcaoMarcada(config, opcao);
+      if (el.classList.contains("sel") === marcada) return;
+      el.classList.toggle("sel", marcada);
+      el.setAttribute("aria-selected", String(marcada));
+      el.innerHTML = textoOpcao(opcao, marcada);
+    });
+    const nomes = normOpts.filter(o => multi.selected.has(o.val)).map(o => o.label);
+    const resumo = multi.all ? normOpts[0].label : nomes.length > 2
+      ? nomes.length + " selecionados" : nomes.join(", ") || multi.placeholder;
+    botao.querySelector(".csel-val").textContent = resumo;
+    botao.setAttribute("aria-label", multi.label + ", " + (multi.all ? resumo : nomes.join(", ") || resumo));
+    botao.dispatchEvent(new Event("input", { bubbles: true }));
   }
   function cn(e, a) {
     let o = Vs();
@@ -1897,20 +1944,20 @@
     oe();
     let t = Er[e];
     if (!t || !a) return;
-    ((oa = e),
-      a.closest(".csel")?.classList.add("open"),
-      a.setAttribute("aria-expanded", "true"),
-      (o.innerHTML = t.normOpts
-        .map(
-          (m) => `
-    <button type="button" role="option" aria-selected="${String(m.val) === String(t.val)}" class="csel-opt ${String(m.val) === String(t.val) ? "sel" : ""}" data-a="cselopt" data-i="${e}" data-l="${x(m.val)}">
-      <span>${x(m.label)}</span>
-      ${String(m.val) === String(t.val) ? "<span>✓</span>" : ""}
-    </button>
-  `,
-        )
-        .join("")),
-      o.classList.add("show"));
+    oa = e;
+    a.closest(".csel")?.classList.add("open");
+    a.setAttribute("aria-expanded", "true");
+    if (t.multi) {
+      o.setAttribute("aria-multiselectable", "true");
+      o.setAttribute("aria-label", t.multi.label);
+    }
+    o.innerHTML = t.normOpts.map(m => {
+      const marcada = opcaoMarcada(t, m);
+      return `<button type="button" role="option" aria-selected="${marcada}" class="csel-opt ${marcada ? "sel" : ""}" data-a="cselopt" data-i="${e}" data-l="${x(m.val)}">
+        ${textoOpcao(m, marcada)}
+      </button>`;
+    }).join("");
+    o.classList.add("show");
     let r = document.querySelector("#dlg[open], #cpDlg[open]");
     r
       ? o.parentElement !== r && r.appendChild(o)
@@ -1918,9 +1965,9 @@
     let s = a.getBoundingClientRect(),
       i = Math.max(...t.normOpts.map((m) => String(m.label).length));
     (o.classList.toggle("csel-perfil", a.closest(".id-fields") !== null),
-      o.classList.toggle("csel-compact", i <= 6),
-      o.classList.toggle("csel-medium", i > 6 && i <= 14),
-      (o.style.width = "max-content"),
+      o.classList.toggle("csel-compact", !t.multi && i <= 6),
+      o.classList.toggle("csel-medium", !t.multi && i > 6 && i <= 14),
+      (o.style.width = t.multi ? s.width + "px" : "max-content"),
       (o.style.minWidth = Math.min(s.width, window.innerWidth - 16) + "px"),
       (o.style.maxWidth = window.innerWidth - 16 + "px"));
     let n = Math.min(window.innerWidth - 16, Math.max(o.offsetWidth, s.width));
@@ -1943,7 +1990,10 @@
     return Er[e];
   }
   function _o(e) {
-    for (let a of e.querySelectorAll("[data-csel]")) delete Er[a.dataset.csel];
+    for (let a of e.querySelectorAll("[data-csel]")) {
+      if (oa === a.dataset.csel) oe();
+      delete Er[a.dataset.csel];
+    }
   }
   function Ct(e) {
     return Ca[e.classe]?.find((a) => a.n === "Versatilidade");
@@ -9849,6 +9899,7 @@
         if (!s) return oe();
         let i = s.normOpts.find((c) => String(c.val) === String(o)),
           n = i ? i.val : o;
+        if (s.multi) return alternarOpcao(a, s, n);
         if (((s.val = n), s.onPick)) {
           s.onPick(n);
           let c = document.querySelector(`[data-csel="${a}"] .csel-val`);
@@ -10903,6 +10954,11 @@
     });
     return;
   }
-  iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an });
+  const seletor = {
+    criar: he,
+    limpar: _o,
+    selecao: form => ln(form.querySelector("[data-csel]")?.dataset.csel)?.multi,
+  };
+  iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an, seletor });
   iniciarConta({ B, re });
 })();

@@ -1,4 +1,4 @@
-function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc, icone }) {
+function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc, icone, seletor }) {
   let fonte,
     mesa,
     lista,
@@ -20,7 +20,7 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
   const minhaEquipe = () => mesa.members.find((m) => m.me).agents;
   const arquivos = () => (!fonte.conta || estado().scope === fonte.conta ? arquivo.agents() : []);
   const jogadores = (n) => n === 1 ? "1 jogador" : n + " jogadores";
-  const recursos = recursosDaMesa({esc,botao,icone,ajuda,salvar});
+  const recursos = recursosDaMesa({esc,botao,icone,ajuda,salvar,seletor});
   const regra = "mestre-v1";
   const avisoEntrada = () => `<section class="bloco">
     <strong>Você entra como jogador</strong>
@@ -150,14 +150,14 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
       if (editor.open) return false;
     }
     const form = painel.querySelector(".mesa form");
-    return !form || (!form.dataset.alterado && !Array.from(form.elements).some((el) =>
-      el.type === "checkbox" ? el.checked !== el.defaultChecked :
+    return !form || (!form.dataset.alterado && !seletor.selecao(form)?.selected.size && !Array.from(form.elements).some((el) =>
       el.name === "fundo" ? el.value !== (mesa?.fundo || "") :
       el.matches("input, textarea") && el.value !== el.defaultValue
     )) || window.confirm("Descartar as alterações não salvas?");
   }
   function mostrar(html) {
     pararEquipe?.();
+    seletor.limpar(painel);
     tela++;
     painel.innerHTML = `<div class="mesa">${html}</div><p role="alert"></p>`;
     if (!painel.querySelector("h1")) {
@@ -179,9 +179,19 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     };
     raiz.onsubmit = (e) => {
       e.preventDefault();
-      const formData = new FormData(e.target);
-      const dados = Object.fromEntries(formData);
-      if (e.target.dataset.form === "mensagem") dados.destinos = formData.getAll("destinos");
+      const dados = Object.fromEntries(new FormData(e.target));
+      if (e.target.dataset.form === "mensagem") {
+        const { selected, all } = seletor.selecao(e.target);
+        if (!selected.size) {
+          const botao = e.target.querySelector(".csel-btn");
+          botao.setAttribute("aria-invalid", "true");
+          botao.focus();
+          erro(avisos.destinos);
+          return;
+        }
+        dados.todos = all;
+        dados.destinos = all ? [] : [...selected];
+      }
       for (const nome of ["title", "apelido", "codigo"]) {
         if (!(nome in dados)) continue;
         dados[nome] = dados[nome].trim();
@@ -562,7 +572,6 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     if (tipo === "mensagem" && gestao && fonte.conta) {
       const texto = campos.texto.trim();
       if (!texto) throw Error("mensagem");
-      if (!campos.todos && !campos.destinos.length) throw Error("destinos");
       return mudar("mensagem", {texto, todos: !!campos.todos, destinos: campos.destinos}, "mensagens").then(() => {
         painel.querySelector(".mensagens-mesa legend")?.insertAdjacentHTML("beforeend", '<span role="status">Mensagem enviada.</span>');
       });
@@ -751,6 +760,7 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     tela++;
     pararEquipe?.();
     painel.dispatchEvent(new Event("close"));
+    seletor.limpar(painel);
     painel.replaceChildren();
     mesa = lista = fonte = null;
     gestao = false;

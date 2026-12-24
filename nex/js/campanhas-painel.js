@@ -1,5 +1,5 @@
 // Funções de apresentação. Só o servidor define os recados que cada conta pode ler.
-function recursosDaMesa({ esc, botao, icone, ajuda, salvar }) {
+function recursosDaMesa({ esc, botao, icone, ajuda, salvar, seletor: menu }) {
   function aplicarFundo(el, imagem) {
     if (!el) return;
     const valida = /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(imagem);
@@ -169,8 +169,15 @@ function recursosDaMesa({ esc, botao, icone, ajuda, salvar }) {
     const enviar = grupo.length ? `<form data-form="mensagem" class="bloco">
       <h2>Nova mensagem</h2>
       <fieldset><legend>Destinatários</legend>
-        <label><input type="checkbox" name="todos">Toda a equipe</label>
-        ${grupo.map(m=>`<label><input type="checkbox" name="destinos" value="${esc(m.id)}">${esc(m.alias)}${m.agents.length ? " · "+esc(nomeJogador(m)) : ""}</label>`).join("")}
+        ${menu.criar({
+          label: "Destinatários",
+          placeholder: "Selecionar",
+          allLabel: "Todos",
+          options: grupo.map(m => ({
+            val: m.id,
+            label: m.alias + (m.agents.length ? " · " + nomeJogador(m) : ""),
+          })),
+        })}
       </fieldset>
       <label>Mensagem<textarea name="texto" maxlength="2000" rows="3" placeholder="Escreva para os jogadores selecionados…" required></textarea></label>
       ${salvar("Enviar mensagem")}
@@ -183,12 +190,6 @@ function recursosDaMesa({ esc, botao, icone, ajuda, salvar }) {
     prepararFundo(raiz, mesa?.fundo);
     const ordem = raiz.querySelector('[data-form="iniciativa"]');
     if (ordem) prepararOrdem(ordem);
-    const todos = raiz.querySelector('[name="todos"]');
-    if (todos) todos.onchange = () => {
-      for (const item of raiz.querySelectorAll('[name="destinos"]')) {
-        item.checked = item.disabled = todos.checked;
-      }
-    };
   }
   return { aplicarFundo, seletor, preparar, turnos, iniciativa, lerOrdem, recebidas, mensagens };
 }
