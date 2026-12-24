@@ -149,10 +149,10 @@ async function run() {
   await page.click('[data-mesa=nova]');
   await page.fill('#campanhas [name=title]', 'Operação');
   await page.fill('#campanhas [name=apelido]', 'Mestre');
-  await page.click('#campanhas form button');
+  await page.click('#campanhas form button[type=submit]');
   await page.click('[data-mesa=mestre]');
   await page.fill('#campanhas [name=notas]', 'Grupo Alfa');
-  await page.click('#campanhas form button');
+  await page.click('#campanhas form button[type=submit]');
   await page.getByText('Alterações salvas.', { exact: true }).waitFor();
   assert.equal(await page.inputValue('#campanhas [name=notas]'), 'Grupo Alfa');
   await page.click('.opcoes-mesa summary');

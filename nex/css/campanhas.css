@@ -31,24 +31,34 @@ html body #portal.em-campanhas {
 html body #portal #campanhas {
   max-width: 1100px;
   margin-inline: auto;
-  padding-block: clamp(18px, 3vw, 40px) 64px;
+  padding-block: clamp(12px, 1.4vw, 20px) 48px;
   min-height: calc(100dvh - 210px);
   & .mesa {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: var(--page-gap);
     overflow-wrap: anywhere;
     line-height: 1.45;
     font-size: calc(16px * var(--txt, 1));
   }
   & h1 {
     color: var(--text);
-    font: 400 calc(clamp(32px, 4vw, 50px) * var(--txt, 1)) / 1.15 var(--f-title);
+    font: 400 calc(clamp(29px, 3vw, 40px) * var(--txt, 1)) / 1.15 var(--f-title);
     margin: 0;
     max-width: none;
     text-align: left;
     outline: none;
     letter-spacing: normal;
+  }
+  & h1:has(.arq-sym) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  & h1 .arq-sym {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
   }
   & .trilha, & .topo-mesa, & .acesso-local {
     display: flex;
@@ -118,8 +128,8 @@ html body #portal #campanhas {
     width: 25px;
     height: 25px;
   }
-  & .mesa form:not([data-form="gestao"]), & .mesa:has(form:not([data-form="gestao"])),
-  & .mesa:has(> .bloco):not(:has(.equipe-mesa)) {
+  & .mesa:has(form:is([data-form="entrar"], [data-form="vincular"])),
+  & .mesa:has(> .bloco):not(:has(.topo-mesa)) {
     width: min(100%, 650px);
     margin-inline: auto;
   }
@@ -168,7 +178,7 @@ html body #portal #campanhas {
   & .mesa > [data-mesa=sair].texto {
     justify-self: end;
   }
-  & .mesa [data-form="gestao"] button[type=submit] {
+  & .mesa :is([data-form="gestao"], [data-form="dados"]) button[type=submit] {
     justify-self: end;
     padding-inline: 28px;
   }
@@ -177,32 +187,51 @@ html body #portal #campanhas {
   }
   & .mesa .abas {
     display: flex;
-    gap: 28px;
-    border-bottom: var(--bd-soft);
+    gap: 4px;
+    padding: 5px;
+    background: var(--bg-card);
+    border: var(--bd-soft);
+    border-radius: var(--r-panel);
   }
   & .mesa .abas button {
-    padding: 8px 2px;
-    border-radius: 0;
+    flex: 1;
+    min-height: 40px;
+    padding: 8px 4px;
     border: none;
-    background: none;
+    background: transparent;
     color: var(--soft-text);
-    font-size: calc(16px * var(--txt, 1));
-  }
-  & .mesa .abas button[aria-pressed="true"] {
-    color: var(--text);
-    box-shadow: inset 0 -2px var(--accent-hi);
+    font: var(--font-tab);
+    letter-spacing: var(--ls-tab);
+    text-transform: uppercase;
   }
   & .mesa .abas button:hover {
+    background: var(--bg-ctrl);
     color: var(--text);
+  }
+  & .mesa .abas button[aria-pressed="true"] {
+    color: var(--tab-active-fg);
+    background: var(--tab-active-bg);
   }
   & .area-equipe {
     display: grid;
     gap: 20px;
     align-items: start;
   }
-  & .mesa:has(.abas) .topo-mesa {
-    border-bottom: 0;
-    padding-bottom: 0;
+  & .topo-mesa:has(.identidade) {
+    padding: clamp(16px, 2vw, 26px);
+    border: var(--bd-soft);
+    border-radius: var(--r-panel);
+    background: var(--record-face);
+  }
+  & .mesa h2 {
+    font-size: calc(21px * var(--txt, 1));
+    gap: 12px;
+    margin: 0;
+  }
+  & .mesa .cabecalho h2 { flex: 1; }
+  & .mesa .identidade small, & .jogador small, & .estado-equipe {
+    font: var(--font-kicker);
+    letter-spacing: var(--ls-section);
   }
   & .mesa .convite-mesa summary {
     background: var(--bg-ctrl);
@@ -294,8 +323,10 @@ html body #portal #campanhas {
     width: 100%;
   }
   & .registro,
-  & .bloco {
-    padding: 18px;
+  & .bloco,
+  & .campos-mestre section {
+    padding: clamp(16px, 1.6vw, 22px);
+    box-shadow: var(--surface-line);
     border-radius: var(--r-panel);
     background: var(--record-face);
     border: var(--bd-soft);
@@ -323,21 +354,14 @@ html body #portal #campanhas {
     border-top: var(--bd-soft);
     padding-top: 12px;
   }
-  & .campos-mestre,
+  & .campos-mestre, & .mensagens-mesa, & .iniciativa-mesa {
+    display: grid;
+    gap: var(--page-gap);
+  }
   & .campos-mestre section {
     display: grid;
-    gap: 12px;
-  }
-  & .campos-mestre section {
+    gap: 14px;
     align-content: start;
-    padding: 16px;
-    border: var(--bd-soft);
-    border-radius: var(--r-panel);
-    background: var(--record-face);
-  }
-  & .campos-mestre small {
-    padding-bottom: 8px;
-    border-bottom: var(--bd-soft);
   }
   & .opcoes-mesa {
     border-top: var(--bd-soft);
@@ -351,8 +375,16 @@ html body #portal #campanhas {
     text-align: center;
   }
   @media (min-width: 800px) {
-    & .campos-mestre {
-      grid-template-columns: 1fr 1fr;
+    & .campos-mestre, & .mensagens-mesa, & .iniciativa-mesa {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .mensagens-mesa, & .iniciativa-mesa { align-items: start; }
+    & .iniciativa-mesa .ordem { grid-area: 1 / 2; }
+    & [data-form=dados] .fundo-campo {
+      grid-template-rows: 1fr auto auto;
+    }
+    & [data-form=dados] .fundo-campo:has(.previa-fundo[hidden]) {
+      grid-template-rows: 1fr auto;
     }
     & .campos-mestre section:last-child {
       grid-template-rows: auto 1fr;
@@ -445,7 +477,7 @@ html body #portal #campanhas {
     & .mesa .busca-mesa {
       max-width: none;
     }
-    & .mesa [data-form="gestao"] button[type=submit] {
+    & .mesa :is([data-form="gestao"], [data-form="dados"]) button[type=submit] {
       justify-self: stretch;
     }
   }
@@ -466,9 +498,7 @@ html body #portal #campanhas {
     & .bloco {
       padding: 14px;
     }
-    & .abas button {
-      font-size: calc(13px * var(--txt, 1));
-    }
+
   }
 }
 
@@ -517,9 +547,12 @@ html body #portal #campanhas:has(.equipe-mesa) {
     width: 36px;
     height: 36px;
   }
-  & .resumo:only-child {
-    padding: 0;
-    border: 0;
+  & .resumo {
+    padding: 14px 0 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    border-top: var(--bd-soft);
   }
   & .record-bars {
     display: grid;
@@ -649,3 +682,164 @@ html body dialog.editor-mesa[open] header button.primary {
 }
 
 #portal #campanhas .conteudo-equipe { display: contents; }
+
+/* O fundo escolhido pelo mestre só aparece atrás do título da campanha. */
+html body #portal #campanhas {
+  & .mesa [hidden] { display: none; }
+  & .mesa .com-fundo {
+    background: linear-gradient(95deg, #030303db, #05050566), var(--imagem-mesa) center / cover;
+    color: white;
+    border-radius: var(--r-panel);
+    border: var(--bd-soft);
+    text-shadow: 0 1px 4px black;
+  }
+  & .mesa .com-fundo :is(h1, b, small) { color: white; }
+  & .mesa .com-fundo button { text-shadow: none; }
+  & .mesa .registro.com-fundo:hover { border-color: var(--accent-hi); }
+  & .mesa .topo-mesa.com-fundo {
+    min-height: clamp(120px, 12vw, 164px);
+    padding: clamp(18px, 2.4vw, 30px);
+    justify-content: space-between;
+  }
+  & .fundo-campo, & .participantes, & .recado {
+    display: grid;
+    gap: 10px;
+  }
+  & .previa-fundo {
+    display: flex;
+    align-items: center;
+    min-height: 116px;
+    padding: 18px;
+    font: 22px/1.3 var(--f-title);
+    word-break: break-word;
+  }
+  & .fundo-campo p:empty, & .participantes:empty { display: none; }
+  & .fundo-campo:has(.previa-fundo[hidden]) .linha { align-items: stretch; }
+  & .mesa .fundo-campo:has([data-limpar][hidden]) [data-escolher] {
+    min-height: 78px;
+    border-style: dashed;
+    background: var(--bg-field);
+  }
+  & .mesa [data-form=dados] .fundo-campo:has(.previa-fundo[hidden]) [data-escolher] {
+    min-height: 130px;
+    flex-direction: column;
+  }
+  & .mesa .fundo-campo [data-escolher]:hover { border-color: var(--accent-hi); }
+  & .mensagens-mesa section { max-height: 65vh; overflow: auto; }
+  & .mensagens-mesa fieldset {
+    display: grid;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+  & .mensagens-mesa legend { padding: 0 0 8px; font: var(--font-label); width: 100%; }
+  & .mesa fieldset label {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    min-height: 44px;
+    background: var(--bg-ctrl);
+    border: var(--bd-soft);
+    border-radius: var(--r-ctrl);
+    cursor: pointer;
+    text-align: left;
+  }
+  & .mesa fieldset label:has(:checked) {
+    border-color: var(--accent-hi);
+    background: var(--accent-soft);
+  }
+  & .mesa fieldset input[type=checkbox] {
+    appearance: auto;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    accent-color: var(--text);
+    padding: 0;
+    margin: 0;
+  }
+  & .mesa .mensagens-mesa [role=status] {
+    float: right;
+    font: var(--font-label);
+    color: var(--soft-text);
+  }
+  & .recado { padding: 10px 0; gap: 6px; }
+  & .recado + .recado { border-top: var(--bd-soft); padding-top: 18px; }
+  & .recado .cabecalho { flex-wrap: wrap; gap: 6px; }
+  & .recado b { font: var(--font-label); }
+  & .recado time { font-size: 13px; color: var(--soft-text); }
+  & .anteriores[open] { max-height: 45vh; overflow: auto; }
+  & .ordem ol, & .acoes-turno {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  & .ordem li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    min-height: 46px;
+    border-radius: var(--r-ctrl);
+    background: var(--bg-ctrl);
+    border: var(--bd-soft);
+  }
+  & .ordem li b {
+    min-width: 3ch;
+    padding-right: 12px;
+    border-right: 1px solid currentColor;
+    text-align: center;
+    font: 18px/1.2 var(--f-num);
+  }
+  & .ordem li em {
+    font: var(--font-kicker);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-tab);
+    margin-left: auto;
+    flex: none;
+  }
+  & .ordem li[aria-current] {
+    color: var(--tab-active-fg);
+    background: var(--tab-active-bg);
+    font-weight: bold;
+  }
+  & .iniciativa-mesa ol { display: grid; grid-template-columns: minmax(0, 1fr); }
+  & .acoes-turno { justify-content: space-between; }
+  & .combatente {
+    display: grid;
+    grid-template-columns: 1fr 92px 36px;
+    align-items: center;
+    gap: 10px;
+    padding-left: 12px;
+    border: var(--bd-soft);
+    background: var(--bg-card);
+    border-radius: var(--r-ctrl);
+  }
+  & .combatente:has([data-retirar]) { padding-left: 0; }
+  & .combatente input[type=number] { text-align: center; font: 18px var(--f-num); }
+  & .combatente button.texto { width: 100%; font-size: 22px; }
+  @media (max-width: 799px) {
+    & .iniciativa-mesa .ordem:not(:has(ol)) { display: none; }
+    & .combatente { grid-template-columns: 1fr 74px 32px; gap: 6px; }
+    & .combatente input { padding-inline: 6px; }
+    & .mesa .topo-mesa.com-fundo { justify-content: center; }
+  }
+  @media (max-width: 500px) {
+    & .mesa .abas button { letter-spacing: 0; font-size: calc(11px * var(--txt, 1)); }
+    & .mesa .abas:has(:nth-child(4)) button { flex: auto; }
+    & .mesa .identidade small, & .ordem li em { font-size: calc(11px * var(--txt, 1)); }
+    & .ordem li { width: 100%; }
+    & .mesa .acoes-turno button { font-size: 12px; }
+    & .mesa h2 { font-size: calc(19px * var(--txt, 1)); }
+  }
+  @media (max-width: 370px) {
+    & .mesa .abas:has(:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+}
