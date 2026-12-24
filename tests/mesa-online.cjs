@@ -110,6 +110,8 @@ async function teste() {
   await jogador.click("entrar");
   await jogador.fill("codigo", codigo);
   await jogador.fill("apelido", "Ana");
+  assert.match(await jogador.p.innerText("#panel"), /Ao entrar, você concorda/);
+  await jogador.p.screenshot({ path: "/tmp/camp-390-regra.png" });
   await jogador.submit();
   await jogador.p.getByText("Oráculo", { exact: true }).waitFor();
   await jogador.click("detalhes");
@@ -117,13 +119,11 @@ async function teste() {
   await jogador.click("agentes");
   await jogador.click("vincular");
   await jogador.submit();
-  await jogador.p.waitForSelector("[data-mesa=autorizar]");
-  await mestre.click("atualizar:agentes");
-  await mestre.p.getByText("Aurora", { exact: true }).waitFor();
-  assert.equal(await mestre.p.locator('[data-mesa^="ficha:"]').count(), 0);
-  await jogador.click("autorizar");
-  await jogador.click("sim-autorizar:");
-  await jogador.p.waitForSelector("[data-mesa=bloquear]");
+  await jogador.p.waitForSelector('[data-mesa="retirar:0"]');
+  assert(
+    !/Autorizar mestre|Revogar acesso|Editar ficha|Agendar sessão/.test(await jogador.p.innerText("#panel")),
+  );
+  assert.match(await jogador.p.innerText("#panel"), /O mestre pode editar a ficha original/);
   await jogador.p.screenshot({ path: "/tmp/camp-390-jogador.png" });
   await mestre.click("atualizar:agentes");
   await mestre.p.waitForSelector('[data-mesa="ficha:1"]');
@@ -144,8 +144,9 @@ async function teste() {
   await mestre.p.waitForSelector(".editor-mesa button.primary:enabled");
   await mestre.p.screenshot({ path: "/tmp/camp-390-edit.png" });
   await frame.locator('#app [data-k="personagem"]').first().fill("Não salvar");
-  await jogador.click("bloquear");
-  await jogador.p.waitForSelector("[data-mesa=autorizar]");
+  await jogador.click("retirar:0");
+  await jogador.click("sim-retirar:0");
+  await jogador.p.waitForSelector("[data-mesa=vincular]");
   await mestre.p.click(".editor-mesa .primary");
   await mestre.p.getByText(/Acesso encerrado/).waitFor();
   assert(revogacaoTestada);
@@ -165,6 +166,25 @@ async function teste() {
     await mestre.p.evaluate(() => localStorage.getItem("ficha_op_slots_v3")?.includes("Aurora") || false),
     false,
   );
+  // Simula o vínculo anterior à migração no banco descartável.
+  await jogador.click("vincular");
+  await jogador.submit();
+  await jogador.p.waitForSelector('[data-mesa="retirar:0"]');
+  await db.query(
+    "update agentes_mesas.membros set entrada_com_edicao=null, edicao=null, concessao=null where conta=$1",
+    [ids[3]],
+  );
+  await jogador.click("lista");
+  await jogador.click("abrir:0");
+  await jogador.p.waitForSelector("[data-mesa=retomar]");
+  await jogador.p.screenshot({ path: "/tmp/camp-390-retomar.png" });
+  await mestre.click("atualizar:agentes");
+  await mestre.p.getByText("Aurora II", { exact: true }).waitFor();
+  assert.equal(await mestre.p.locator('[data-mesa^="ficha:"]').count(), 0);
+  await jogador.click("retomar");
+  await jogador.p.waitForSelector('[data-mesa="retirar:0"]');
+  await mestre.click("atualizar:agentes");
+  await mestre.p.waitForSelector('[data-mesa="ficha:1"]');
   await jogador.click("detalhes");
   await jogador.click("sair");
   await jogador.click("sim-sair:");

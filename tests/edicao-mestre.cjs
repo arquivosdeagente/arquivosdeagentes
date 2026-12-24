@@ -22,14 +22,20 @@ async function testar() {
   let id, membro;
   async function chamar(func, n, acao, args = {}) {
     await login(n, "aal1");
-    return sql("select public." + func + "($1,$2) data", acao, { conta: ids[n], id, membro, ...args });
+    return sql("select public." + func + "($1,$2) data", acao, {
+      conta: ids[n],
+      id,
+      membro,
+      regra: "mestre-v1",
+      ...args,
+    });
   }
   const ficha = (...a) => chamar("op_ficha_mesa", ...a);
   const mesa = (...a) => chamar("op_campanhas", ...a);
   const negar = async (p) => assert.rejects(p, { code: "42501" });
   const versao = async () => (await mesa(3, "abrir")).version;
   const vincular = async (agentes) => mesa(3, "agentes", { version: await versao(), agentes });
-  const autorizar = async () => ficha(3, "autorizar", { version: await versao(), ref: base.id });
+
   const salvar = async (v, slots) => {
     await login(3);
     return sql("select public.op_account_save($1,$2) data", v, { activeId: "outra", slots });
@@ -42,12 +48,18 @@ async function testar() {
   const codigo = (await mesa(2, "convidar", { version: 1 })).invite;
   membro = (await mesa(3, "entrar", { codigo, apelido: "Jogador" })).members.find((m) => m.me).id;
   await mesa(4, "entrar", { codigo, apelido: "Outro" });
-  await vincular([resumo]);
   await negar(ficha(2, "ler"));
-  await negar(ficha(2, "autorizar", { ref: base.id, version: await versao() }));
+  await negar(ficha(3, "autorizar", { ref: base.id, version: await versao() }));
+  await negar(ficha(3, "revogar"));
+  await negar(sql("select agentes_mesas.operar('listar',$1) data", { conta: ids[3] }));
+  await negar(sql("select agentes_mesas.ficha('autorizar',$1) data", { conta: ids[3] }));
+  await assert.rejects(vincular([{ ...resumo, ref: "inexistente" }]), /sincronizar/);
+  await assert.rejects(
+    mesa(4, "agentes", { version: await versao(), agentes: [resumo], membro }),
+    /sincronizar/,
+  );
+  await vincular([resumo]);
   await negar(ficha(2, "autorizar", { conta: ids[3], ref: base.id, version: await versao() }));
-  await assert.rejects(ficha(3, "autorizar", { ref: outra.id, version: await versao() }), /sincronizar/);
-  await autorizar();
   assert.deepEqual(await ficha(2, "permissoes"), [membro]);
   assert.deepEqual(await ficha(4, "permissoes"), []);
   await negar(ficha(4, "ler"));
@@ -70,26 +82,35 @@ async function testar() {
   await salvar(version, [outra, base]);
   await assert.rejects(ficha(2, "salvar", { ...antiga, resumo }), /conflito/);
   const vigente = await ficha(2, "ler");
-  await ficha(3, "revogar", { version: 1 });
-  await negar(ficha(2, "ler"));
-  await negar(ficha(2, "salvar", { ...vigente, resumo }));
-  await autorizar();
-  await negar(ficha(2, "salvar", { ...vigente, resumo }));
   await vincular([]);
+  await negar(ficha(2, "ler"));
+  await negar(ficha(2, "salvar", { ...vigente, resumo }));
   await vincular([resumo]);
-  await negar(ficha(2, "ler"));
-  await autorizar();
+  await negar(ficha(2, "salvar", { ...vigente, resumo }));
+  await vincular([{ ...resumo, ref: outra.id }]);
+  assert.deepEqual((await ficha(2, "ler")).ficha, outra);
+  await vincular([resumo]);
   await mesa(2, "salvar", { version: await versao(), dados: { ...dados, archived: true }, notas: "" });
-  await mesa(2, "salvar", { version: await versao(), dados, notas: "" });
   await negar(ficha(2, "ler"));
-  await autorizar();
+  await mesa(2, "salvar", { version: await versao(), dados, notas: "" });
+  // Como numa participação anterior à migração, o vínculo já existe sem a nova entrada.
+  const anterior = await mesa(3, "abrir");
+  assert.equal(anterior.retomar, true);
+  await negar(ficha(2, "ler"));
+  await mesa(2, "retomar", { membro, version: anterior.version });
+  await negar(ficha(2, "ler"));
+  await assert.rejects(mesa(3, "retomar", { version: anterior.version, regra: null }), /atualizar/);
+  await assert.rejects(mesa(3, "retomar", { version: anterior.version - 1 }), /conflito/);
+  await assert.rejects(vincular([resumo]), /atualizar/);
+  assert.equal((await mesa(3, "retomar", { version: anterior.version })).retomar, false);
+  assert.deepEqual((await ficha(2, "ler")).ficha, base);
   await salvar(3, [outra]);
   await salvar(4, [outra, base]);
   await negar(ficha(2, "ler"));
-  await autorizar();
+  await vincular([resumo]);
   await mesa(3, "sair", { version: await versao() });
   await negar(ficha(2, "ler"));
-  console.log("Consentimento, revogação, gravação isolada e conflitos OK");
+  console.log("Entrada, troca de ficha, mestre único, desvinculação e conflitos OK");
 }
 testar()
   .catch((e) => {

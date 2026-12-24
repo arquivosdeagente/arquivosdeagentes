@@ -21,7 +21,13 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
   const minhaEquipe = () => mesa.members.find((m) => m.me).agents;
   const arquivos = () => (!fonte.conta || estado().scope === fonte.conta ? arquivo.agents() : []);
   const opcoes = { agenda: "Sessões", agentes: "Equipe", detalhes: "Detalhes" };
+  const regra = "mestre-v1";
+  const avisoEntrada = () => `<section class="bloco">
+    <strong>Você entra como jogador</strong>
+    <p>Ao entrar, você concorda que o mestre poderá ver e editar a ficha original vinculada, inclusive imagens e anotações. As mudanças ficam salvas na sua conta.</p>
+    ${ajuda("Só o criador é mestre. Para encerrar o acesso, desvincule a ficha ou saia da campanha.")}</section>`;
   const avisos = {
+    atualizar: "Atualize o site e entre novamente na campanha.",
     conflito: "A campanha mudou em outra aba ou dispositivo. Copie seu texto antes de atualizar.",
     convite: "Convite inválido ou desativado. Peça um código atual ao mestre.",
     conta: "A conta mudou. Feche e abra Campanhas de novo.",
@@ -135,7 +141,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       voltar(mesa ? "detalhes" : "lista", mesa ? "Detalhes" : "Campanhas") +
         `<form data-form="dados">
       ${titulo("Nome da campanha", mesa?.title)}
-      ${!mesa && fonte.conta ? apelido() : ""}
+      ${!mesa && fonte.conta ? apelido() + ajuda("Você será o único mestre. Quem entrar por convite será jogador.") : ""}
       ${campo("Descrição da missão", "description", mesa?.description, 2000, 3)}
       <label>Jogadores e convidados<input name="players" maxlength="500" value="${esc(mesa?.players)}" placeholder="Nomes ou apelidos (opcional)"></label>
       ${mesa?.sessions ? campo("Registros anteriores", "sessions", mesa.sessions) : ""}
@@ -144,6 +150,22 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     );
   }
   function detalhe(aba = "agenda") {
+    // Participantes anteriores podem retirar o vínculo antes de entrar pela nova regra.
+    if (mesa.retomar && !mesa.owner && !mesa.archived) {
+      const agente = minhaEquipe()[0];
+      const mestre = mesa.members.find((m) => m.owner);
+      return mostrar(
+        voltar() +
+          `<div class="identidade"><strong>${esc(mesa.title)}</strong><small>Mestre · ${esc(mestre.alias)}</small></div>` +
+          avisoEntrada() +
+          (agente ? ajuda("Ficha vinculada · " + esc(agente.name)) : "") +
+          botao("retomar", "Entrar na campanha", "primary") +
+          linha(
+            agente ? botao("retirar:0", "Desvincular ficha") : "",
+            botao("sair", "Sair da campanha", "texto"),
+          ),
+      );
+    }
     const abas = Object.entries(opcoes)
       .map(
         ([id, label]) =>
@@ -266,9 +288,9 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       ${barras(a.stats)}
       ${editar ? botao("ficha:" + i, "Editar ficha " + icone("arrow"), "primary") : ""}
       ${proprio ? botao("propria:" + j, "Abrir ficha " + icone("arrow"), "primary") : ""}
-      ${proprio && !m.owner ? (m.edicao ? "<small>O mestre pode editar a ficha original.</small>" + botao("bloquear", "Revogar acesso", "danger") : botao("autorizar", "Autorizar mestre")) : ""}
+      ${proprio && !m.owner ? (m.edicao ? ajuda("O mestre pode editar a ficha original. Desvincule para encerrar o acesso.") : ajuda("Ficha indisponível. Verifique a sincronização e atualize o resumo.")) : ""}
       ${proprio ? linha(botao("vincular:" + j, "Atualizar resumo", "texto"), botao("retirar:" + j, "Desvincular", "texto")) : ""}
-      ${!mesa.archived && mesa.owner && !m.me && !m.edicao ? "<small>Somente resumo · O jogador pode autorizar a edição.</small>" : ""}
+      ${!mesa.archived && mesa.owner && !m.me && !m.edicao ? "<small>Somente resumo · Aguardando a entrada do jogador ou a atualização da ficha.</small>" : ""}
     </article>`;
   }
   function equipe() {
@@ -297,12 +319,6 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
           : "Use Atualizar resumo após editar sua ficha.",
       )
     );
-  }
-  async function autorizacao(permitir) {
-    const atual = tela;
-    const id = mesa.id;
-    await fonte.ficha(permitir ? "autorizar" : "revogar", { ...referencia(), ref: minhaEquipe()[0].ref });
-    if (atual === tela && painel.open) return mudar("abrir", { id });
   }
   async function edicao(i) {
     const atual = tela;
@@ -351,7 +367,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       <input type="hidden" name="indice" value="${i ?? ""}">
       <label>Escolha sua ficha<select name="ref">${opcoes.join("")}</select></label>
       <div class="bloco" id="previa-agente"></div>
-      ${ajuda("A equipe verá este resumo. Trocar de ficha encerra a autorização do mestre. Atualizar a mesma ficha mantém a permissão atual.")}
+      ${ajuda(!fonte.conta ? "Esta ficha fica neste navegador." : mesa.owner ? "Os jogadores verão apenas este resumo." : "O mestre poderá editar a ficha original selecionada. Se você trocar de ficha, o acesso à anterior termina. Os demais jogadores verão apenas o resumo.")}
       ${salvar(i === undefined ? "Vincular agente" : "Atualizar resumo")}</form>`,
     );
     const selecao = painel.querySelector("[name=ref]");
@@ -385,7 +401,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
   function enviar(tipo, campos) {
     const { title, description, players, sessions = "", apelido, indice } = campos;
     if (tipo === "entrar")
-      return pedir("entrar", { codigo: campos.codigo.toUpperCase(), apelido }, (c) =>
+      return pedir("entrar", { codigo: campos.codigo.toUpperCase(), apelido, regra }, (c) =>
         atualizar(c, "agentes"),
       );
     if (tipo === "dados") {
@@ -412,7 +428,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       const ficha = arquivos().find((a) => a.id === campos.ref);
       if (!ficha) throw Error("agente");
       agentes[indice === "" ? agentes.length : Number(indice)] = resumo(ficha);
-      return mudar("agentes", { agentes });
+      return mudar("agentes", { agentes, regra });
     }
   }
   async function acionar(acao, i) {
@@ -434,7 +450,8 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
           voltar() +
             `<form data-form="entrar">
         <label>Código de convite<input name="codigo" autocomplete="off" required maxlength="40" autocapitalize="characters" spellcheck="false"></label>
-        ${apelido()}${ajuda("Seu apelido ficará visível para todos os participantes. O convite é diferente do código da ficha.")}
+        ${apelido()}${ajuda("Seu apelido ficará visível para a equipe.")}
+        ${avisoEntrada()}
         ${salvar("Entrar na campanha")}</form>`,
         );
       case "abrir":
@@ -450,28 +467,8 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       }
       case "ficha":
         return edicao(i);
-      case "autorizar": {
-        const mestre = mesa.members.find((m) => m.owner).alias;
-        const ref = minhaEquipe()[0].ref;
-        if (!(await arquivo.atualizarConta(fonte.conta))) throw Error("sincronizar");
-        if (!painel.open) return;
-        const ficha = arquivos().find((a) => a.id === ref);
-        if (!ficha) throw Error("sincronizar");
-        return confirmar(
-          acao,
-          i,
-          mestre +
-            " poderá ver e editar a ficha original de “" +
-            (ficha.personagem || "Agente sem nome") +
-            "”, inclusive imagens, inventário, rituais e anotações. As mudanças serão salvas na sua conta. Você pode revogar o acesso em Equipe. Alterações já salvas permanecem.",
-          "Autorizar edição da original",
-          "agentes",
-        );
-      }
-      case "sim-autorizar":
-        return autorizacao(true);
-      case "bloquear":
-        return autorizacao(false);
+      case "retomar":
+        return mudar("retomar", { regra });
       case "atualizar":
         if (fonte.conta && i === "agentes" && !mesa.owner) await arquivo.atualizarConta(fonte.conta);
         return pedir("abrir", { id: mesa.id }, (c) => atualizar(c, i));
@@ -503,6 +500,11 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       case "sim-apagarSessao":
         return salvarDados({ agenda: mesa.agenda.filter((_, j) => j !== +i) }, "agenda");
       case "vincular":
+        if (fonte.conta && !mesa.owner) {
+          const atual = tela;
+          if (!(await arquivo.atualizarConta(fonte.conta))) throw Error("sincronizar");
+          if (!painel.open || atual !== tela) return;
+        }
         return vincular(i);
       case "convidar":
         await mudar("convidar", {});
@@ -548,7 +550,9 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
         return confirmar(
           acao,
           i,
-          "Desvincular a ficha e encerrar a permissão de edição? A ficha original será preservada.",
+          mesa.owner
+            ? "Retirar o resumo da equipe? Sua ficha continuará salva."
+            : "Desvincular a ficha e encerrar o acesso do mestre? A ficha original e as alterações já salvas serão preservadas.",
           "Desvincular",
           "agentes",
         );

@@ -10,7 +10,7 @@ async function testar() {
   };
   let conta = 2;
   const rpc = (acao, p = {}) =>
-    sql("select public.op_campanhas($1,$2) data", acao, { conta: ids[conta], ...p });
+    sql("select public.op_campanhas($1,$2) data", acao, { conta: ids[conta], regra: "mestre-v1", ...p });
   const usar = async (n) => {
     conta = n;
     await login(n, "aal1");
@@ -30,7 +30,11 @@ async function testar() {
   await usar(3);
   assert.deepEqual(await rpc("listar"), []);
   await assert.rejects(rpc("abrir", { id }), { code: "42501" });
-  let j = await rpc("entrar", { codigo, apelido: "Alfa" });
+  await assert.rejects(rpc("entrar", { codigo, apelido: "Alfa", regra: null }), /atualizar/);
+  let j = await rpc("entrar", { codigo, apelido: "Alfa", owner: true, mestre: ids[3] });
+  assert.equal(j.owner, false);
+  assert.equal(j.members.filter((m) => m.owner).length, 1);
+  assert.equal(j.members.find((m) => m.me).owner, false);
   assert.equal(j.members.length, 2);
   assert(!("notes" in j || "invite" in j));
   for (const acao of ["salvar", "convidar", "revogar", "remover", "excluir"]) {
@@ -38,6 +42,10 @@ async function testar() {
   }
   const agente = { ref: "local", name: "Maria", class: "Especialista", level: "5%", stats: "PV 10/12" };
   await assert.rejects(rpc("agentes", { id, version: j.version, agentes: [{ ...agente, notas: "não" }] }));
+  await sql("select public.op_account_save(0,$1) data", {
+    activeId: "local",
+    slots: [{ id: "local", personagem: "Maria" }],
+  });
   j = await rpc("agentes", { id, version: j.version, agentes: [agente] });
   await usar(2);
   await assert.rejects(rpc("salvar", { id, version: c.version, dados }), /conflito/);
