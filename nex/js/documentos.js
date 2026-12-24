@@ -17,6 +17,9 @@ function prepararDocumentos({ painel: r, portal: o, abrir: P, arquivo: B }) {
         <p><strong>Leitura e edição.</strong> Qualquer pessoa com o código pode alterar o original. Esse é o modo das fichas que já eram públicas e editáveis.</p>
         <p>Antes de compartilhar, revise fotos e anotações. Volte a “Privada” para encerrar o acesso pelo código. Cópias já baixadas continuam com quem as recebeu. Se reabrir o acesso, quem já conhece o código poderá usá-lo novamente.</p>
         <p>Se outra pessoa compartilhou uma ficha com você, combine as alterações com ela. Não divulgue o código nem repasse o conteúdo sem autorização.</p>
+        <h3>Participar de campanhas</h3>
+        <p>O mestre organiza as sessões e controla os convites. Envie o código apenas aos jogadores convidados. Quem tiver o código ativo e uma conta poderá entrar. Combine com a equipe antes de divulgar nomes, resumos ou registros da sessão.</p>
+        <p>O mestre pode remover participantes, arquivar a campanha ou excluí-la para toda a mesa. Jogadores podem sair em “Detalhes”. Essas ações preservam as fichas originais.</p>
         <h3>Conteúdo e autoria</h3>
         <p>Você mantém os direitos que tiver sobre suas criações. Ao enviar conteúdo, autoriza o site a armazená-lo, exibi-lo, sincronizá-lo e compartilhá-lo conforme os recursos e as opções que escolher.</p>
         <p>Use apenas textos e imagens que tenha permissão para utilizar. Ordem Paranormal RPG é uma criação de Cellbit. Os direitos sobre as obras, marcas e ilustrações de terceiros continuam com seus respectivos titulares.</p>
@@ -43,6 +46,10 @@ function prepararDocumentos({ painel: r, portal: o, abrir: P, arquivo: B }) {
         <p>Para abrir um backup privado em outro aparelho, guarde o código e a chave do proprietário separadamente. O navegador guarda a chave fora da ficha. Ela não acompanha o arquivo JSON. Quem tiver o código e a chave pode controlar o backup.</p>
         <p><strong>As duas opções públicas permitem baixar a ficha, inclusive fotos e anotações.</strong> Em “Somente leitura”, terceiros podem alterar sua própria cópia. Em “Leitura e edição”, também podem salvar no original. A chave do proprietário dá acesso ao histórico e permite mudar a permissão. Mantenha a chave em segredo.</p>
         <p>Ao voltar para “Privada”, o código sozinho deixa de dar acesso. A mudança não remove cópias baixadas nem troca o código. Se voltar a compartilhar, pessoas que o receberam antes poderão acessar a ficha novamente.</p>
+        <h3>Quem vê as campanhas?</h3>
+        <p>Campanhas de visitante ficam neste navegador. Campanhas online ficam no Supabase, vinculadas às contas dos participantes. A mesa vê os apelidos, a descrição, os convidados informados pelo mestre, as sessões e os resumos dos agentes vinculados.</p>
+        <p>Ao vincular um agente, você envia nome do personagem, classe, trilha quando exibida, progresso e recursos. O resumo é atualizado manualmente. O vínculo não dá acesso à ficha completa, à chave, às fotos ou às anotações. Na mesa, só o mestre tem acesso às notas privadas e ao código de convite.</p>
+        <p>Arquivar mantém os registros e desativa o convite. Ao sair ou ser removido, você perde acesso e seu resumo sai da equipe. Excluir a campanha remove a mesa e seus registros. Cópias que outras pessoas já fizeram podem permanecer com elas.</p>
         <h3>Hospedagem e segurança</h3>
         <p>O GitHub Pages entrega as páginas do site. O Supabase oferece autenticação, banco de dados e backups. Esses serviços podem processar endereço IP, data, hora e informações do navegador, inclusive fora do Brasil, para operar e proteger o serviço.</p>
         <p>A equipe usa registros de acesso, sincronização e denúncias para investigar falhas e abusos. O painel de administração exige permissões específicas, segundo fator e justificativa para consultar o conteúdo de uma ficha privada.</p>

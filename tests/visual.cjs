@@ -203,6 +203,7 @@ async function run() {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#panel[open]');
     assert.equal(await page.locator('#panel article').count(), 0);
+    await page.click('[data-mesa=nova]');
     assert.equal(await page.inputValue('#panel [name=title]'), '');
     await shot('campanhas');
     const titleStyle = await typography('#panelTitle');

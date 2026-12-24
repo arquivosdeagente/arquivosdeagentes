@@ -7,6 +7,9 @@ node --test server/test.mjs
 node tests/central.cjs
 node tests/portal.cjs
 node tests/permissoes-fichas.cjs
+node tests/campanhas.cjs
+node tests/mesa-online.cjs
+python tests/campanhas.py
 node tests/leitura.cjs
 node tests/api-leitura.cjs
 python tests/navegacao.py
@@ -29,6 +32,7 @@ O teste visual abre o servidor local em uma porta livre, usa um banco em memóri
 - `index.html` contém a estrutura e carrega os estilos em `nex/css/`.
 - `nex/js/inicio.js` carrega os módulos em ordem. Atualize o parâmetro de versão no HTML quando a inicialização mudar.
 - `portal.js` controla o menu e os diálogos. `guia.js` e `documentos.js` contêm o tutorial e os documentos do rodapé.
+- `campanhas.js` controla a equipe, as sessões e as notas do mestre. `campanhas-dados.js` separa o armazenamento de visitante das mesas online. O teste de mesa online simula duas sessões autenticadas no PostgreSQL descartável.
 - `conta.js` acompanha a sessão e sincroniza o arquivo da conta.
 - `ficha.js` coordena o editor, a biblioteca e o arquivo local. `compartilhamento.js` gerencia o backup por código, a chave e os modos de acesso.
 - A função em `supabase/functions/fichas/` valida os pedidos. O banco decide quem pode alterar o original e consultar o histórico.

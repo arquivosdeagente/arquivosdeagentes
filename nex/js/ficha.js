@@ -196,57 +196,18 @@
   function sr(e, a) {
     (ji.get(e) === a && e.childElementCount) || ((e.innerHTML = a), ji.set(e, a));
   }
-  function Kd(e, a, o) {
-    let t = o
-        ? ""
-        : `<div class="campaign-tools">
-    ${U("edit:" + a, "Editar")}${U("delete:" + a, "Excluir", "danger")}</div>`,
-      r = ce(e.sessions),
-      s = r
-        ? r.length > 240 ||
-          r.split(`
-`).length > 4
-          ? `<details><summary>Sessões e datas</summary><p>${r}</p></details>`
-          : `<p>${r}</p>`
-        : "";
-    return `<article><strong>${ce(e.title)}</strong>${ce(e.players)}${s}${t}</article>`;
-  }
-  function Li(e, a, o) {
-    let t = e[a],
-      r = `<form>
-    ${t ? '<strong class="edit-heading">Editando · ' + ce(t.title) + "</strong>" : ""}
-    <label>Nome da campanha<input name="title" required maxlength="100" value="${ce(t?.title)}"></label>
-    <label>Jogadores<input name="players" maxlength="500" value="${ce(t?.players)}"></label>
-    <label>Sessões e datas<textarea name="sessions" maxlength="4000">${ce(t?.sessions)}</textarea></label>
-    <button class="primary">${t ? "Salvar alterações" : "Criar campanha"}</button>
-    ${t ? U("games", "Cancelar edição") : ""}
-  </form>`,
-      s = e.map((i, n) => (n === a ? r : Kd(i, n, !!t))).join("");
-    return `${s ? `<div class="campaign-list">${s}</div>` : ""}
-    ${t ? "" : r}
-    <p class="storage-note">${o ? "Campanhas sincronizadas com sua conta." : "Suas campanhas de visitante ficam salvas neste navegador."}</p>`;
-  }
-  function _i(e, a) {
-    return `<p>Excluir a campanha <strong>${ce(e.title)}</strong> e suas sessões? Esta ação é permanente.</p>
-    <div class="campaign-tools">${U("games", "Cancelar")}${U("remove:" + a, "Excluir campanha", "danger")}</div>`;
-  }
   var Xd = [
     ["guia", "Como jogar", "Crie sua ficha passo a passo"],
-    ["games", "Campanhas", "Em breve"],
+    ["games", "Campanhas", "Organize sua mesa"],
     ["books", "Biblioteca", "Conteúdo para consulta"],
     ["import", "Importar ficha", "Traga um agente salvo"],
     ["settings", "Configurações", "Ajuste do seu jeito"],
   ];
-  function Fi(e, a = "") {
-    return `<button type="button" class="campaign-notice ${a}" data-route="games" disabled>${e}</button>`;
-  }
   var Zd =
       '<span class="arq-sym" aria-hidden="true"></span><span><small>Ordem Paranormal</small><strong>Arquivos de Agentes</strong></span>',
     Cs = ["home", "files", "games", "books", "news", "settings"]
       .map((e, a) =>
-        e === "games"
-          ? Fi(re(e) + "Campanhas<small>Em breve</small>")
-          : U(
+        U(
               e,
               re(e) +
                 ["Início", "Minhas Fichas", "Campanhas", "Biblioteca", "Atualizações", "Configurações"][a],
@@ -255,7 +216,7 @@
       .join("");
   function Yd([e, a, o]) {
     let t = `<span class="chip">${re(e)}</span><span class="txt"><b>${a}</b><small>${o}</small></span>`;
-    return e === "games" ? Fi(t, "tile") : U(e, t + re("arrow"), "tile");
+    return U(e, t + re("arrow"), "tile");
   }
   function Hi() {
     return `<header><div class="wrap">
@@ -10921,6 +10882,6 @@
         (oe(), v("#dlg").open && v("#dlg").close());
       },
     };
-  iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Li, Or, ba, je, Cs, an, _i });
+  iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an });
   iniciarConta({ B, re });
 })();

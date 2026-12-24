@@ -46,13 +46,18 @@ async function run() {
     const gameNames = () => first.evaluate(() =>
       JSON.parse(localStorage.getItem('portal-guest')).games.map(g => g.title)
     );
+    for (const page of [first,second]) await page.click('[data-mesa=nova]');
     await submit(first, 'Primeira');
     await submit(second, 'Segunda');
-    assert.deepEqual(await gameNames(), ['Primeira', 'Segunda']);
-    await first.click('#panel [data-route="edit:0"]');
-    await second.click('#panel [data-route="delete:0"]');
-    await second.click('#panel [data-route="remove:0"]');
-    await second.waitForSelector('#panel form');
+    assert.deepEqual(await gameNames(), ['Segunda','Primeira']);
+    await first.click('[data-mesa=detalhes]');
+    await first.click('[data-mesa=editar]');
+    await second.click('[data-mesa=lista]');
+    await second.click('[data-mesa="abrir:1"]');
+    await second.click('[data-mesa=detalhes]');
+    await second.click('[data-mesa=excluir]');
+    await second.click('[data-mesa="sim-excluir:"]');
+    await second.waitForSelector('#panel .registro');
     await submit(first, 'Primeira editada');
     assert.deepEqual(await gameNames(), ['Segunda']);
     assert.equal(await first.inputValue('#panel [name=title]'), 'Primeira editada');
@@ -76,7 +81,9 @@ async function run() {
     await capture(editor, '#dlg', 'defesa');
     if (defense) await editor.keyboard.press('Escape');
     const nex = editor.locator('.status-progress .csel-btn');
+    assert.equal(await nex.getAttribute('aria-label'), 'NEX atual: 0%');
     await nex.press('Enter');
+    await editor.keyboard.press('ArrowDown');
     await editor.keyboard.press('ArrowDown');
     await editor.keyboard.press('Enter');
     await editor.waitForSelector('[aria-label="NEX atual: 10%"]');
@@ -105,8 +112,7 @@ async function run() {
     const recent = await open();
     await recent.click('#goHome');
     await recent.evaluate(async () => {
-      const { archiveAPI } = await import('/sheet/main.js');
-      const snapshot = archiveAPI.snapshot();
+      const snapshot = JSON.parse(localStorage.ficha_op_slots_v3);
       Object.assign(snapshot.slots[0], {
         personagem: 'Teste',
         classe: 'Sobrevivente',
@@ -114,7 +120,11 @@ async function run() {
         noSan: true,
         trilha: '',
       });
-      archiveAPI.switchTo('fixture', snapshot);
+      localStorage.ficha_op_slots_v3 = JSON.stringify(snapshot);
+    });
+    await recent.reload();
+    await recent.waitForSelector('.ctas');
+    await recent.evaluate(() => {
       window.dispatchEvent(
         new CustomEvent('portal-state', {
           detail: { user: { id: 'fixture' }, scope: 'fixture', status: { settings: {} } },

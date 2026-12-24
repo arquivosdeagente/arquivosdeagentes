@@ -1,4 +1,4 @@
-function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Li, Or, ba, je, Cs, an, _i }) {
+function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an }) {
   (function () {
     var a = (w) => document.querySelector(w),
       o = a("#portal"),
@@ -147,6 +147,7 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Li, Or, ba, je, Cs, an, _
     (addEventListener("portal-state", (w) => {
       s = w.detail;
       let y = s.user?.id;
+      const retomarMesa = y && y !== l && location.hash === "#campanhas" && r.open && r.querySelector(".mesa");
       ((y !== l || s.blocked) && (r.close(), c && A(), (i = {}), (n = 0), (u = !1)),
         (l = y),
         l
@@ -157,6 +158,7 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Li, Or, ba, je, Cs, an, _
             ((n = s.status.home?.revision || 0), (i = s.status.home?.content || {}), (u = !0))
           : ((!r.open || !u) && (i = f("portal-guest") || {}), (u = !0)),
         p());
+      if (retomarMesa) abrirCampanhas();
     }),
       addEventListener("offline", p),
       addEventListener("agent-open", (w) => {
@@ -173,16 +175,10 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Li, Or, ba, je, Cs, an, _
       (b(), a("#portal .brand").focus({ preventScroll: !0 }));
     }),
       B.ready.then(b));
-    var q = class extends Error {};
-    function C(w, y) {
-      let M = f("portal-guest") || {},
-        z = { ...M, ...w };
-      if (w.games) {
-        let X = S(M);
-        if (w.games.length === y.length + 1) z.games = [...X, w.games.at(-1)];
-        else if (JSON.stringify(X) !== JSON.stringify(y)) throw new q();
-      }
-      return (Q("portal-guest", z), z);
+    function gravarPreferencias(alteracoes) {
+      const atual = { ...(f("portal-guest") || {}), ...alteracoes };
+      Q("portal-guest", atual);
+      return atual;
     }
     async function V(w) {
       if (!u) throw Error();
@@ -194,49 +190,18 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Li, Or, ba, je, Cs, an, _
         if (X || l !== M) throw Error();
         n = z;
       } else {
-        let M = S(),
-          z = () => C(w, M);
+        const z = () => gravarPreferencias(w);
         if (((y = navigator.locks ? await navigator.locks.request("portal-guest", z) : z()), l)) return;
       }
       ((i = y), p());
-    }
-    var S = (w = i) => (Array.isArray(w.games) ? w.games.filter((y) => y && typeof y.title == "string") : []);
-    function $(w = -1) {
-      !l && w < 0 && (i = f("portal-guest") || {});
-      let y = S();
-      P("Campanhas", Li(y, w, l));
-      let M = a("#panel [name=title]");
-      (w >= 0 && M.focus(),
-        (M.oninput = () => {
-          (M.removeAttribute("aria-invalid"), (a("#panel [role=alert]").textContent = ""));
-        }),
-        (a("#panel form").onsubmit = (z) => {
-          z.preventDefault();
-          let X = Object.fromEntries(new FormData(z.target));
-          if (((X.title = X.title.trim()), !X.title)) {
-            (M.setAttribute("aria-invalid", "true"),
-              (a("#panel [role=alert]").textContent = "Informe o nome da campanha."),
-              M.focus());
-            return;
-          }
-          let R = y.slice();
-          ((R[w < 0 ? y.length : w] = X),
-            N({ games: R }, () => {
-              $();
-              let W = r.querySelectorAll(".campaign-list article"),
-                de = W[w < 0 ? W.length - 1 : w];
-              (de?.scrollIntoView({ block: "nearest" }),
-                de?.querySelector("button")?.focus({ preventScroll: !0 }));
-            }));
-        }));
     }
     async function N(w, y) {
       let M = r.firstChild;
       if (M.getAttribute("aria-busy") === "true") return;
       M.setAttribute("aria-busy", "true");
-      let z = r.querySelector('button.primary, [data-route^="remove:"]'),
+      let z = r.querySelector('button.primary'),
         X = z?.textContent,
-        R = r.querySelectorAll("form :enabled, .campaign-tools button:enabled, #fx:enabled");
+        R = r.querySelectorAll("form :enabled, #fx:enabled");
       (R.forEach((W) => {
         W.disabled = !0;
       }),
@@ -255,12 +220,27 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Li, Or, ba, je, Cs, an, _
           return;
         let de = a("#panel [role=alert]");
         ((de.textContent =
-          W instanceof q
-            ? "As campanhas mudaram em outra aba. Confira a lista atualizada antes de tentar de novo."
-            : "Não foi possível salvar. Verifique a conexão e recarregue para sincronizar."),
+          "Não foi possível salvar. Verifique a conexão e recarregue para sincronizar."),
           de.scrollIntoView({ block: "nearest" }));
       }
     }
+    const campanhas = prepararCampanhas({ painel: r, abrir: P, arquivo: B, estado: () => s, escapar: ce, icone: re });
+    function abrirCampanhas() {
+      if (o.hidden || s.blocked) return;
+      if (!location.hash) history.replaceState(history.state, "", "#campanhas");
+      campanhas();
+    }
+    function rotaCampanhas() {
+      if (location.hash === "#campanhas") abrirCampanhas();
+    }
+    B.ready.then(rotaCampanhas);
+    addEventListener("hashchange", rotaCampanhas);
+    r.addEventListener("close", () => {
+      if (r.open || !r.querySelector(".mesa")) return;
+      r.replaceChildren();
+      if (location.hash === "#campanhas")
+        history.replaceState(history.state, "", location.pathname + location.search);
+    });
     const mostrarDocumento = prepararDocumentos({ painel: r, portal: o, abrir: P, arquivo: B });
     const { Dd } = criarGuia({ U, re });
     const menu = a('#portal .burger');
@@ -282,7 +262,7 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Li, Or, ba, je, Cs, an, _
       }
       if (M === "close" && r.matches(Or)) return ba(r);
       if (
-        (M !== "audio" && M !== "remove" && r.close(),
+        (M !== "audio" && r.close(),
         ["files", "new", "agent", "slotimp", "arqimportar"].includes(M))
       )
         ((o.hidden = !0),
@@ -355,11 +335,7 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Li, Or, ba, je, Cs, an, _
               R.isConnected && r.open && N(de, () => r.close());
             }));
       else if (M === "books") an(P, r);
-      else if (M === "games") $();
-      else if (M === "edit") $(+z);
-      else if (M === "delete" && S()[z])
-        (P("Excluir campanha", _i(S()[z], z)), a("#panel [data-route=games]").focus());
-      else if (M === "remove") N({ games: S().filter((X, R) => R !== +z) }, () => $());
+      else if (M === "games") abrirCampanhas();
       else if (["privacy", "terms", "credits"].includes(M)) mostrarDocumento(M);
       else if (M === "account" || M === "signup") {
         let X = new CustomEvent("account-open", { cancelable: !0, detail: { signup: M === "signup" } });

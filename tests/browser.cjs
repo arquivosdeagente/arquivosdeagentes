@@ -40,6 +40,9 @@ async function run() {
         case 'op_dev':
           data = await rpc(body.op, body.p);
           break;
+        case 'op_campanhas':
+          data = await sql('select public.op_campanhas($1,$2) data',body.acao,body.pedido);
+          break;
         case 'op_home_save':
           data = await sql('select public.op_home_save($1,$2) data', body.expected, body.payload);
           break;
@@ -140,14 +143,18 @@ async function run() {
   await page.uncheck('#fx');
   await page.waitForSelector('#portal.still');
   await page.click('.tile[data-route=games]');
+  await page.click('[data-mesa=nova]');
   await page.fill('#panel [name=title]', 'Operação');
+  await page.fill('#panel [name=apelido]', 'Mestre');
   await page.click('#panel form button');
-  await page.click('#panel [data-route^=edit]');
-  await page.fill('#panel [name=players]', 'Equipe');
+  await page.click('[data-mesa=detalhes]');
+  await page.click('[data-mesa=editar]');
+  await page.fill('#panel [name=players]', 'Grupo Alfa');
   await page.click('#panel form button');
-  await page.getByText('Equipe', { exact: false }).first().waitFor();
-  await page.click('#panel [data-route^=delete]');
-  await page.waitForSelector('#panel article', { state: 'detached' });
+  await page.getByText('Grupo Alfa', { exact: true }).waitFor();
+  await page.click('[data-mesa=excluir]');
+  await page.click('[data-mesa="sim-excluir:"]');
+  await page.waitForSelector('#panel .vazio');
   await page.keyboard.press('Escape');
   await page.click('.ctas [data-route=new]');
   await page.click('[data-a=inicio]:visible');
