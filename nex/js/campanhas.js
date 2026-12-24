@@ -219,22 +219,15 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     const ativas = grupo(false),
       antigas = grupo(true);
     const total = lista.filter((c) => !c.archived).length;
-    const capa = lista.length
-      ? `<div class="identidade"><small>${total === 1 ? "1 campanha ativa" : total + " campanhas ativas"}</small>
-          <strong>Minhas campanhas</strong></div>`
-      : `<div class="identidade vazio"><small>Minhas campanhas</small>
-          <strong>Comece sua primeira missão</strong>
-          <p>Reúna os agentes, marque sessões e guarde as pistas da investigação.</p></div>`;
-    const atualizarLista = botao("lista", "Atualizar", "texto");
-    mostrar(`${capa}
+    const tituloLista = total ? "Ativas (" + total + ")" : "Minhas campanhas";
+    mostrar(`<div class="cabecalho"><strong>${tituloLista}</strong>${botao("lista", "Atualizar", "texto")}</div>
       ${linha(botao("nova", icone("plus") + "Nova campanha", "primary"), fonte.conta ? botao("entrar", "Entrar com código") : "")}
-      ${fonte.conta ? `<div class="cabecalho"><small>Mesas online</small>${atualizarLista}</div>` : ""}
       ${ativas}
+      ${!lista.length ? `<div class="vazio"><b>Comece sua primeira missão</b>
+        <p>Reúna os agentes, marque sessões e guarde as pistas da investigação.</p></div>` : ""}
       ${antigas ? `<details><summary>Arquivadas (${lista.length - total})</summary>${antigas}</details>` : ""}
-      ${fonte.conta ? "" : `<div class="visitante">
-          <div class="cabecalho"><b>${icone("user")} Modo visitante</b>${atualizarLista}</div>
-          ${ajuda("Suas campanhas ficam só neste navegador. Entre na conta para jogar online ou usar um convite.")}
-          ${botao("login", "Entrar na conta")}</div>`}`);
+      ${fonte.conta ? ajuda("Campanhas da sua conta. Use Atualizar para ver mudanças da mesa.")
+        : ajuda("Como visitante, suas campanhas ficam só neste navegador. Entre na conta para jogar online ou usar um convite.") + botao("login", "Entrar na conta")}`);
   }
   function editar() {
     mostrar(
@@ -299,14 +292,9 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     const cartao = (s) => {
       const inicio = new Date(s.when);
       const estado = s.done ? "Realizada" : s === proxima ? "Próxima sessão" : inicio < agora ? "Pendente" : "Agendada";
-      const mes = inicio.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
-      const hora = inicio.toLocaleTimeString("pt-BR", { timeStyle: "short" });
       return `<section class="bloco sessao ${s === proxima ? "proxima" : ""}">
-        <div class="sessao-titulo">
-          <time datetime="${esc(s.when)}"><b>${inicio.getDate()}</b>${mes}</time>
-          <div><small>${estado} <span>${inicio.getFullYear()} · ${hora}</span></small>
-          <strong>${esc(s.title)}</strong></div>
-        </div>
+        <small>${estado}<time datetime="${esc(s.when)}">${data(s.when)}</time></small>
+        <strong>${esc(s.title)}</strong>
         ${s.log ? `<p>${esc(s.log)}</p>` : ""}
         ${mesa.owner && !mesa.archived ? linha(botao("sessao:" + s.i, "Editar"), botao("concluir:" + s.i, s.done ? "Reabrir" : "Concluir")) : ""}
       </section>`;
@@ -347,7 +335,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     return (
       texto +
       (mesa.archived ? "" : botao("editar", "Editar campanha")) +
-      `<section class="bloco"><strong class="privado">${icone("lock")} Notas do mestre</strong>
+      `<section class="bloco"><strong>Notas do mestre</strong>
         <p>${esc(mesa.notes) || "Somente você pode ler estas notas na mesa."}</p>
         ${mesa.archived ? "" : botao("notas", "Editar notas")}</section>` +
       linha(

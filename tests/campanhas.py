@@ -47,7 +47,7 @@ def teste(b,w):
     assert p.locator('.proxima time').get_attribute('datetime').startswith('2030-02')
     foto('agenda')
     click('lista')
-    p.get_by_text('1 campanha ativa').wait_for()
+    p.get_by_text('Ativas (1)').wait_for()
     foto('lista')
     click('abrir:0')
     click('concluir:0')
