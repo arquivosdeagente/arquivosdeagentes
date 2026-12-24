@@ -99,7 +99,7 @@ html body #portal #panel.painel-mesa {
   & .mesa .registro {
     display: grid;
     width: 100%;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 1fr auto;
     gap: 16px;
     align-items: center;
     text-align: left;
@@ -111,14 +111,58 @@ html body #portal #panel.painel-mesa {
     border-color: var(--accent-hi);
     background: var(--accent-soft);
   }
-  & .registro .selo {
+  & .mesa .registro[hidden] {
+    display: none;
+  }
+  & .acesso-local {
     display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    background: var(--bg-ctrl);
+    gap: 10px;
+    border-top: var(--bd-soft);
+    padding-top: 12px;
+  }
+  & .campos-mestre,
+  & .campos-mestre section {
+    display: grid;
+    gap: 12px;
+  }
+  & .campos-mestre section {
+    align-content: start;
+    padding: 16px;
     border: var(--bd-soft);
-    border-radius: 12px;
+    border-radius: var(--r-panel);
+    background: var(--record-face);
+  }
+  & .campos-mestre small {
+    padding-bottom: 8px;
+    border-bottom: var(--bd-soft);
+  }
+  & .opcoes-mesa {
+    border-top: var(--bd-soft);
+  }
+  & .mesa summary {
+    cursor: pointer;
+  }
+  & .mesa [role=status]:not(:empty) {
+    color: var(--text);
+    text-align: center;
+  }
+  @media (min-width: 800px) {
+    &:has(.campos-mestre) {
+      width: min(94%, 860px);
+    }
+    & .campos-mestre {
+      grid-template-columns: 1fr 1fr;
+    }
+    & .campos-mestre section:last-child {
+      grid-template-rows: auto 1fr;
+    }
+    & .campos-mestre section:last-child label {
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    & .campos-mestre textarea[name=notas] {
+      height: 100%;
+    }
   }
   & .mesa .registro b,
   & .mesa strong,
@@ -181,6 +225,9 @@ html body #portal #panel.painel-mesa {
     color: var(--soft-text);
   }
   & .registro .previsao {
+    display: block;
+    font-size: calc(14px * var(--txt, 1));
+    margin-top: 6px;
     text-transform: none;
     letter-spacing: normal;
   }
@@ -230,10 +277,6 @@ html body #portal #panel.painel-mesa {
     & .mesa .registro {
       padding: 14px;
       gap: 10px;
-    }
-    & .mesa .registro .selo {
-      width: 34px;
-      height: 34px;
     }
     & .bloco {
       padding: 14px;

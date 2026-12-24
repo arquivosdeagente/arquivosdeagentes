@@ -130,8 +130,8 @@ async function teste() {
   await mestre.fill("title", "Operação Eclipse");
   await mestre.fill("apelido", "Oráculo");
   await mestre.submit();
-  await mestre.click("detalhes");
-  await mestre.click("notas");
+  await mestre.click("mestre:agenda");
+  await mestre.p.getByText("Painel do mestre", {exact:true}).waitFor();
   await mestre.fill("notas", "Pista confidencial");
   await mestre.submit();
   await mestre.click("agentes");
@@ -144,6 +144,7 @@ async function teste() {
   await jogador.p.screenshot({ path: "/tmp/camp-390-regra.png" });
   await jogador.submit();
   await jogador.p.getByText("Oráculo", { exact: true }).waitFor();
+  assert.equal(await jogador.p.locator('[data-mesa^="mestre:"]').count(), 0);
   await jogador.click("detalhes");
   assert(!/Pista confidencial|Excluir campanha|Notas do mestre/.test(await jogador.p.innerText("#panel")));
   await jogador.click("agentes");

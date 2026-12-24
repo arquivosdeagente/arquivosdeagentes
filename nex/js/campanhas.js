@@ -2,6 +2,8 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
   let fonte,
     mesa,
     lista,
+    gestao = false,
+    origemMesa = "agenda",
     tela = 0;
   const data = (valor) =>
     new Date(valor).toLocaleString("pt-BR", { dateStyle: "medium", timeStyle: "short" });
@@ -20,7 +22,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
   const referencia = () => ({ id: mesa.id, version: mesa.version });
   const minhaEquipe = () => mesa.members.find((m) => m.me).agents;
   const arquivos = () => (!fonte.conta || estado().scope === fonte.conta ? arquivo.agents() : []);
-  const opcoes = { agenda: "Sessões", agentes: "Equipe", detalhes: "Detalhes" };
+  const opcoes = { agenda: "Sessões", agentes: "Equipe", detalhes: "Missão" };
   const regra = "mestre-v1";
   const avisoEntrada = () => `<section class="bloco">
     <strong>Você entra como jogador</strong>
@@ -138,15 +140,30 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     } catch {}
     agendar(0);
   }
+  function descartar() {
+    const form = painel.querySelector(".mesa form");
+    return !form || !Array.from(form.elements).some((el) =>
+      el.matches("input, textarea") && el.value !== el.defaultValue
+    ) || window.confirm("Descartar as alterações não salvas?");
+  }
+  painel.addEventListener("cancel", (e) => {
+    if (!descartar()) e.preventDefault();
+  });
+  painel.addEventListener("click", (e) => {
+    if (e.target.closest('[data-route="close"]') && !descartar()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
   function mostrar(html) {
     pararEquipe?.();
     tela++;
-    abrir("Campanhas", `<div class="mesa">${html}</div>`);
+    abrir(gestao ? "Painel do mestre" : "Campanhas", `<div class="mesa">${html}</div>`);
     painel.classList.add("painel-mesa");
     const raiz = painel.querySelector(".mesa");
     raiz.onclick = (e) => {
       const alvo = e.target.closest("[data-mesa]");
-      if (alvo) executar(() => acionar(...alvo.dataset.mesa.split(":")));
+      if (alvo && descartar()) executar(() => acionar(...alvo.dataset.mesa.split(":")));
     };
     raiz.onsubmit = (e) => {
       e.preventDefault();
@@ -208,11 +225,12 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       listar();
     });
   function listar() {
+    gestao = false;
     mesa = null;
     const cartao = (c, i) => `<button type="button" class="registro" data-mesa="abrir:${i}">
-      <span class="selo">${icone("games")}</span>
-      <span><small>${c.owner ? "Mestre" : "Jogador"} · ${c.count} ${c.count === 1 ? "participante" : "participantes"}</small>
-      <b>${esc(c.title)}</b><small class="previsao">${c.archived ? "Arquivada" : c.next ? "Próxima · " + data(c.next) : "Sem sessão marcada"}</small></span>
+      <span><b>${esc(c.title)}</b>
+      <small>${c.owner ? "Mestre" : "Jogador"} · ${c.count} ${c.count === 1 ? "participante" : "participantes"}</small>
+      <span class="previsao">${c.archived ? "Arquivada" : c.next ? "Próxima sessão · " + data(c.next) : "Sem sessão marcada"}</span></span>
       ${icone("arrow")}</button>`;
     const grupo = (encerrada) =>
       lista.map((c, i) => (!!c.archived === encerrada ? cartao(c, i) : "")).join("");
@@ -222,26 +240,47 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     const tituloLista = total ? "Ativas (" + total + ")" : "Minhas campanhas";
     mostrar(`<div class="cabecalho"><strong>${tituloLista}</strong>${botao("lista", "Atualizar", "texto")}</div>
       ${linha(botao("nova", icone("plus") + "Nova campanha", "primary"), fonte.conta ? botao("entrar", "Entrar com código") : "")}
+      ${lista.length > 4 ? '<input type="search" aria-label="Buscar campanha" placeholder="Buscar campanha" class="busca-mesa"><p role="status"></p>' : ""}
       ${ativas}
       ${!lista.length ? `<div class="vazio"><b>Comece sua primeira missão</b>
         <p>Reúna os agentes, marque sessões e guarde as pistas da investigação.</p></div>` : ""}
       ${antigas ? `<details><summary>Arquivadas (${lista.length - total})</summary>${antigas}</details>` : ""}
-      ${fonte.conta ? ajuda("Campanhas da sua conta. Use Atualizar para ver mudanças da mesa.")
-        : ajuda("Como visitante, suas campanhas ficam só neste navegador. Entre na conta para jogar online ou usar um convite.") + botao("login", "Entrar na conta")}`);
+      ${fonte.conta ? "" : `<div class="acesso-local">${ajuda("Campanhas salvas neste navegador. Para jogar online, entre na sua conta.")}${botao("login", "Entrar na conta")}</div>`}`);
+    const busca = painel.querySelector(".busca-mesa");
+    if (busca) {
+      const limpar = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+      const arquivadas = painel.querySelector("details");
+      let expandido = false;
+      busca.oninput = () => {
+        const termo = limpar(busca.value);
+        let total = 0;
+        for (const item of painel.querySelectorAll(".registro")) {
+          item.hidden = !limpar(item.querySelector("b").textContent).includes(termo);
+          if (!item.hidden) total++;
+        }
+        if (arquivadas) {
+          if (termo && !busca.dataset.ativa) expandido = arquivadas.open;
+          arquivadas.hidden = !arquivadas.querySelector(".registro:not([hidden])");
+          if (termo || busca.dataset.ativa) arquivadas.open = !!termo || expandido;
+          busca.dataset.ativa = termo;
+        }
+        busca.nextElementSibling.textContent = total ? "" : "Nenhuma campanha encontrada.";
+      };
+    }
   }
-  function editar() {
-    mostrar(
-      voltar(mesa ? "detalhes" : "lista", mesa ? "Detalhes" : "Campanhas") +
-        `<form data-form="dados">
-      <strong>${mesa ? "Editar campanha" : "Nova campanha"}</strong>
-      ${titulo("Nome da campanha", mesa?.title)}
-      ${!mesa && fonte.conta ? apelido() + ajuda("Você será o único mestre. Quem entrar por convite será jogador.") : ""}
-      ${campo("Descrição da missão", "description", mesa?.description, 2000, 3)}
-      <label>Jogadores e convidados<input name="players" maxlength="500" value="${esc(mesa?.players)}" placeholder="Nomes ou apelidos (opcional)"></label>
-      ${mesa?.sessions ? campo("Registros anteriores", "sessions", mesa.sessions) : ""}
-      ${ajuda(fonte.conta ? "Os participantes poderão ler estes campos. Use as notas do mestre para guardar segredos." : "Esta campanha fica salva apenas neste navegador.")}
-      ${salvar(mesa ? "Salvar alterações" : "Criar campanha")}</form>`,
-    );
+  function camposCampanha(c) {
+    return titulo("Nome da campanha", c?.title) +
+      campo("Descrição da missão", "description", c?.description, 2000, 3) +
+      `<label>Jogadores e convidados<input name="players" maxlength="500" value="${esc(c?.players)}" placeholder="Opcional"></label>` +
+      (c?.sessions ? campo("Registros anteriores", "sessions", c.sessions) : "");
+  }
+  function criar() {
+    mostrar(voltar() + `<form data-form="dados">
+      <strong>Nova campanha</strong>
+      ${fonte.conta ? apelido() + ajuda("Você será o mestre. Quem entrar por convite será jogador.") : ""}
+      ${camposCampanha()}
+      ${ajuda(fonte.conta ? "A equipe poderá ler esses dados." : "Esta campanha fica salva apenas neste navegador.")}
+      ${salvar("Criar campanha")}</form>`);
   }
   function detalhe(aba = "agenda") {
     // Participantes anteriores podem retirar o vínculo antes de entrar pela nova regra.
@@ -260,23 +299,26 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
           ),
       );
     }
-    const abas = Object.entries(opcoes)
+    const secoes = gestao ? { detalhes: "Campanha", agenda: "Sessões", agentes: "Equipe" } : opcoes;
+    const abas = Object.entries(secoes)
       .map(
         ([id, label]) =>
           `<button type="button" data-mesa="${id}" aria-pressed="${aba === id}">${label}</button>`,
       )
       .join("");
     const aoVivo = aba === "agentes" && fonte.conta && !mesa.archived;
+    const emEdicao = gestao && aba === "detalhes" && !mesa.archived;
     const conteudo = aba === "agenda" ? agenda() : aba === "agentes" ? equipe() : detalhes();
     mostrar(
       linha(
-        voltar(),
+        gestao ? voltar("mesa", "Voltar à mesa") : voltar(),
         aoVivo
           ? '<small class="estado-equipe">Atualização automática</small>'
           : botao("atualizar:" + aba, "Atualizar", "texto"),
       ) +
-        `<div class="identidade"><small>${mesa.owner ? "Mestre" : "Jogador"} · ${mesa.archived ? "Arquivada" : fonte.conta ? "Mesa online" : "Neste navegador"}</small>
-       <strong>${esc(mesa.title)}</strong></div>
+        `${emEdicao ? "" : `<div class="identidade"><small>${mesa.owner ? "Mestre" : "Jogador"} · ${mesa.archived ? "Arquivada" : fonte.conta ? "Mesa online" : "Neste navegador"}</small>
+       <strong>${esc(mesa.title)}</strong></div>`}
+      ${mesa.owner && !gestao ? botao("mestre:" + aba, "Painel do mestre " + icone("arrow"), "primary") : ""}
       <div class="abas" role="group" aria-label="Seções da campanha">${abas}</div>${aoVivo ? `<div class="conteudo-equipe">${conteudo}</div>` : conteudo}`,
     );
     if (aoVivo) acompanharEquipe();
@@ -288,7 +330,9 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     const abertas = itens.filter((s) => !s.done);
     const fechadas = itens.filter((s) => s.done).reverse();
     const agora = new Date();
-    const proxima = abertas.find((s) => new Date(s.when) >= agora);
+    const futuras = abertas.filter((s) => new Date(s.when) >= agora);
+    const pendentes = abertas.filter((s) => new Date(s.when) < agora);
+    const proxima = futuras[0];
     const cartao = (s) => {
       const inicio = new Date(s.when);
       const estado = s.done ? "Realizada" : s === proxima ? "Próxima sessão" : inicio < agora ? "Pendente" : "Agendada";
@@ -296,12 +340,14 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
         <small>${estado}<time datetime="${esc(s.when)}">${data(s.when)}</time></small>
         <strong>${esc(s.title)}</strong>
         ${s.log ? `<p>${esc(s.log)}</p>` : ""}
-        ${mesa.owner && !mesa.archived ? linha(botao("sessao:" + s.i, "Editar"), botao("concluir:" + s.i, s.done ? "Reabrir" : "Concluir")) : ""}
+        ${gestao && !mesa.archived ? linha(botao("sessao:" + s.i, "Editar"), botao("concluir:" + s.i, s.done ? "Reabrir" : "Concluir")) : ""}
       </section>`;
     };
     return (
-      (mesa.owner && !mesa.archived ? botao("sessao", icone("plus") + "Agendar sessão", "primary") : "") +
-      (abertas.map(cartao).join("") || ajuda("Nenhuma sessão agendada.")) +
+      (gestao && !mesa.archived ? botao("sessao", icone("plus") + "Agendar sessão", "primary") : "") +
+      (futuras.map(cartao).join("") ||
+        ajuda(mesa.owner && !gestao && !mesa.archived ? "Agende uma sessão no Painel do mestre." : "Nenhuma sessão agendada.")) +
+      pendentes.map(cartao).join("") +
       (fechadas.length
         ? `<details open><summary>Histórico (${fechadas.length})</summary>${fechadas.map(cartao).join("")}</details>`
         : "") +
@@ -331,18 +377,19 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
   function detalhes() {
     const texto = `<section class="bloco"><strong>Missão</strong><p>${esc(mesa.description) || "Sem descrição."}</p>
       ${mesa.players ? `<small>Jogadores e convidados</small><p>${esc(mesa.players)}</p>` : ""}</section>`;
-    if (!mesa.owner) return texto + botao("sair", "Sair da campanha", "danger");
-    return (
-      texto +
-      (mesa.archived ? "" : botao("editar", "Editar campanha")) +
-      `<section class="bloco"><strong>Notas do mestre</strong>
-        <p>${esc(mesa.notes) || "Somente você pode ler estas notas na mesa."}</p>
-        ${mesa.archived ? "" : botao("notas", "Editar notas")}</section>` +
-      linha(
-        botao("arquivar", mesa.archived ? "Reativar" : "Arquivar"),
-        botao("excluir", "Excluir campanha", "danger"),
-      )
-    );
+    if (!gestao) return texto + (mesa.owner ? "" : botao("sair", "Sair da campanha", "danger"));
+    const editor = mesa.archived
+      ? texto + `<section class="bloco"><strong>Notas do mestre</strong><p>${esc(mesa.notes) || "Sem notas."}</p></section>`
+      : `<form data-form="gestao">
+          <div class="campos-mestre">
+            <section><small>Visível para a equipe</small>${camposCampanha(mesa)}</section>
+            <section><small>Somente você</small>${campo("Notas do mestre", "notas", mesa.notes, 16000, 5)}</section>
+          </div>
+          ${salvar("Salvar alterações")}
+        </form>`;
+    return editor + `<details class="opcoes-mesa"><summary>Gerenciar campanha</summary>
+      ${linha(botao("arquivar", mesa.archived ? "Reativar" : "Arquivar"), botao("excluir", "Excluir campanha", "danger"))}
+      </details>`;
   }
   function resumo(a) {
     const limites = arquivo.limits(a);
@@ -369,7 +416,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     return dados;
   };
   function convite() {
-    if (!fonte.conta || !mesa.owner || mesa.archived) return "";
+    if (!fonte.conta || !gestao || mesa.archived) return "";
     return mesa.invite
       ? `<details class="convite-mesa"><summary>Convite da mesa</summary><section class="bloco"><label>Código de convite<input readonly id="codigo-mesa" value="${esc(mesa.invite)}"></label>
         ${ajuda("Qualquer pessoa com conta e código pode entrar. Envie em particular.")}
@@ -392,7 +439,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     );
   }
   function cartao(m, i, a, j) {
-    const editar = !mesa.archived && mesa.owner && !m.me && m.edicao;
+    const editar = !mesa.archived && gestao && !m.me && m.edicao;
     const proprio = m.me && !mesa.archived;
     const nome = esc(a.name);
     const [tipo, ...valor] = a.level.split(" ");
@@ -417,7 +464,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
         ? `<div class="jogador"><strong>${esc(m.alias)}</strong>
           <small>${m.owner ? "Mestre" : "Jogador"}${m.me ? " · Você" : ""}</small></div>`
         : "";
-      const remover = mesa.owner && !m.me ? botao("remover:" + i, "Remover jogador", "texto") : "";
+      const remover = gestao && !m.me && !mesa.archived ? botao("remover:" + i, "Remover jogador", "texto") : "";
       if (!m.agents.length)
         return `<section class="bloco sem-ficha">${identificacao}${ajuda("Sem agente vinculado.")}${remover}</section>`;
       return m.agents
@@ -503,6 +550,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
   }
   function atualizar(resultado, aba) {
     mesa = resultado;
+    if (!mesa.owner) gestao = false;
     detalhe(aba);
   }
   const mudar = (acao, p, aba = "agentes") =>
@@ -523,12 +571,17 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
       );
     if (tipo === "dados") {
       const dados = { title, description, players, sessions };
-      if (mesa) return salvarDados(dados, "detalhes");
+
       return pedir("criar", { dados: { ...dados, agenda: [], archived: false }, apelido }, (c) =>
         atualizar(c, "agenda"),
       );
     }
-    if (tipo === "notas") return salvarDados({}, "detalhes", campos.notas);
+    if (tipo === "gestao" && gestao && mesa.owner && !mesa.archived)
+      return salvarDados({ title, description, players, sessions }, "detalhes", campos.notas).then(() => {
+        const form = painel.querySelector('[data-form="gestao"]');
+        form?.insertAdjacentHTML("afterbegin", '<p role="status">Alterações salvas.</p>');
+        form?.addEventListener("input", () => form.querySelector("[role=status]")?.remove(), { once: true });
+      });
     if (tipo === "sessao") {
       const agenda = [...mesa.agenda];
       if (indice === "" && agenda.length >= 100) throw Error("limite");
@@ -554,9 +607,15 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
         return carregar();
       case "nova":
         mesa = null;
-        return editar();
-      case "editar":
-        return editar();
+        return criar();
+      case "mestre":
+        if (!mesa.owner) return;
+        origemMesa = i;
+        gestao = true;
+        return detalhe(i === "agentes" ? "agentes" : "detalhes");
+      case "mesa":
+        gestao = false;
+        return detalhe(origemMesa);
       case "login":
         painel.close();
         return window.dispatchEvent(
@@ -595,12 +654,6 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
         return detalhe(acao);
       case "sessao":
         return formularioSessao(i);
-      case "notas":
-        return mostrar(
-          voltar("detalhes", "Detalhes") +
-            `<form data-form="notas">
-        ${campo("Notas privadas do mestre", "notas", mesa.notes, 16000, 10)}${salvar("Salvar notas")}</form>`,
-        );
       case "concluir":
         return salvarDados(
           { agenda: mesa.agenda.map((s, j) => (j === +i ? { ...s, done: !s.done } : s)) },
@@ -709,6 +762,7 @@ function prepararCampanhas({ painel, abrir, arquivo, estado, escapar: esc, icone
     }
   }
   return function iniciar() {
+    gestao = false;
     fonte = dadosDasCampanhas(estado);
     mostrar('<p class="carregando" role="status">Abrindo campanhas…</p>');
     executar(carregar);
