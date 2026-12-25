@@ -60,6 +60,7 @@ async function participante(n, w) {
     if (
       ![
         "op_account_status",
+        "op_recados_ficha",
         "op_account_read",
         "op_account_live",
         "op_campanhas",
@@ -75,6 +76,8 @@ async function participante(n, w) {
         let data;
         if (op === "op_campanhas" || op === "op_ficha_mesa")
           data = await sql("select public." + op + "($1,$2) data", b.acao, b.pedido);
+        else if (op === "op_recados_ficha")
+          data = await sql("select public.op_recados_ficha($1,$2,$3) data", b.dono, b.ficha, b.apos);
         else if (op === "op_account_live")
           data = await sql(
             "select public.op_account_live($1,$2,false,$3) data",
@@ -275,6 +278,36 @@ async function teste() {
   const editor = await participante(3, 1366);
   await editor.click("abrir:0");
   await editor.click("propria:0");
+  const aviso = editor.p.locator(".recado-ficha");
+  await aviso.getByText("Reúnam a equipe.", {exact:true}).waitFor();
+  await aviso.locator("button").click();
+  const nome = editor.p.locator('#app [data-k="personagem"]').first();
+  await nome.focus();
+  await mestre.click("mensagens");
+  await selecionar.click();
+  await opcao("Ana · Aurora").click();
+  await mestre.p.keyboard.press("Escape");
+  const pista = "Você ouve passos atrás da porta. Só você percebeu.";
+  await mestre.fill("texto", pista);
+  await mestre.submit();
+  await aviso.getByText(pista, {exact:true}).waitFor();
+  assert(await nome.evaluate(el => el === document.activeElement));
+  assert.match(await aviso.innerText(), /Operação Eclipse/);
+  for (const width of [1366,390,320]) {
+    await editor.p.setViewportSize({width,height:820});
+    await editor.p.waitForTimeout(300);
+    assert(await aviso.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await editor.p.screenshot({path:"/workspace/aviso-"+width+".png"});
+  }
+  await editor.p.setViewportSize({width:1366,height:820});
+  await selecionar.click();
+  await opcao("Todos").click();
+  await mestre.p.keyboard.press("Escape");
+  await mestre.fill("texto", "Esperem o sinal.");
+  await mestre.submit();
+  await aviso.locator("button").click();
+  await aviso.getByText("Esperem o sinal.", {exact:true}).waitFor();
+  await mestre.click("agentes");
   await editor.p.locator('#app [data-k="personagem"]').first().fill("Aurora I");
   await editor.p.locator('.res-step[data-a="inc"][data-i="pv"]').first().click();
   for (const pessoa of [mestre, jogador, outro])
@@ -301,6 +334,7 @@ async function teste() {
   await jogador.click("retirar:0");
   await jogador.click("sim-retirar:0");
   await jogador.p.waitForSelector("[data-mesa=vincular]");
+  await aviso.waitFor({state:"detached"});
   await mestre.p.click(".editor-mesa .primary");
   await mestre.p.getByText(/Acesso encerrado/).waitFor();
   assert(revogacaoTestada);

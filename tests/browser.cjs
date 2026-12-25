@@ -40,6 +40,9 @@ async function run() {
         case 'op_dev':
           data = await rpc(body.op, body.p);
           break;
+        case 'op_recados_ficha':
+          data = await sql('select public.op_recados_ficha($1,$2,$3) data', body.dono, body.ficha, body.apos);
+          break;
         case 'op_campanhas':
           data = await sql('select public.op_campanhas($1,$2) data',body.acao,body.pedido);
           break;

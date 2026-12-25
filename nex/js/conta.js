@@ -54,6 +54,7 @@ function iniciarConta({ B, re }) {
   }
   function zd() {
     let e = Pe("div", "", "op-messages");
+    iniciarAvisosFicha(e, re);
     document.body.append(e);
     let a = new Map(),
       o = new Set();

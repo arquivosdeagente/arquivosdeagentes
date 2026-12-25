@@ -40,7 +40,13 @@ async function testar() {
     await login(3);
     return sql("select public.op_account_save($1,$2) data", v, { activeId: "outra", slots });
   };
+  const avisos = async (n = 3, ref = base.id, apos = null, dono = ids[n]) => {
+    await login(n, "aal1");
+    return sql("select public.op_recados_ficha($1,$2,$3) data", dono, ref, apos);
+  };
+  const vazio = {vinculada:false, mensagens:[]};
   await db.exec("set role anon");
+  await negar(avisos());
   await negar(ficha(2, "ler"));
   await db.exec("reset role;set role authenticated");
   await salvar(0, [outra, base]);
@@ -67,6 +73,25 @@ async function testar() {
   await negar(sql("update public.op_mesa_eventos set revisao=gen_random_uuid()"));
   await vincular([resumo]);
   assert.notEqual(await evento(), revisao);
+  assert.deepEqual(await avisos(), {vinculada:true, mensagens:[]});
+  const enviar = async (texto, todos = false) => mesa(2, "mensagem", {
+    version:await versao(), texto, todos, destinos:[membro],
+  });
+  await enviar("Somente Luna");
+  const [privada] = (await avisos()).mensagens;
+  assert.equal(privada.texto, "Somente Luna");
+  assert.equal(privada.titulo, "Mesa");
+  assert.deepEqual(Object.keys(privada).sort(), ["numero","quando","texto","titulo","todos"]);
+  assert.deepEqual(await avisos(3, outra.id), vazio);
+  assert.deepEqual(await avisos(2), vazio);
+  assert.deepEqual(await avisos(4), vazio);
+  await negar(avisos(4, base.id, null, ids[3]));
+  await enviar("Segundo");
+  await enviar("Equipe", true);
+  assert.deepEqual((await avisos()).mensagens.map(m=>m.texto), ["Equipe"]);
+  const novos = (await avisos(3, base.id, privada.numero)).mensagens;
+  assert.deepEqual(novos.map(m=>m.texto), ["Segundo", "Equipe"]);
+  assert.deepEqual((await avisos(3, base.id, novos[1].numero)).mensagens, []);
   await negar(ficha(2, "autorizar", { conta: ids[3], ref: base.id, version: await versao() }));
   assert.deepEqual(await ficha(2, "permissoes"), [membro]);
   assert.deepEqual(await ficha(4, "permissoes"), []);
@@ -91,15 +116,18 @@ async function testar() {
   await assert.rejects(ficha(2, "salvar", { ...antiga, resumo }), /conflito/);
   const vigente = await ficha(2, "ler");
   await vincular([]);
+  assert.deepEqual(await avisos(), vazio);
   await negar(ficha(2, "ler"));
   await negar(ficha(2, "salvar", { ...vigente, resumo }));
   await vincular([resumo]);
   await negar(ficha(2, "salvar", { ...vigente, resumo }));
   await vincular([{ ...resumo, ref: outra.id }]);
+  assert.deepEqual(await avisos(), vazio);
   assert.deepEqual((await ficha(2, "ler")).ficha, outra);
   await vincular([resumo]);
   await mesa(2, "salvar", { version: await versao(), dados: { ...dados, archived: true }, notas: "" });
   await negar(ficha(2, "ler"));
+  assert.deepEqual(await avisos(), vazio);
   await mesa(2, "salvar", { version: await versao(), dados, notas: "" });
   // Como numa participação anterior à migração, o vínculo já existe sem a nova entrada.
   const anterior = await mesa(3, "abrir");
@@ -114,9 +142,11 @@ async function testar() {
   assert.deepEqual((await ficha(2, "ler")).ficha, base);
   await salvar(3, [outra]);
   await salvar(4, [outra, base]);
+  assert.deepEqual(await avisos(), vazio);
   await negar(ficha(2, "ler"));
   await vincular([resumo]);
   await mesa(3, "sair", { version: await versao() });
+  assert.deepEqual(await avisos(), vazio);
   await negar(ficha(2, "ler"));
   console.log("Entrada, troca de ficha, mestre único, desvinculação e conflitos OK");
 }

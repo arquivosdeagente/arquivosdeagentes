@@ -826,3 +826,65 @@ html body #cselMenu[aria-multiselectable="true"] {
     overflow-wrap: anywhere;
   }
 }
+
+/* Aviso da mesa no topo da ficha, na mesma área dos comunicados. */
+.op-messages .op-message.recado-ficha {
+  width: min(100%, 510px);
+  justify-self: center;
+  max-height: 40dvh;
+  overflow: auto;
+  background: linear-gradient(128deg, var(--row), transparent 75%), var(--dlg-bg);
+  border: var(--bd-ctrl);
+  padding: 6px 16px 12px;
+  & > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 4px;
+    border-bottom: var(--bd-soft);
+  }
+  & svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  & strong { flex: none; font: var(--font-brand); }
+  & span {
+    font: var(--font-label);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    color: var(--muted);
+  }
+  & button {
+    margin-left: auto;
+    padding: 8px;
+    display: grid;
+    place-items: center;
+    border: none;
+  }
+  & button:hover { background: var(--bg-ctrl); }
+  & button:focus-visible { outline: 2px solid var(--accent-hi); }
+  & button svg { width: 17px; height: 17px; }
+  & p { white-space: pre-wrap; margin: 8px 0; }
+  & small {
+    display: block;
+    color: var(--muted);
+    font: var(--font-kicker);
+    letter-spacing: var(--ls-section);
+    text-transform: uppercase;
+  }
+}
+@media (max-width: 380px) {
+  .op-messages .op-message.recado-ficha {
+    padding-inline: 10px;
+    & > div { gap: 6px; }
+    & strong { font-size: 16px; }
+    & span { font-size: 12px; }
+  }
+}

@@ -57,7 +57,7 @@
 
   carregar("personagens");
   carregar("rituais");
-  for (const modulo of ["guia", "documentos", "campanhas-dados", "campanhas-editor", "campanhas-painel", "campanhas", "portal", "conta", "compartilhamento"]) carregar(modulo);
+  for (const modulo of ["guia", "documentos", "campanhas-dados", "campanhas-editor", "campanhas-painel", "campanhas-avisos", "campanhas", "portal", "conta", "compartilhamento"]) carregar(modulo);
   const controle = new AbortController();
   const limite = setTimeout(() => controle.abort(), 2500);
   const cache = "nex.catalogo.v1";

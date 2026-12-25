@@ -34,7 +34,7 @@ O teste visual abre o servidor local em uma porta livre, usa um banco em memóri
 - `index.html` contém a estrutura e carrega os estilos em `nex/css/`.
 - `nex/js/inicio.js` carrega os módulos em ordem. Atualize o parâmetro de versão no HTML quando a inicialização mudar.
 - `portal.js` controla o menu e os diálogos. `guia.js` e `documentos.js` contêm o tutorial e os documentos do rodapé.
-- `campanhas.js` controla a equipe e as notas do mestre. `campanhas-dados.js` separa o armazenamento de visitante das mesas online. `campanhas-editor.js` abre a ficha autorizada em memória. `campanhas-painel.js` organiza o fundo, a iniciativa e as mensagens. O teste de mesa online usa sessões autenticadas simuladas e PostgreSQL descartável.
+- `campanhas.js` controla a equipe e as notas do mestre. `campanhas-dados.js` separa o armazenamento de visitante das mesas online. `campanhas-editor.js` abre a ficha autorizada em memória. `campanhas-painel.js` organiza o fundo, a iniciativa e as mensagens. `campanhas-avisos.js` exibe recados na ficha vinculada sem gravar o texto no personagem. O teste de mesa online usa sessões autenticadas simuladas e PostgreSQL descartável.
 - `conta.js` acompanha a sessão e sincroniza o arquivo da conta.
 - `ficha.js` coordena o editor, a biblioteca e o arquivo local. `compartilhamento.js` gerencia o backup por código, a chave e os modos de acesso.
 - A função em `supabase/functions/fichas/` valida os pedidos. O banco decide quem pode alterar o original e consultar o histórico.

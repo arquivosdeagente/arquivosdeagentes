@@ -8931,6 +8931,7 @@
   v("#agentSearch").addEventListener("input", ke);
   v("#archiveSort").addEventListener("change", ke);
   function to() {
+    window.dispatchEvent(new Event("agent-close"));
     (De({ compactMode: !1 }),
       eo(),
       oe(),
