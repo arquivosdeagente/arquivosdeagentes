@@ -173,6 +173,14 @@ async function teste() {
   await outro.submit();
   await outro.p.locator("#campanhas").getByText("Aurora", { exact: true }).waitFor();
   await jogador.p.waitForSelector(".topo-mesa.com-fundo");
+  for (const pessoa of [outro, jogador]) {
+    assert.equal(await pessoa.p.locator(".equipe-mesa .nivel, .equipe-mesa .record-bars, .agente-mesa small").count(), 0);
+    assert(!/Especialista|NEX|Sanidade|Esforço/i.test(await pessoa.p.innerText(".equipe-mesa")));
+  }
+  await mestre.p.waitForSelector(".equipe-mesa .record-bars");
+  await mestre.p.waitForSelector(".equipe-mesa .nivel");
+  await outro.p.screenshot({path:"/workspace/equipe-jogador.png"});
+  await mestre.p.screenshot({path:"/workspace/equipe-mestre.png"});
   const largura = () => mestre.p.locator(".topo-mesa").evaluate(e => e.clientWidth);
   const larguraEquipe = await largura();
   await mestre.click("iniciativa");

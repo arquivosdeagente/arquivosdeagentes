@@ -434,18 +434,21 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
       { detailed: true },
     );
   }
+  function nivel(progresso) {
+    const [tipo, ...valor] = progresso.split(" ");
+    return `<span class="nivel"><small>${esc(tipo)}</small><b>${esc(valor.join(" "))}</b></span>`;
+  }
   function cartao(m, i, a, j) {
     const editar = !mesa.archived && gestao && !m.me && m.edicao;
     const proprio = m.me && !mesa.archived;
     const nome = esc(a.name);
-    const [tipo, ...valor] = a.level.split(" ");
     return `<article class="resumo">
       <div class="agente-mesa">
         <span class="selo" aria-hidden="true"><span class="arq-sym"></span></span>
-        <div><b>${nome}</b><small>${esc(a.class)}</small></div>
-        <span class="nivel"><small>${esc(tipo)}</small><b>${esc(valor.join(" "))}</b></span>
+        <div><b>${nome}</b>${mesa.owner ? `<small>${esc(a.class)}</small>` : ""}</div>
+        ${mesa.owner ? nivel(a.level) : ""}
       </div>
-      ${barras(a.stats)}
+      ${mesa.owner ? barras(a.stats) : ""}
       ${editar ? botao("ficha:" + i, "Editar ficha " + icone("arrow"), "primary") : ""}
       ${proprio ? botao("propria:" + j, "Abrir ficha " + icone("arrow"), "primary") : ""}
       ${proprio && !m.owner ? (m.edicao ? ajuda("O mestre pode editar a ficha original. Desvincule para encerrar o acesso.") : ajuda("Ficha indisponível. Verifique a sincronização ou troque de ficha.")) : ""}
@@ -531,7 +534,7 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
       <input type="hidden" name="indice" value="${i ?? ""}">
       <label>Escolha sua ficha<select name="ref">${opcoes.join("")}</select></label>
       <div class="bloco" id="previa-agente"></div>
-      ${ajuda(!fonte.conta ? "Esta ficha fica neste navegador." : mesa.owner ? "Os jogadores verão apenas este resumo." : "O mestre poderá editar a ficha original selecionada. Se você trocar de ficha, o acesso à anterior termina. Os demais jogadores verão apenas o resumo.")}
+      ${ajuda(!fonte.conta ? "Esta ficha fica neste navegador." : mesa.owner ? "Os jogadores verão apenas o nome do personagem." : "O mestre poderá editar a ficha original selecionada. Se você trocar de ficha, o acesso à anterior termina. Os demais jogadores verão apenas seu apelido e o nome do personagem.")}
       ${salvar(i === undefined ? "Vincular agente" : fonte.conta ? "Trocar ficha" : "Atualizar resumo")}</form>`,
     );
     const selecao = painel.querySelector("[name=ref]");

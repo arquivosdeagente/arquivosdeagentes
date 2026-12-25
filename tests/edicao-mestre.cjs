@@ -73,6 +73,11 @@ async function testar() {
   await negar(sql("update public.op_mesa_eventos set revisao=gen_random_uuid()"));
   await vincular([resumo]);
   assert.notEqual(await evento(), revisao);
+  const agenteDe = async n => (await mesa(n, "abrir")).members.find(m => m.id === membro).agents[0];
+  assert.deepEqual(await agenteDe(4), {name:"Luna"});
+  assert.deepEqual(await agenteDe(3), resumo);
+  assert.equal((await agenteDe(2)).stats, resumo.stats);
+  assert.equal((await agenteDe(2)).level, resumo.level);
   assert.deepEqual(await avisos(), {vinculada:true, mensagens:[]});
   const enviar = async (texto, todos = false) => mesa(2, "mensagem", {
     version:await versao(), texto, todos, destinos:[membro],
@@ -106,6 +111,7 @@ async function testar() {
   await assert.rejects(ficha(2, "salvar", { ...pedido, ficha: outra }), /agente/);
   await assert.rejects(ficha(2, "salvar", { ...pedido, ficha: { ...base, attr: {} } }), /agente/);
   await ficha(2, "salvar", pedido);
+  assert.deepEqual(await agenteDe(4), {name:"Luna"});
   await assert.rejects(ficha(2, "salvar", pedido), /conflito/);
   await login(3);
   const { document, version } = await sql("select public.op_account_read() data");
