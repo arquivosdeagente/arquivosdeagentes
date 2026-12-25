@@ -175,10 +175,14 @@ async function teste() {
   await jogador.p.waitForSelector(".topo-mesa.com-fundo");
   for (const pessoa of [outro, jogador]) {
     assert.equal(await pessoa.p.locator(".equipe-mesa .nivel, .equipe-mesa .record-bars, .agente-mesa small").count(), 0);
-    assert(!/Especialista|NEX|Sanidade|Esforço/i.test(await pessoa.p.innerText(".equipe-mesa")));
+    assert(!/Especialista|NEX|Sanidade|Esforço|\b(PV|PE|SAN|PD)\b/i.test(await pessoa.p.innerText(".equipe-mesa")));
   }
   await mestre.p.waitForSelector(".equipe-mesa .record-bars");
-  await mestre.p.waitForSelector(".equipe-mesa .nivel");
+  assert.equal(await mestre.p.textContent(".equipe-mesa .nivel b"), "5%");
+  const recursos = mestre.p.locator(".equipe-mesa progress");
+  assert.deepEqual(await recursos.evaluateAll(barras => barras.map(b => b.getAttribute("aria-label"))),
+    ["Vida", "Sanidade", "Esforço"]);
+  assert.equal(await recursos.first().getAttribute("aria-valuetext"), "5 de 17");
   await outro.p.screenshot({path:"/workspace/equipe-jogador.png"});
   await mestre.p.screenshot({path:"/workspace/equipe-mestre.png"});
   const largura = () => mestre.p.locator(".topo-mesa").evaluate(e => e.clientWidth);
@@ -283,6 +287,20 @@ async function teste() {
   await mestre.click("encerrar");
   await mestre.p.locator("[data-adicionar]").waitFor();
   await mestre.click("agentes");
+  await mestre.p.getByText("3 jogadores", {exact:true}).waitFor();
+  for (const width of [1366, 390, 320]) {
+    await mestre.p.setViewportSize({width, height: 900});
+    assert(await mestre.p.locator("#campanhas").evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+    await mestre.p.screenshot({path:`/tmp/equipe-${width}.png`, animations:"disabled"});
+  }
+  await mestre.p.setViewportSize({width:1366, height:800});
+  const remover = mestre.p.locator('[data-mesa="remover:1"]');
+  assert(!await remover.isVisible());
+  await mestre.p.getByLabel("Opções de Ana").click();
+  await remover.click();
+  await mestre.p.getByText(/Remover Ana e desativar/).waitFor();
+  await mestre.p.getByRole("button", {name:"Cancelar",exact:true}).click();
+  await mestre.p.waitForSelector('[data-mesa="ficha:1"]');
   const editor = await participante(3, 1366);
   await editor.click("abrir:0");
   await editor.click("propria:0");

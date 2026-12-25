@@ -29,7 +29,7 @@ html body #portal.em-campanhas {
   }
 }
 html body #portal #campanhas {
-  max-width: 1100px;
+  max-width: 1180px;
   margin-inline: auto;
   padding-block: clamp(12px, 1.4vw, 20px) 48px;
   min-height: calc(100dvh - 210px);
@@ -50,31 +50,62 @@ html body #portal #campanhas {
     outline: none;
     letter-spacing: normal;
   }
-  & h1:has(.arq-sym) {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  & h1 .arq-sym {
-    flex: none;
-    width: 1.15em;
-    height: 1.15em;
-  }
-  & .trilha, & .topo-mesa, & .acesso-local {
+  & .trilha, & .topo-mesa {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
   }
-  & .topo-mesa {
-    border-bottom: var(--bd-soft);
-    padding-bottom: 24px;
+  & .topo-mesa, & .mesa > h1 {
+    padding: clamp(16px, 2vw, 24px);
+    background: var(--bg-card);
+    border-radius: 22px;
+    border: var(--bd-soft);
+    box-shadow: var(--hair);
   }
-  & .topo-mesa > :is(button, .linha), & .acesso-local button {
+  & h1:has(.arq-sym) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: calc(clamp(24px, 2.3vw, 30px) * var(--txt, 1));
+  }
+  & h1 .arq-sym {
+    width: 40px;
+    height: 40px;
     flex: none;
   }
-  & .mesa .topo-mesa .linha button {
-    flex: auto;
+  & .topo-mesa > button { flex: none; }
+  & .mesa .capa-mesas {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 16px 20px;
+  }
+  & .capa-mesas .linha {
+    grid-column: 1 / -1;
+    width: min(100%, 490px);
+    justify-self: center;
+  }
+  & .mesa .capa-mesas small {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  & .mesa .vazio {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding-block: clamp(32px, 6vw, 74px);
+    background: var(--record-face);
+  }
+  & .vazio h1 {
+    flex-direction: column;
+    font-size: calc(clamp(32px, 3vw, 42px) * var(--txt, 1));
+  }
+  & .vazio h1 .arq-sym { width: 60px; height: 60px; }
+  & .vazio .orientacao { max-width: 50ch; font: var(--font-copy); }
+  & .vazio .linha { margin-top: 10px; }
+  & .mesa :is(.topo-mesa, .area-equipe) button:not(.texto) {
+    min-height: 46px;
+    border-radius: 999px;
   }
   & .identidade small {
     margin-bottom: 10px;
@@ -92,38 +123,26 @@ html body #portal #campanhas {
     background: currentColor;
     margin-right: 8px;
   }
-  & .vazio, & .grade-mesas {
+  & .lista-mesas, & .equipe-mesa {
     display: grid;
-    gap: 18px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  & .vazio .escolha {
-    padding: clamp(20px, 3vw, 36px);
-    grid-template-rows: auto auto 1fr auto;
-    gap: 14px;
-  }
-  & .mesa .escolha strong {
-    font-size: calc(26px * var(--txt, 1));
-    margin: 6px 0 0;
-  }
-  & .escolha p {
-    color: var(--soft-text);
-    max-width: 42ch;
-  }
-  & .mesa .escolha button {
-    margin-top: 14px;
-    justify-self: start;
-    padding-inline: 22px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 16px;
+    align-items: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   & .simbolo {
     display: grid;
+    flex: none;
     place-items: center;
-    width: 46px;
-    height: 46px;
+    width: 54px;
+    height: 54px;
     background: var(--bg-ctrl);
-    border: var(--bd-soft);
-    border-radius: 12px;
+    border: var(--bd-ctrl);
+    border-radius: 50%;
   }
+  & .simbolo .arq-sym { width: 32px; height: 32px; }
   & .mesa .simbolo svg {
     width: 25px;
     height: 25px;
@@ -167,14 +186,6 @@ html body #portal #campanhas {
     color: #ffabab;
     border-color: #ffabab55;
   }
-  & .mesa .equipe-local {
-    display: grid;
-    justify-items: start;
-    gap: 16px;
-  }
-  & .mesa .equipe-local p {
-    color: var(--soft-text);
-  }
   & .mesa > [data-mesa=sair].texto {
     justify-self: end;
   }
@@ -187,41 +198,22 @@ html body #portal #campanhas {
   }
   & .mesa .abas {
     display: flex;
-    gap: 4px;
-    padding: 5px;
-    background: var(--bg-card);
-    border: var(--bd-soft);
-    border-radius: var(--r-panel);
+    gap: clamp(16px, 3vw, 36px);
+    border-bottom: var(--bd-ctrl);
+    margin-bottom: 8px;
   }
   & .mesa .abas button {
-    flex: 1;
-    min-height: 40px;
-    padding: 8px 4px;
-    border: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
     background: transparent;
     color: var(--soft-text);
-    font: var(--font-tab);
-    letter-spacing: var(--ls-tab);
-    text-transform: uppercase;
+    font: var(--font-action);
   }
-  & .mesa .abas button:hover {
-    background: var(--bg-ctrl);
-    color: var(--text);
-  }
+  & .mesa .abas button:hover { color: var(--text); }
   & .mesa .abas button[aria-pressed="true"] {
-    color: var(--tab-active-fg);
-    background: var(--tab-active-bg);
-  }
-  & .area-equipe {
-    display: grid;
-    gap: 20px;
-    align-items: start;
-  }
-  & .topo-mesa:has(.identidade) {
-    padding: clamp(16px, 2vw, 26px);
-    border: var(--bd-soft);
-    border-radius: var(--r-panel);
-    background: var(--record-face);
+    color: var(--text);
+    box-shadow: inset 0 -2px var(--accent-hi);
   }
   & .mesa h2 {
     font-size: calc(21px * var(--txt, 1));
@@ -232,30 +224,6 @@ html body #portal #campanhas {
   & .mesa .identidade small, & .jogador small, & .estado-equipe {
     font: var(--font-kicker);
     letter-spacing: var(--ls-section);
-  }
-  & .mesa .convite-mesa summary {
-    background: var(--bg-ctrl);
-    border-radius: var(--r-ctrl);
-    border: var(--bd-ctrl);
-    font: var(--btn-font);
-    text-transform: none;
-    letter-spacing: normal;
-    padding: 14px;
-  }
-  & .convite-mesa label {
-    display: grid;
-    gap: 8px;
-  }
-  @media (min-width: 900px) {
-    & .area-equipe:has(> .linha) {
-      grid-template-columns: 1fr minmax(320px, 33%);
-    }
-    & .area-equipe > .linha {
-      grid-area: 1 / 2;
-    }
-    & .area-equipe:has(> .linha) .equipe-mesa {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-    }
   }
   & .mesa :where(*, *::before, *::after) {
     min-width: 0;
@@ -284,8 +252,7 @@ html body #portal #campanhas {
     stroke-linecap: round;
   }
   & .mesa form,
-  & .bloco,
-  & .resumo {
+  & .bloco {
     display: grid;
     gap: 12px;
     margin: 0;
@@ -322,37 +289,54 @@ html body #portal #campanhas {
   & .mesa .linha > .primary:only-child {
     width: 100%;
   }
-  & .registro,
-  & .bloco,
-  & .campos-mestre section {
-    padding: clamp(16px, 1.6vw, 22px);
-    box-shadow: var(--surface-line);
-    border-radius: var(--r-panel);
-    background: var(--record-face);
-    border: var(--bd-soft);
-  }
-  & .mesa .registro {
-    display: grid;
-    width: 100%;
-    grid-template-columns: auto 1fr auto;
-    gap: 16px;
-    align-items: center;
-    text-align: left;
+  & .bloco {
     padding: 18px;
     border-radius: var(--r-panel);
+    background: var(--bg-card);
+    border: var(--bd-soft);
+  }
+  & :is(.mensagens-mesa, .iniciativa-mesa) .bloco {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  & .mesa .registro, & .equipe-mesa li {
+    display: grid;
+    padding: 16px;
+    gap: 12px;
+    background: var(--bg-card);
+    border: var(--bd-soft);
+    border-radius: 22px;
+    box-shadow: var(--hair);
+  }
+  & .mesa .registro {
+    width: 100%;
+    height: 100%;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    text-align: left;
     font: inherit;
   }
-  & .registro:hover {
+  & .mesa .registro small, & .mesa .agente-mesa small {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  & .abrir-mesa {
+    grid-column: 1 / -1;
+    align-self: end;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 999px;
+    font: var(--btn-font);
+    text-shadow: none;
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+  }
+  & .mesa .registro:hover, & .equipe-mesa li:focus-within {
     border-color: var(--accent-hi);
-    background: var(--accent-soft);
-  }
-  & .mesa .registro[hidden] {
-    display: none;
-  }
-  & .acesso-local {
-    gap: 10px;
-    border-top: var(--bd-soft);
-    padding-top: 12px;
   }
   & .campos-mestre, & .mensagens-mesa, & .iniciativa-mesa {
     display: grid;
@@ -377,6 +361,8 @@ html body #portal #campanhas {
   @media (min-width: 800px) {
     & .campos-mestre, & .mensagens-mesa, & .iniciativa-mesa {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(32px, 4vw, 56px);
+      margin-block: 6px 18px;
     }
     & .mensagens-mesa, & .iniciativa-mesa { align-items: start; }
     & .iniciativa-mesa .ordem { grid-area: 1 / 2; }
@@ -417,11 +403,6 @@ html body #portal #campanhas {
   & .mesa .orientacao {
     margin-block: 2px;
   }
-  & .resumo {
-    padding-top: 12px;
-    border-top: var(--bd-soft);
-    gap: 6px;
-  }
   & .bloco .linha {
     margin-top: 4px;
   }
@@ -443,30 +424,17 @@ html body #portal #campanhas {
     & .mesa {
       gap: 16px;
     }
-    & .vazio, & .grade-mesas {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-    }
-    & .mesa .escolha {
-      grid-template-columns: auto minmax(0, 1fr);
-      grid-template-rows: auto auto auto;
-      align-items: center;
-      gap: 12px;
-    }
-    & .mesa .escolha strong {
-      font-size: calc(22px * var(--txt, 1));
-      margin: 0;
-    }
-    & .mesa .escolha :is(p,button) {
-      grid-column: 1 / -1;
-      margin: 0;
-      justify-self: stretch;
-    }
-    & .mesa .topo-mesa, & .acesso-local {
+    & .mesa .topo-mesa:not(.capa-mesas) {
       flex-direction: column;
       align-items: stretch;
-      padding-bottom: 14px;
     }
+    & .mesa .capa-mesas:not(.vazio) {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 8px;
+      padding: 16px;
+    }
+    & .mesa .capa-mesas:not(.vazio) .linha { margin-top: 6px; }
     & .mesa .estado-equipe {
       text-align: right;
       font-size: 12px;
@@ -502,67 +470,104 @@ html body #portal #campanhas {
   }
 }
 
-/* Mesmo componente de recursos que a grade de Minhas Fichas. */
-html body #portal #campanhas:has(.equipe-mesa) {
-
-  & .equipe-mesa {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-    gap: 14px;
-    align-items: start;
+/* Os convites ficam acima da grade, inclusive quando o código está aberto. */
+html body #portal #campanhas .area-equipe {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px 20px;
+  align-items: center;
+  & > :is(ul, p),
+  & .cabecalho:not(:has(+ button, + details)) {
+    grid-column: 1 / -1;
   }
-  & .jogador,
+  & .convite-mesa summary {
+    background: var(--bg-ctrl);
+    border-radius: 999px;
+    border: var(--bd-ctrl);
+    font: var(--btn-font);
+    text-transform: none;
+    letter-spacing: normal;
+    padding: 12px 16px;
+  }
+  & .convite-mesa[open], & .cabecalho:has(+ details[open]) {
+    grid-column: 1 / -1;
+  }
+  & .convite-mesa label {
+    display: grid;
+    gap: 8px;
+  }
   & .agente-mesa {
     display: flex;
-    gap: 12px;
     align-items: center;
-    justify-content: space-between;
+    gap: 12px;
   }
-  & .jogador small {
-    text-align: right;
+  & .agente-mesa > div { flex: 1; }
+  & .agente-mesa strong {
+    margin: 0;
+    font-size: calc(19px * var(--txt, 1));
   }
-  & .agente-mesa > div {
-    flex: 1;
+  & .nivel { text-align: center; }
+  & .nivel b {
+    font: 400 calc(21px * var(--txt, 1)) / 1.2 var(--f-title);
   }
-  & .agente-mesa b,
-  & .agente-mesa small {
+  & .jogador {
     display: block;
+    font: var(--font-action);
   }
-  & .agente-mesa b {
-    font-size: 18px;
+  & .jogador svg { width: 15px; height: 15px; }
+  & .agente-mesa strong ~ .jogador {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--soft-text);
+    font: var(--font-hint);
+    margin-top: 3px;
   }
-  & .agente-mesa .nivel {
-    text-align: center;
+  & .acoes-agente {
+    position: relative;
+    padding-top: 4px;
   }
-  & .agente-mesa .selo {
+  & .acoes-agente .primary { width: calc(100% - 54px); }
+  & .acoes-agente summary {
+    position: absolute;
+    top: 4px;
+    right: 0;
     display: grid;
     place-items: center;
-    width: 50px;
-    height: 56px;
-    border: var(--bd-soft);
-    border-radius: 8px;
-    background: #0004;
+    width: 46px;
+    height: 46px;
+    background: var(--bg-ctrl);
+    border-radius: 50%;
+    border: var(--bd-ctrl);
+    font: var(--btn-font);
+    letter-spacing: normal;
+    padding: 0;
   }
-  & .selo .arq-sym {
-    width: 36px;
-    height: 36px;
+  & .acoes-agente summary::-webkit-details-marker { display: none; }
+  & .acoes-agente summary:hover, & .acoes-agente details[open] summary {
+    border-color: var(--accent-hi);
   }
-  & .resumo {
-    padding: 14px 0 0;
-    background: transparent;
-    border: none;
-    border-radius: 0;
+  & .acoes-agente .texto {
+    width: 100%;
+    margin-top: 8px;
     border-top: var(--bd-soft);
+    border-radius: 0;
   }
+  & li > .texto {
+    justify-self: center;
+    min-height: 32px;
+  }
+  & li .texto { font-size: calc(14px * var(--txt, 1)); }
+  & li .linha { flex-wrap: wrap; }
   & .record-bars {
     display: grid;
-    gap: 4px;
-    margin: 8px 0;
+    gap: 3px;
+    margin: 2px 0;
   }
   & .record-bars .res-row {
     display: flex;
     gap: 0;
-    min-height: 25px;
+    min-height: 22px;
     color: white;
     font: var(--font-label);
     box-shadow: none;
@@ -595,11 +600,17 @@ html body #portal #campanhas:has(.equipe-mesa) {
     text-transform: uppercase;
     letter-spacing: var(--ls-section);
   }
-  & .bloco .texto {
-    font-size: 14px;
+  @media (min-width: 741px) {
+    & .convite-mesa .bloco {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+    & .convite-mesa .linha { grid-area: 1 / 2; }
+    & .convite-mesa .linha button { flex: auto; }
   }
-  & .bloco .linha {
-    gap: 6px;
+  @media (max-width: 740px) {
+    grid-template-columns: minmax(0, 1fr);
+    & .convite-mesa summary { text-align: center; }
   }
 }
 html body dialog.editor-mesa[open] {
@@ -652,24 +663,6 @@ html body dialog.editor-mesa[open] {
     }
   }
 }
-html body #portal #campanhas:has(.equipe-mesa) {
-  & .convite-mesa {
-    flex: 1;
-  }
-  & .convite-mesa[open] {
-    flex-basis: 100%;
-  }
-
-  & .mesa .linha:empty {
-    display: none;
-  }
-  & .mesa .linha:has(.convite-mesa) {
-    flex-wrap: wrap;
-  }
-  & .resumo .linha {
-    flex-wrap: wrap;
-  }
-}
 html body dialog.editor-mesa[open] header button {
   background: var(--bg-ctrl, #222);
   border: var(--bd-soft);
@@ -689,12 +682,13 @@ html body #portal #campanhas {
   & .mesa .com-fundo {
     background: linear-gradient(95deg, #030303db, #05050566), var(--imagem-mesa) center / cover;
     color: white;
-    border-radius: var(--r-panel);
+    border-radius: 22px;
     border: var(--bd-soft);
     text-shadow: 0 1px 4px black;
   }
   & .mesa .com-fundo :is(h1, b, small) { color: white; }
   & .mesa .com-fundo button { text-shadow: none; }
+  & .mesa .registro.com-fundo .simbolo { background: #111b; }
   & .mesa .registro.com-fundo:hover { border-color: var(--accent-hi); }
   & .mesa .topo-mesa.com-fundo {
     min-height: clamp(120px, 12vw, 164px);
@@ -806,15 +800,12 @@ html body #portal #campanhas {
     & .mesa .topo-mesa.com-fundo { justify-content: center; }
   }
   @media (max-width: 500px) {
-    & .mesa .abas button { letter-spacing: 0; font-size: calc(11px * var(--txt, 1)); }
-    & .mesa .abas:has(:nth-child(4)) button { flex: auto; }
+    & .mesa .abas { gap: 4px; justify-content: space-between; }
+    & .mesa .abas button { font-size: calc(clamp(12px, 3.55vw, 15px) * var(--txt, 1)); }
     & .mesa .identidade small, & .ordem li em { font-size: calc(11px * var(--txt, 1)); }
     & .ordem li { width: 100%; }
     & .mesa .acoes-turno button { font-size: 12px; }
     & .mesa h2 { font-size: calc(19px * var(--txt, 1)); }
-  }
-  @media (max-width: 370px) {
-    & .mesa .abas:has(:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
   }
 }
 

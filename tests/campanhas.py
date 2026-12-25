@@ -92,7 +92,8 @@ def teste(b,w):
         assert not p.locator('.topo-mesa.com-fundo').count()
     assert not p.locator('#campanhas').locator('[data-mesa=agenda], [name=description], [data-mesa=vincular]').count()
     click("agentes")
-    p.get_by_text("Ana, Bia").wait_for()
+    p.locator(".equipe-mesa").get_by_text("Ana",exact=True).wait_for()
+    assert p.locator(".equipe-mesa .jogador span").all_text_contents()==["Ana","Bia"]
     foto('equipe')
     click('mesa')
     foto('mesa')

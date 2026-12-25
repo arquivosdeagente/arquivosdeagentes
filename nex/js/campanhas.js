@@ -259,32 +259,29 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
       <span class="simbolo">${icone(c.owner ? "games" : "user")}</span>
       <span><b>${esc(c.title)}</b>
       <small>${c.owner ? "Mestre" : "Jogador"} · ${fonte.conta ? jogadores(c.count - 1) : "Local"}</small></span>
-      ${icone("arrow")}</button>`;
+      <span class="abrir-mesa">Abrir campanha ${icone("arrow")}</span></button>`;
     const grupo = (encerrada) =>
       lista.map((c, i) => (!!c.archived === encerrada ? cartao(c, i) : "")).join("");
     const ativas = grupo(false),
       antigas = grupo(true);
     const total = lista.filter((c) => !c.archived).length;
     const nova = botao("nova", icone("plus") + "Nova campanha", "primary");
-    const entrar = fonte.conta ? botao("entrar", "Entrar com código") : botao("login", "Entrar na conta");
+    const entrar = fonte.conta ? botao("entrar", icone("games") + "Entrar com código") : botao("login", icone("user") + "Entrar na conta");
     const inicio = '<button type="button" class="voltar" data-route="home">‹ Início</button>';
     mostrar(`<div class="trilha">${inicio}${botao("lista", "Atualizar", "texto")}</div>
-      <div class="topo-mesa"><h1><span class="arq-sym" aria-hidden="true"></span>Campanhas</h1>
-      ${lista.length ? linha(nova, fonte.conta ? entrar : "") : ""}</div>
+      <div class="topo-mesa capa-mesas${lista.length ? "" : " vazio"}">
+        <h1><span class="arq-sym" aria-hidden="true"></span>Campanhas</h1>
+        ${lista.length ? `<small>${lista.length === 1 ? "1 campanha" : lista.length + " campanhas"}</small>` :
+          ajuda(fonte.conta ? "Crie sua campanha como mestre ou use um código de convite para entrar como jogador." :
+          "Crie uma campanha neste navegador ou entre na conta para jogar com sua equipe online.")}
+        ${linha(nova, entrar)}
+      </div>
       ${lista.length ? `
-        <div class="cabecalho"><strong>Ativas (${total})</strong>
+        <div class="cabecalho"><h2>Ativas (${total})</h2>
         ${lista.length > 4 ? '<input type="search" aria-label="Buscar campanha" placeholder="Buscar campanha" class="busca-mesa"><p role="status"></p>' : ""}</div>
-        <div class="grade-mesas">${ativas || ajuda("Nenhuma campanha ativa.")}</div>
-        ${antigas ? `<details><summary>Arquivadas (${lista.length - total})</summary><div class="grade-mesas">${antigas}</div></details>` : ""}
-        ${fonte.conta ? "" : `<div class="acesso-local">${ajuda("Campanhas salvas neste navegador. Entre na conta para jogar online.")}${entrar}</div>`}`
-      : `<div class="vazio">
-        <section class="bloco escolha"><span class="simbolo">${icone("games")}</span>
-          <strong>Ser mestre</strong>
-          <p>${fonte.conta ? "Crie sua mesa, convide jogadores e gerencie as fichas da equipe." : "Organize os jogadores e suas notas em uma campanha salva neste navegador."}</p>${nova}</section>
-        <section class="bloco escolha"><span class="simbolo">${icone("user")}</span>
-          <strong>Ser jogador</strong>
-          <p>${fonte.conta ? "Use o código do mestre para entrar na equipe e vincular sua ficha." : "Entre na conta para usar o código do mestre e vincular sua ficha à equipe."}</p>${entrar}</section>
-        </div>`}`);
+        <div class="lista-mesas">${ativas || ajuda("Nenhuma campanha ativa.")}</div>
+        ${antigas ? `<details><summary>Arquivadas (${lista.length - total})</summary><div class="lista-mesas">${antigas}</div></details>` : ""}
+        ${fonte.conta ? "" : ajuda("Campanhas salvas neste navegador.")}` : ""}`);
     for (const cartao of painel.querySelectorAll(".registro")) {
       recursos.aplicarFundo(cartao, lista[Number(cartao.dataset.mesa.split(":")[1])].fundo);
     }
@@ -438,54 +435,65 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     const [tipo, ...valor] = progresso.split(" ");
     return `<span class="nivel"><small>${esc(tipo)}</small><b>${esc(valor.join(" "))}</b></span>`;
   }
-  function cartao(m, i, a, j) {
-    const editar = !mesa.archived && gestao && !m.me && m.edicao;
-    const proprio = m.me && !mesa.archived;
-    const nome = esc(a.name);
-    return `<article class="resumo">
+  function jogador(nome, eu, vinculado) {
+    return `<span class="jogador">${vinculado ? icone("user") : ""}<span>${esc(nome)}</span>${eu ? " · Você" : ""}</span>`;
+  }
+  function membro(m, i, a, j) {
+    const editar = a && !mesa.archived && gestao && !m.me && m.edicao;
+    const proprio = a && m.me && !mesa.archived;
+    const remover = gestao && !m.me && !mesa.archived;
+    const retirar = remover ? botao("remover:" + i, "Remover jogador", "texto") : "";
+    return `<li>
       <div class="agente-mesa">
-        <span class="selo" aria-hidden="true"><span class="arq-sym"></span></span>
-        <div><b>${nome}</b>${mesa.owner ? `<small>${esc(a.class)}</small>` : ""}</div>
-        ${mesa.owner ? nivel(a.level) : ""}
+        <span class="simbolo" aria-hidden="true">${a ? '<span class="arq-sym"></span>' : icone("user")}</span>
+        <div>
+          ${a ? `<strong>${esc(a.name)}</strong>${mesa.owner ? `<small>${esc(a.class)}</small>` : ""}` : ""}
+          ${jogador(m.alias, m.me, a)}
+          ${a ? "" : ajuda("Sem agente vinculado.")}
+        </div>
+        ${a && mesa.owner ? nivel(a.level) : ""}
       </div>
-      ${mesa.owner ? barras(a.stats) : ""}
-      ${editar ? botao("ficha:" + i, "Editar ficha " + icone("arrow"), "primary") : ""}
+      ${a && mesa.owner ? barras(a.stats) : ""}
+      ${editar ? `<div class="acoes-agente">
+        ${botao("ficha:" + i, "Editar ficha " + icone("arrow"), "primary")}
+        <details name="opcoes-jogador">
+          <summary aria-label="Opções de ${esc(m.alias)}" title="Opções">•••</summary>
+          ${retirar}
+        </details>
+      </div>` : retirar}
       ${proprio ? botao("propria:" + j, "Abrir ficha " + icone("arrow"), "primary") : ""}
       ${proprio && !m.owner ? (m.edicao ? ajuda("O mestre pode editar a ficha original. Desvincule para encerrar o acesso.") : ajuda("Ficha indisponível. Verifique a sincronização ou troque de ficha.")) : ""}
       ${proprio ? linha(botao("vincular:" + j, fonte.conta ? "Trocar ficha" : "Atualizar resumo", "texto"), botao("retirar:" + j, "Desvincular", "texto")) : ""}
-      ${!mesa.archived && mesa.owner && !m.me && !m.edicao ? "<small>Somente resumo · Aguardando a entrada do jogador ou a atualização da ficha.</small>" : ""}
-    </article>`;
+      ${a && !mesa.archived && mesa.owner && !m.me && !m.edicao ? ajuda("Somente resumo · Aguardando a entrada do jogador ou a atualização da ficha.") : ""}
+    </li>`;
   }
   function equipe() {
     return recursos.recebidas(mesa) + recursos.turnos(mesa) + jogadoresDaEquipe();
   }
+  function listaEquipe(total, itens, acoes, vazio) {
+    return `<section class="area-equipe">
+      <div class="cabecalho"><h2>Equipe</h2><small>${jogadores(total)}</small></div>
+      ${acoes}
+      ${total ? `<ul class="equipe-mesa">${itens}</ul>` : ajuda(vazio)}
+    </section>`;
+  }
   function jogadoresDaEquipe() {
-    if (!fonte.conta)
-      return `<section class="bloco equipe-local"><h2>Equipe</h2><p>${esc(mesa.players) || "Nenhum jogador informado."}</p>
-        ${gestao && !mesa.archived ? botao("detalhes", "Editar jogadores") : ""}</section>`;
+    if (!fonte.conta) {
+      const nomes = jogadoresLocais(mesa.players);
+      return listaEquipe(nomes.length, nomes.map(({ nome }) => `<li><div class="agente-mesa"><span class="simbolo">${icone("user")}</span>${jogador(nome)}</div></li>`).join(""),
+        gestao && !mesa.archived ? botao("detalhes", "Editar jogadores") : "", "Nenhum jogador informado.");
+    }
     const adicionar = !mesa.archived && !mesa.owner && !minhaEquipe().length;
     // Os índices originais identificam o jogador nas ações de edição e remoção.
-    const membros = mesa.members.map((m, i) => {
-      if (m.owner) return "";
-      const identificacao = `<div class="jogador"><strong>${esc(m.alias)}</strong>
-          <small>${m.me ? "Você" : "Jogador"}</small></div>`;
-      const remover = gestao && !m.me && !mesa.archived ? botao("remover:" + i, "Remover jogador", "texto") : "";
-      if (!m.agents.length)
-        return `<section class="bloco sem-ficha">${identificacao}${ajuda("Sem agente vinculado.")}${remover}</section>`;
-      return m.agents
-        .map((a, j) => `<section class="bloco">${identificacao}${cartao(m, i, a, j)}${remover}</section>`)
-        .join("");
+    const vinculados = [], pendentes = [];
+    mesa.members.forEach((m, i) => {
+      if (m.owner) return;
+      if (!m.agents.length) pendentes.push(membro(m, i));
+      else m.agents.forEach((a, j) => vinculados.push(membro(m, i, a, j)));
     });
-    const total = mesa.members.filter((m) => !m.owner).length;
-    const acoes = convite() + (adicionar ? botao("vincular", icone("plus") + "Vincular agente", "primary") : "");
-    return `<div class="cabecalho"><h2>Equipe</h2><small>${jogadores(total)}</small></div>
-      <div class="area-equipe">
-      ${acoes ? linha(acoes) : ""}
-      <div class="equipe-mesa">
-        ${membros.filter((_, i) => mesa.members[i].agents.length).join("")}
-        ${membros.filter((_, i) => !mesa.members[i].agents.length).join("")}
-        ${total ? "" : ajuda(mesa.archived ? "Nenhum jogador." : gestao ? "Compartilhe o código para convidar jogadores." : "Convide jogadores em Painel do mestre → Equipe.")}
-      </div></div>`;
+    return listaEquipe(mesa.members.filter(m => !m.owner).length, vinculados.concat(pendentes).join(""),
+      convite() || (adicionar ? botao("vincular", icone("plus") + "Vincular agente", "primary") : ""),
+      mesa.archived ? "Nenhum jogador." : gestao ? "Compartilhe o código para convidar jogadores." : "Convide jogadores em Painel do mestre → Equipe.");
   }
   async function edicao(i) {
     const atual = tela;
