@@ -228,10 +228,15 @@ async function teste() {
   assert(await valores.evaluateAll(inputs => new Set(inputs.map(el => el.getBoundingClientRect().right)).size === 1));
   await mestre.submit();
   await jogador.p.locator(".ordem [aria-current]").filter({hasText:"Bia"}).waitFor();
+  await outro.p.locator(".ordem [aria-current]").filter({hasText:"Bia"}).waitFor();
   assert.equal(await largura(), larguraEquipe);
   await mestre.p.screenshot({path:"/tmp/ordem.png", fullPage:true});
   await mestre.click("proximo");
   await outro.p.locator(".ordem [aria-current]").filter({hasText:"Aurora"}).waitFor();
+  for (const pessoa of [mestre, outro]) {
+    assert.equal(await pessoa.p.locator(".ordem .turno-novo[aria-current]").count(), 1);
+    assert.equal(await pessoa.p.locator(".ordem .turno-anterior").count(), 1);
+  }
   const terceiro = await participante(5, 390);
   await terceiro.click("entrar");
   await terceiro.fill("codigo", codigo);

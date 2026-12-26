@@ -96,6 +96,7 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
         const anterior = mesa.members.find((m) => m.me);
         const atual = nova.members.find((m) => m.me);
         const recarregar = JSON.stringify(anterior?.agents) !== JSON.stringify(atual?.agents);
+        const anteriorMesa = mesa;
         mesa = nova;
         const bloco = raiz.querySelector(".conteudo-equipe");
         const convite = bloco.querySelector(".convite-mesa[open]");
@@ -103,6 +104,7 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
         const foco = bloco.contains(document.activeElement) && document.activeElement.dataset.mesa;
         const scroll = portal.scrollTop;
         bloco.innerHTML = equipe();
+        recursos.animarOrdem(bloco, anteriorMesa, nova);
         raiz.querySelector(".identidade h1").textContent = mesa.title;
         recursos.aplicarFundo(raiz.querySelector(".topo-mesa"), mesa.fundo);
         if (convite) bloco.querySelector(".convite-mesa")?.setAttribute("open", "");
@@ -182,6 +184,7 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
       portal.scrollTop = Math.min(rolagem, inicio);
       menu.querySelector('[aria-selected=true]').focus({ preventScroll: true });
       raiz.querySelector("#secao-mestre").classList.add("entrando");
+      raiz.querySelector(".iniciativa-mesa ol")?.classList.add("ordem-nova");
     } else foco.focus({ preventScroll: true });
     raiz.onclick = (e) => {
       const alvo = e.target.closest("[data-mesa]");
@@ -606,9 +609,13 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     );
   }
   function atualizar(resultado, aba) {
+    const anterior = mesa;
     mesa = resultado;
     if (!mesa.owner) gestao = false;
     detalhe(aba);
+    if (aba === "iniciativa" && gestao) {
+      recursos.animarOrdem(painel, anterior, mesa);
+    }
   }
   // As duas abas já têm os dados da mesa. Uma leitura em curso pode atender a ambas.
   let leituraPainel;
@@ -655,6 +662,7 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
       seletor.limpar(secao);
       secao.innerHTML = aba === "iniciativa" ? recursos.iniciativa(nova, !!fonte.conta) : recursos.mensagens(nova);
       recursos.preparar(secao, nova);
+      if (aba === "iniciativa") recursos.animarOrdem(secao, mesa, nova);
     }
     mesa = nova;
     raiz.querySelector(".identidade h1").textContent = mesa.title;
@@ -763,7 +771,13 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
       case "proximo": {
         const iniciativa = mesa.iniciativa;
         const indice = iniciativa.findIndex(p => p.id === mesa.turno);
-        return mudar("iniciativa", {iniciativa, turno: iniciativa[(indice + 1) % iniciativa.length].id}, "iniciativa");
+        const rolagem = portal.scrollTop;
+        const turno = iniciativa[(indice + 1) % iniciativa.length].id;
+        return pedir("iniciativa", { ...referencia(), iniciativa, turno }, (nova) => {
+          atualizar(nova, "iniciativa");
+          portal.scrollTop = rolagem;
+          painel.querySelector('[data-mesa="proximo"]')?.focus({ preventScroll: true });
+        });
       }
       case "encerrar":
         if (window.confirm("Encerrar a iniciativa e limpar a ordem da mesa?"))

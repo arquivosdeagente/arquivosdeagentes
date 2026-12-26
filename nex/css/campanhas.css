@@ -1113,3 +1113,37 @@ html body #cselMenu[aria-multiselectable="true"] {
     & span { font-size: 12px; }
   }
 }
+
+/* Iniciativa: o destaque acompanha a vez, sem repetir a entrada de toda a lista. */
+@keyframes turno-entra {
+  from { background-color: var(--bg-card); color: var(--text); }
+}
+@keyframes turno-sai {
+  from { background-color: var(--tab-active-bg); color: var(--tab-active-fg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body:not(.nex-still) #portal:not(.still) #campanhas {
+    & .ordem .turno-anterior { animation: turno-sai var(--motion-ui) var(--ease-enter); }
+    & .ordem .turno-novo { animation: turno-entra var(--motion-panel) var(--ease-enter); }
+    & .ordem .turno-novo em {
+      animation: nex-atalho var(--motion-panel) var(--ease-enter) 45ms backwards;
+    }
+    & .ordem .turno-novo b {
+      animation: nex-lista var(--motion-panel) var(--ease-enter);
+    }
+    & .ordem-nova li, & .participante-novo {
+      animation: nex-atalho var(--motion-panel) var(--ease-enter) backwards;
+    }
+    & .ordem-nova li:nth-child(2) { animation-delay: 24ms; }
+    & .ordem-nova li:nth-child(3) { animation-delay: 48ms; }
+    & .ordem-nova li:nth-child(n+4) { animation-delay: 72ms; }
+    & .iniciativa-mesa button {
+      transition: scale var(--motion-ui) var(--ease-settle), background-color var(--motion-ui);
+    }
+    & .iniciativa-mesa button:active { scale: .97; }
+    & .acoes-turno svg { transition: translate var(--motion-panel) var(--ease-settle); }
+    @media (hover: hover) {
+      & .acoes-turno button:hover svg { translate: 3px 0; }
+    }
+  }
+}

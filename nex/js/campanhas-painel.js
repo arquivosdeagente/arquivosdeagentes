@@ -102,6 +102,18 @@ function recursosDaMesa({ esc, botao, icone, ajuda, salvar, seletor: menu }) {
       ${lista ? "<ol>" + lista + "</ol>" : `<div class="ordem-vazia"><span class="simbolo">${icone("games")}</span>${ajuda("Salve os valores para mostrar a ordem e o turno atual à equipe.")}</div>`}
       ${acoes}</section>`;
   }
+  // A sincronização recria a lista. Só animamos os participantes que mudaram de turno.
+  function animarOrdem(raiz, anterior, nova) {
+    const lista = raiz.querySelector(".ordem ol");
+    if (!lista) return;
+    if (!anterior?.iniciativa?.length) {
+      lista.classList.add("ordem-nova");
+    } else if (anterior.turno !== nova.turno) {
+      const indice = nova.iniciativa.findIndex(p => p.id === anterior.turno);
+      lista.children[indice]?.classList.add("turno-anterior");
+      lista.querySelector("[aria-current]")?.classList.add("turno-novo");
+    }
+  }
   function combatente(p) {
     const extra = p.id.startsWith("extra-");
     return `<div class="combatente" data-pessoa="${esc(p.id)}">
@@ -130,6 +142,7 @@ function recursosDaMesa({ esc, botao, icone, ajuda, salvar, seletor: menu }) {
     form.querySelector("[data-adicionar]").onclick = () => {
       if (lista.childElementCount >= 60) return;
       lista.insertAdjacentHTML("beforeend", combatente({id:"extra-"+crypto.randomUUID(),nome:""}));
+      lista.lastElementChild.classList.add("participante-novo");
       lista.lastElementChild.querySelector("input").focus();
       form.dataset.alterado = "1";
     };
@@ -191,5 +204,5 @@ function recursosDaMesa({ esc, botao, icone, ajuda, salvar, seletor: menu }) {
     const ordem = raiz.querySelector('[data-form="iniciativa"]');
     if (ordem) prepararOrdem(ordem);
   }
-  return { aplicarFundo, seletor, preparar, turnos, iniciativa, lerOrdem, recebidas, mensagens };
+  return { aplicarFundo, seletor, preparar, turnos, animarOrdem, iniciativa, lerOrdem, recebidas, mensagens };
 }
