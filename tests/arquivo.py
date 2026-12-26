@@ -30,7 +30,8 @@ with sync_playwright() as pw:
       val.slots=['Aurora','Vicente Marques','Helena','Sam','Rafael'].map((personagem,i)=>({
         ...base,id:'agente'+i,personagem,
         classe:['Especialista','Combatente','Ocultista','Sobrevivente','Especialista'][i],
-        jogador:['Ana','Caio','','','Gustavo'][i],nex:[5,15,20,0,10][i],cur:{pv:[12,24,15,7,8][i]},
+        jogador:['Ana','Caio','','','Gustavo'][i],nex:[5,15,20,0,10][i],noSan:i===4,
+        auto:false,max:{pv:105,san:34,pe:18},cur:{pv:[12,101,15,0,8][i],san:9,pe:13},
         ts:Date.now()-86400000*i,trilha:'Sem Trilha'
       }));
       val.activeId='agente0';
@@ -92,6 +93,17 @@ with sync_playwright() as pw:
             const box = card.getBoundingClientRect();
             const button = card.querySelector('.agent-record').getBoundingClientRect();
             return Math.abs((box.bottom - button.bottom) - (button.left - box.left)) < 1;
+        })'''), width
+        assert p.locator('#archiveGrid .record-bars').evaluate_all('''groups => groups.every(group => {
+            const bars = [...group.querySelectorAll('.meter-face')];
+            const divider = bar => bar.querySelector('data').getBoundingClientRect().right;
+            return bars.length === 3 && bars.every(bar =>
+                Math.abs(divider(bar) - divider(bars[0])) < .5 &&
+                bar.clientHeight === bars[0].clientHeight &&
+                bar.scrollWidth <= bar.clientWidth + 1 &&
+                Math.abs(parseFloat(bar.style.getPropertyValue('--fill')) -
+                    bar.previousElementSibling.position * 100) < .01
+            );
         })'''), width
         if width == 768:
             foto('tablet')

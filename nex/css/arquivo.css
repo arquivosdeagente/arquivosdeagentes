@@ -282,16 +282,75 @@ html body #archive {
   }
   & #archiveGrid .move-target { outline: 2px dashed var(--text); outline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
-    &:not(body.nex-still *) #archiveGrid .agent-entry {
-      transition: border-color .18s ease, background-color .18s ease;
-    }
-    &:not(body.nex-still *) .portrait { transition: scale .18s ease; }
-    @media (hover: hover) {
-      &:not(body.nex-still *) .agent-identity:hover .portrait { scale: 1.05; }
+    &:not(body.nex-still *) {
+      & #archiveGrid.archive-enter .agent-entry:not(.moving) {
+        animation: nex-atalho var(--motion-panel) var(--ease-enter) backwards;
+        animation-delay: var(--atraso, 0ms);
+      }
+      & #archiveGrid.archive-enter .agent-entry:nth-child(2) { --atraso: 24ms; }
+      & #archiveGrid.archive-enter .agent-entry:nth-child(n+3) { --atraso: 48ms; }
+      & #archiveGrid.archive-enter .meter-face::before {
+        transform-origin: left center;
+        animation: nex-progresso var(--motion-sheet) var(--ease-enter) var(--atraso, 0ms) backwards;
+      }
+      & #archiveFilters:not([hidden]) {
+        animation: nex-lista var(--motion-ui) var(--ease-enter);
+        transform-origin: center top;
+      }
+      & #archiveGrid .agent-entry:not(.moving) {
+        transition: border-color var(--motion-ui), background-color var(--motion-ui);
+      }
+      & .portrait, & .agent-actions button {
+        transition: scale var(--motion-panel) var(--ease-settle), background-color var(--motion-ui);
+      }
+      & .agent-record svg { transition: translate var(--motion-panel) var(--ease-settle); }
+      & .agent-actions button:active { scale: .97; }
+      @media (hover: hover) {
+        & .agent-identity:hover .portrait { scale: 1.05; }
+        & .agent-record:hover svg { translate: 3px 0; }
+      }
     }
   }
-  & #archiveGrid .record-bars { margin: 0; }
-  & #archiveGrid .meter-face span { font-size: calc(12px * var(--txt, 1)); font-weight: 400; }
+
+  /* Ícone, nome e valores compartilham o centro da linha. */
+  & #archiveGrid .record-bars { margin: 0; gap: 4px; }
+  & #archiveGrid .record-bars .res-row { min-height: max(28px, 1.95em); }
+  & #archiveGrid .record-bars .res-ico i,
+  & #archiveGrid .record-bars .res-ico::before {
+    width: 20px;
+    height: 20px;
+  }
+  & #archiveGrid .record-bars .meter-face {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px;
+    padding-inline: 10px;
+  }
+  & #archiveGrid .meter-face > span {
+    font-size: calc(12px * var(--txt, 1));
+    font-weight: 400;
+    line-height: 1.25;
+    padding-block-start: .5em;
+  }
+  & #archiveGrid .meter-face b {
+    display: inline-grid;
+    grid-template-columns: minmax(3ch, max-content) auto minmax(3ch, max-content);
+    align-items: center;
+    gap: .55ch;
+    line-height: 1.25;
+    padding-block-start: .13em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  & #archiveGrid .meter-face data:first-child { text-align: right; }
+  & #archiveGrid .meter-face data:last-child { text-align: left; }
+  @container arquivo (width < 320px) {
+    & #archiveGrid .record-bars .res-ico { width: 32px; }
+    & #archiveGrid .record-bars .meter-face { padding-inline: 6px; gap: 2px; }
+    & #archiveGrid .meter-face > span { letter-spacing: normal; }
+    & #archiveGrid .meter-face b { gap: .3ch; }
+  }
   & #archiveGrid .agent-entry .agent-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 46px;

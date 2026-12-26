@@ -8813,7 +8813,7 @@
         <span class="res-ico" aria-hidden="true">${Da[s]}</span>
         ${f}
         <span aria-hidden="true" class="meter-face res-${s}" style="--fill:${Q}%">
-          <span>${i}</span><b>${c} / ${n}</b>
+          <span>${i}</span><b><data value="${c}">${c}</data> / <data value="${n}">${n}</data></b>
         </span>
       </label>`;
           }
@@ -8850,7 +8850,9 @@
     return String(e.personagem || "").trim() || "Agente sem nome";
   }
   const organizador = prepararArquivo({ fichas: T, atualizar: ke, nivel: $d, nome: Xt, normalizar: ie });
-  function ke() {
+  function ke(entrada = false) {
+    // Só anima a abertura. A busca e a ordenação também recriam os cartões.
+    v("#archiveGrid").classList.toggle("archive-enter", entrada === true);
     const vazio = !T.slots.length;
     $l(vazio);
     if (vazio) {
@@ -8924,7 +8926,7 @@
       (v(".stage").inert = !0),
       organizador.reiniciar(),
       Pi(),
-      ke(),
+      ke(true),
       (v("#archive").hidden = !1),
       (v("#archive").scrollTop = 0),
       document.documentElement.classList.remove("loading-archive"));
