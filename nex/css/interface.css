@@ -315,7 +315,7 @@
     border: 1px solid var(--line-soft);
   }
   html body #app {
-    & .col-right :is(.item-card.hab-card, .item-card.trail-card, .item-card.anot-card) {
+    & .col-right :is(.item-card.hab-card, .item-card.trail-card):not(.xp-card) {
       padding-top: 12px;
     }
     & .col-right :is(.hab2, .item-card.anot-card)[data-org] > :first-child {

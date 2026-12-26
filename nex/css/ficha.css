@@ -572,8 +572,13 @@ html body #app .col-right .rit-card .rit-main.xp-head {
   height: auto;
   padding-block: 8px;
 }
-html body #app #hl > * {
+/* O gap do grupo já separa os cartões. */
+html body #app #hl > *,
+html body #app .col-right :is(.org-grid, .rl-list, .cb-blk) > .xp-card {
   margin-block: 0;
+}
+html body #app .col-right .xp-card > :is(.wp-top, .inv-card-top) {
+  gap: 10px;
 }
 html body #app .col-right .gear-icon {
   width: 40px;
@@ -589,7 +594,6 @@ html body #app .col-right .hab2-top::before {
   content: none;
 }
 html body #app .col-right :is(.hab2, .hab2.passiva, .item-card.hab-card, .item-card.trail-card) {
-  margin: 0 0 8px;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: var(--r-panel);
   background: rgba(255, 255, 255, 0.047);

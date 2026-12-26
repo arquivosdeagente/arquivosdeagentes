@@ -436,11 +436,25 @@ html body :is(#app, #app) .col-right .sec-hd {
   align-items: center;
   gap: 8px;
 }
-html body #dlg#dlg.cat-dlg .dlg-head {
-  padding-inline: 70px;
+/* O cabeçalho acompanha a margem e a reserva da barra de rolagem do conteúdo. */
+html body #dlg .dlg-head {
+  --recuo: var(--dialog-pad);
+  overflow: hidden;
+  scrollbar-gutter: stable both-edges;
+  padding-inline: calc(var(--recuo) + var(--h-close) + var(--sp-2));
 }
-html body #dlg#dlg.cat-dlg .dlg-head .dlg-x.dlg-x {
-  right: 22px;
+@media (max-width: 520px) {
+  html body #dlg .dlg-head { --recuo: var(--sp-3); }
+}
+@media (max-width: 359px) {
+  html body #dlg .dlg-head { --recuo: 14px; }
+}
+html body #dlg.cat-dlg .dlg-head {
+  --recuo: clamp(12px, 3vw, 20px);
+}
+html body #dlg .dlg-head::-webkit-scrollbar { width: 5px; }
+html body #dlg .dlg-head .dlg-x {
+  right: var(--recuo);
   top: 50%;
   translate: 0 -50%;
   margin: 0;
@@ -448,9 +462,6 @@ html body #dlg#dlg.cat-dlg .dlg-head .dlg-x.dlg-x {
 /* alinhamento 2 */
 html body #app .col-left .id-fields .csel-id .csel-btn.csel-btn {
   font-size: calc((16px) * var(--txt, 1));
-}
-html body #dlg#dlg .dlg-head .dlg-x.dlg-x {
-  right: 22px;
 }
 /* padrao no restante do site */
 html body #panel#panel [data-route="close"] {
@@ -625,12 +636,12 @@ html body #dlg#dlg#dlg :is(.criar-menu, .creation-options) button {
 #app .attr-node > button {
   font-size: calc(18px * min(var(--txt, 1), 1.1)) !important;
 }
+/* A linha já controla a altura disponível em cada layout. */
 #app .res-bar,
 #app .res-bar > .res-step {
-  height: calc(44px + (var(--txt, 1) - 1) * 34px) !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  flex-shrink: 0 !important;
+  height: auto;
+  align-self: stretch;
+  min-height: 0;
 }
 #app .res-mid {
   display: flex;

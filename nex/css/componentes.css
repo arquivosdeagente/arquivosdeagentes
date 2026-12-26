@@ -7968,7 +7968,7 @@
 
   /* ===== Recursos (vida, sanidade, esforço) ===== */
   .res-list .res-row {
-    height: var(--resource-height);
+    min-height: var(--resource-height);
   }
 
   /* ===== Navegação e abas ===== */
@@ -13711,12 +13711,12 @@
     gap: 3px;
   }
   html body #archive #archiveGrid .record-bars .res-row {
-    height: 22px;
+    height: auto;
     min-height: 22px;
   }
-  html body #archive #archiveGrid .record-bars :is(.res-ico, .meter-face) {
-    height: 20px;
-    min-height: 20px;
+  html body #archive #archiveGrid .record-bars .meter-face {
+    padding-block: 0;
+    align-content: center;
   }
   html body #archive #archiveGrid .record-bars .res-ico i {
     width: 16px;
