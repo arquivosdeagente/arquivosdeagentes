@@ -21,13 +21,13 @@
     <link rel="stylesheet" data-ficha href="nex/css/ficha.css" />
     <link rel="stylesheet" data-ficha href="nex/css/catalogos.css" />
     <link rel="stylesheet" data-ficha href="nex/css/campanhas.css?v=20261225-18" />
-    <link rel="stylesheet" data-ficha href="nex/css/arquivo.css?v=20261226-1" />
-    <link rel="preload" as="script" href="nex/js/ficha.js?v=20261226-1" />
+    <link rel="stylesheet" data-ficha href="nex/css/arquivo.css?v=20261226-2" />
+    <link rel="preload" as="script" href="nex/js/ficha.js?v=20261226-2" />
     <script defer src="backup-config.js"></script>
     <script defer src="nex/js/validacao.js"></script>
     <script defer src="vendor/supabase.min.js"></script>
     <script defer src="nex/js/senha.js?v=20261224-4"></script>
-    <script defer src="nex/js/inicio.js?v=20261226-1"></script>
+    <script defer src="nex/js/inicio.js?v=20261226-2"></script>
   </head>
   <body><svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs>
 <linearGradient id="nexMetal" x1="0" y1="0" x2="0.35" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f8f7f4"/><stop offset="1" stop-color="#babbbf"/></linearGradient></defs></svg>
@@ -134,13 +134,24 @@
                 title="Nome, jogador ou classe"
               />
             </div>
+            <button type="button" id="archiveFilter" aria-controls="archiveFilters" aria-expanded="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+              <span>Filtros</span>
+            </button>
             <select id="archiveSort" aria-label="Ordenar fichas">
-              <option value="default">Ordem original</option>
+              <option value="default">Minha ordem</option>
               <option value="changed">Última edição</option>
               <option value="name">Nome (A–Z)</option>
               <option value="nex">Maior NEX</option>
             </select>
           </div>
+          <div id="archiveFilters" hidden>
+            <label>Classe<select id="archiveClass"><option value="">Todas</option></select></label>
+            <label>NEX ou estágio<select id="archiveLevel"><option value="">Todos</option></select></label>
+            <label>Campanha<select id="archiveGame"><option value="">Todas</option></select></label>
+            <button type="button" id="archiveClear">Limpar filtros</button>
+          </div>
+          <p id="archiveNotice" role="status"></p>
           <div id="archiveGrid"></div>
         </section>
       </div>

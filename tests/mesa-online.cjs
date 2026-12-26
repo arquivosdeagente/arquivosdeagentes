@@ -166,6 +166,24 @@ async function teste() {
   await mestre.p.waitForSelector('[data-mesa="ficha:1"]');
   await mestre.p.getByText("Ana", { exact: true }).waitFor();
   await mestre.p.screenshot({ path: "/tmp/camp-1366-online.png" });
+  // Duas fichas na conta, somente Aurora vinculada. Os nomes não definem acesso.
+  const arquivo = (await participante(3, 390)).p;
+  await arquivo.click('#campanhas [data-route=home]');
+  await arquivo.click('.ctas [data-route=files]');
+  await arquivo.waitForSelector('.agent-entry:nth-child(2)');
+  await arquivo.click('#archiveFilter');
+  await arquivo.waitForSelector('#archiveGame option:nth-child(2)', {state:"attached"});
+  await arquivo.selectOption('#archiveGame', {label:"Operação Eclipse"});
+  await arquivo.waitForSelector('.agent-entry:only-child');
+  assert.deepEqual(await arquivo.locator('.agent-details b').allTextContents(), ["Aurora"]);
+  await arquivo.screenshot({path:"/tmp/fichas-campanha.png"});
+  await arquivo.click('#archiveClear');
+  assert.equal(await arquivo.locator('.agent-entry').count(), 2);
+  await arquivo.locator('.agent-entry[data-id="dois"] .agent-star').click();
+  assert.equal(await arquivo.locator('.agent-details b').first().textContent(), 'Outra');
+  assert.deepEqual(await arquivo.evaluate(uid => JSON.parse(localStorage.getItem('arquivo-v1:' + uid)).favoritas, ids[3]), ['dois']);
+  assert.equal(await arquivo.evaluate(() => localStorage.getItem('arquivo-v1:visitante')), null);
+  await arquivo.close();
   const outro = await participante(4, 390);
   await outro.click("entrar");
   await outro.fill("codigo", codigo);

@@ -8849,31 +8849,27 @@
   function Xt(e) {
     return String(e.personagem || "").trim() || "Agente sem nome";
   }
+  const organizador = prepararArquivo({ fichas: T, atualizar: ke, nivel: $d, nome: Xt, normalizar: ie, escapar: x });
   function ke() {
-    let e = !T.slots.length;
-    if (($l(e), e)) {
-      (v("#archiveGrid").replaceChildren(),
-        v("#archiveCount").replaceChildren(),
-        v("#archiveCount").removeAttribute("aria-label"));
+    const vazio = !T.slots.length;
+    $l(vazio);
+    if (vazio) {
+      v("#archiveGrid").replaceChildren();
+      v("#archiveCount").replaceChildren();
+      v("#archiveCount").removeAttribute("aria-label");
       return;
     }
-    let a = ie(v("#agentSearch").value.trim()),
-      o = T.slots.filter((i) => ie([Xt(i), i.jogador, i.classe, i.trilha, i.origem].join(" ")).includes(a)),
-      t = v("#archiveSort").value;
-    (t === "name" && o.sort((i, n) => Xt(i).localeCompare(Xt(n), "pt-BR")),
-      t === "changed" && o.sort((i, n) => n.ts - i.ts),
-      t === "nex" && o.sort((i, n) => n.nex - i.nex));
-    let r = T.slots.length === 1 ? "1 ficha" : `${T.slots.length} fichas`,
-      s = v("#archiveCount");
-    ((s.textContent = a ? `${o.length} de ${T.slots.length}` : r),
-      s.setAttribute("aria-label", a ? `${o.length} de ${r}` : r),
-      (v("#archiveGrid").innerHTML =
-        o
-          .map((i) => {
-            let c = Xt(i),
-              l = Lt(i.avatar),
-              [f, Q] = yd(i);
-            return `<article class="agent-entry">
+    const itens = organizador.filtrar();
+    const total = T.slots.length === 1 ? "1 ficha" : `${T.slots.length} fichas`;
+    const contador = v("#archiveCount");
+    contador.textContent = itens.length === T.slots.length ? total : `${itens.length} de ${total}`;
+    contador.setAttribute("aria-label", contador.textContent);
+    v("#archiveGrid").innerHTML = itens
+      .map((i) => {
+        let c = Xt(i),
+          l = Lt(i.avatar),
+          [f, Q] = yd(i);
+        return `<article class="agent-entry" data-id="${x(i.id)}">
       <div class="agent-identity">
         <span class="avatar portrait" aria-hidden="true" ${l}>${l ? "" : '<span class="arq-sym"></span>'}</span>
         <div class="agent-details">
@@ -8895,12 +8891,13 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>
             </button>
           </div>
+          ${organizador.rodape(i)}
         </div>
       </div>
     </article>`;
-          })
-          .join("") ||
-        '<p class="archive-empty"><strong>Nenhum agente encontrado.</strong>Tente outro nome, classe ou palavra.</p>'));
+      })
+      .join("") ||
+    '<div class="archive-empty"><strong>Nenhum agente encontrado.</strong><button type="button" data-clear>Limpar busca e filtros</button></div>';
   }
   var Ea = v("#archiveTools");
   document.addEventListener("click", (e) => {
@@ -8918,8 +8915,6 @@
     let a = e.target.closest(".agent-identity");
     a && a.closest(".agent-entry").querySelector(".agent-record").click();
   });
-  v("#agentSearch").addEventListener("input", ke);
-  v("#archiveSort").addEventListener("change", ke);
   function to() {
     window.dispatchEvent(new Event("agent-close"));
     (De({ compactMode: !1 }),
@@ -8927,7 +8922,7 @@
       oe(),
       v("#dlg").open && v("#dlg").close(),
       (v(".stage").inert = !0),
-      (v("#agentSearch").value = ""),
+      organizador.reiniciar(),
       Pi(),
       ke(),
       (v("#archive").hidden = !1),
