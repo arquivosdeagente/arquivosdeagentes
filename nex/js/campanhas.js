@@ -258,7 +258,7 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     const cartao = (c, i) => `<button type="button" class="registro" data-mesa="abrir:${i}">
       <span class="simbolo">${icone(c.owner ? "games" : "user")}</span>
       <span><b>${esc(c.title)}</b>
-      <small>${c.owner ? "Mestre" : "Jogador"} · ${fonte.conta ? jogadores(c.count - 1) : "Local"}</small></span>
+      <small>${c.owner ? "Mestre" : "Jogador"} · ${jogadores(fonte.conta ? c.count - 1 : jogadoresLocais(c.players).length)}</small></span>
       <span class="abrir-mesa">Abrir campanha ${icone("arrow")}</span></button>`;
     const grupo = (encerrada) =>
       lista.map((c, i) => (!!c.archived === encerrada ? cartao(c, i) : "")).join("");
@@ -271,24 +271,27 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     mostrar(`<div class="trilha">${inicio}${botao("lista", "Atualizar", "texto")}</div>
       <div class="topo-mesa capa-mesas${lista.length ? "" : " vazio"}">
         <h1><span class="arq-sym" aria-hidden="true"></span>Campanhas</h1>
-        ${lista.length ? `<small>${lista.length === 1 ? "1 campanha" : lista.length + " campanhas"}</small>` :
-          ajuda(fonte.conta ? "Crie sua campanha como mestre ou use um código de convite para entrar como jogador." :
-          "Crie uma campanha neste navegador ou entre na conta para jogar com sua equipe online.")}
+        ${lista.length ? `<small>${lista.length === 1 ? "1 campanha" : lista.length + " campanhas"}${fonte.conta ? "" : " neste navegador"}</small>` :
+          ajuda(fonte.conta ? "Crie uma campanha ou entre com o código do mestre." :
+          "Crie uma campanha neste navegador ou entre na conta para jogar online.")}
         ${linha(nova, entrar)}
       </div>
-      ${lista.length ? `
-        <div class="cabecalho"><h2>Ativas (${total})</h2>
-        ${lista.length > 4 ? '<input type="search" aria-label="Buscar campanha" placeholder="Buscar campanha" class="busca-mesa"><p role="status"></p>' : ""}</div>
-        <div class="lista-mesas">${ativas || ajuda("Nenhuma campanha ativa.")}</div>
+      ${lista.length ? `<div class="colecao-mesas">
+        ${lista.length > 4 ? '<input type="search" aria-label="Buscar campanha" placeholder="Buscar campanha" class="busca-mesa"><p role="status"></p>' : ""}
+        <section class="ativas">
+          <h2>Ativas (${total})</h2>
+          <div class="lista-mesas">${ativas || ajuda("Nenhuma campanha ativa.")}</div>
+        </section>
         ${antigas ? `<details><summary>Arquivadas (${lista.length - total})</summary><div class="lista-mesas">${antigas}</div></details>` : ""}
-        ${fonte.conta ? "" : ajuda("Campanhas salvas neste navegador.")}` : ""}`);
+      </div>` : ""}`);
     for (const cartao of painel.querySelectorAll(".registro")) {
       recursos.aplicarFundo(cartao, lista[Number(cartao.dataset.mesa.split(":")[1])].fundo);
     }
     const busca = painel.querySelector(".busca-mesa");
     if (busca) {
       const limpar = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
-      const arquivadas = painel.querySelector("details");
+      const ativas = painel.querySelector(".ativas");
+      const arquivadas = painel.querySelector(".colecao-mesas details");
       let expandido = false;
       busca.oninput = () => {
         const termo = limpar(busca.value);
@@ -297,6 +300,7 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
           item.hidden = !limpar(item.querySelector("b").textContent).includes(termo);
           if (!item.hidden) total++;
         }
+        ativas.hidden = !!termo && !ativas.querySelector(".registro:not([hidden])");
         if (arquivadas) {
           if (termo && !busca.dataset.ativa) expandido = arquivadas.open;
           arquivadas.hidden = !arquivadas.querySelector(".registro:not([hidden])");

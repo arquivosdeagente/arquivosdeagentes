@@ -100,6 +100,11 @@ def teste(b,w):
     click('lista')
     p.get_by_text('Ativas (1)').wait_for()
     foto('lista')
+    assert p.locator('.registro small').inner_text() == 'Mestre · 2 jogadores'
+    assert p.locator('.registro').evaluate('''card => {
+      const r = card.getBoundingClientRect(), area = campanhas.getBoundingClientRect();
+      return Math.abs(r.left + r.right - area.left - area.right) < 2;
+    }''')
     p.evaluate("""() => {
       const dados = JSON.parse(localStorage['portal-guest'])
       Object.assign(dados.games[0], {description:'Anterior',sessions:'Histórico',agenda:[{title:'Antiga'}]})
@@ -144,7 +149,13 @@ def teste(b,w):
         p.evaluate("""localStorage['portal-guest']=JSON.stringify({games:
           ['Eco','Sombras','Luz','Lua','Névoa'].map((title,i)=>({title,archived:i===4}))})""")
         click('lista')
+        p.fill('.busca-mesa','inexistente')
+        assert not p.locator('.ativas').is_visible()
+        p.get_by_text('Nenhuma campanha encontrada.').wait_for()
+        p.fill('.busca-mesa','')
+        assert p.locator('.ativas').is_visible()
         p.fill('.busca-mesa','nevoa')
+        assert not p.locator('.ativas').is_visible()
         assert p.locator('.registro:visible').count()==1
         click('abrir:4')
         p.get_by_text('Névoa',exact=True).wait_for()
