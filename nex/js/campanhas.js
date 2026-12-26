@@ -1,4 +1,4 @@
-function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc, icone, seletor }) {
+function prepararCampanhas({ animarAba, painel, portal, sair, arquivo, estado, escapar: esc, icone, seletor }) {
   let fonte,
     mesa,
     lista,
@@ -159,7 +159,36 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     }
     return !temAlteracoes(painel.querySelector(".mesa form")) || window.confirm("Descartar as alterações não salvas?");
   }
+  function posicaoAba(menu, alvo) {
+    const base = menu.getBoundingClientRect();
+    const caixa = alvo.getBoundingClientRect();
+    return { x: caixa.left - base.left, y: caixa.top - base.top };
+  }
+  function moverAba(menu, anterior, secao) {
+    const ativa = menu.querySelector("[aria-selected=true]");
+    ativa.focus({ preventScroll: true });
+    const destino = posicaoAba(menu, ativa);
+    const dx = anterior.x - destino.x, dy = anterior.y - destino.y;
+    const indicador = document.createElement("i");
+    indicador.className = "mt-ind";
+    indicador.setAttribute("aria-hidden", "true");
+    // A aba não recorta o destaque, que se desloca no espaço do menu.
+    Object.assign(indicador.style, {
+      left: destino.x - menu.clientLeft + "px", top: destino.y - menu.clientTop + "px",
+      width: ativa.offsetWidth + "px", height: ativa.offsetHeight + "px",
+    });
+    ativa.append(indicador);
+    const movimento = animarAba(indicador, dx, true, false, dy);
+    if (!movimento) return indicador.remove();
+    const limpar = () => indicador.remove();
+    movimento.finished.then(limpar, limpar);
+    animarAba(secao, -Math.sign(dy || dx) * 14, false, !!dy);
+  }
   function mostrar(html, trocaDeAba = false) {
+    // O menu é recriado. Em cliques rápidos, continue da posição visível do indicador.
+    const menuAntigo = trocaDeAba && painel.querySelector(".abas");
+    const origem = menuAntigo && posicaoAba(menuAntigo,
+      menuAntigo.querySelector(".mt-ind") || menuAntigo.querySelector("[aria-selected=true]"));
     const rolagem = portal.scrollTop;
     pararEquipe?.();
     seletor.limpar(painel);
@@ -179,11 +208,10 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     recursos.preparar(raiz, mesa);
     const menu = raiz.querySelector(".abas");
     if (menu) menu.onkeydown = navegarMenu;
-    if (trocaDeAba && menu) {
+    if (origem && menu) {
       const inicio = menu.getBoundingClientRect().top - portal.querySelector("header").getBoundingClientRect().bottom;
       portal.scrollTop = Math.min(rolagem, inicio);
-      menu.querySelector('[aria-selected=true]').focus({ preventScroll: true });
-      raiz.querySelector("#secao-mestre").classList.add("entrando");
+      moverAba(menu, origem, raiz.querySelector("#secao-mestre"));
       raiz.querySelector(".iniciativa-mesa ol")?.classList.add("ordem-nova");
     } else foco.focus({ preventScroll: true });
     raiz.onclick = (e) => {

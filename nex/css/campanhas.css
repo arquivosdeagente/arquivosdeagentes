@@ -265,6 +265,7 @@ html body #portal #campanhas {
   }
   & .mesa:has(.abas) .identidade small { margin-bottom: 6px; }
   & .mesa .abas {
+    position: relative;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -346,8 +347,21 @@ html body #portal #campanhas {
       transition: background-color var(--motion-ui), color var(--motion-ui), scale var(--motion-fast);
     }
     &:not(body.nex-still *) .abas button:active { scale: .97; }
-    &:not(body.nex-still *) #secao-mestre.entrando {
-      animation: nex-atalho var(--motion-panel) var(--ease-enter);
+    & .abas:has(.mt-ind) { isolation: isolate; overflow: clip; }
+    & .mesa .abas button[aria-selected=true] { transition: none; }
+    & .mesa .abas button[aria-selected=true]:has(.mt-ind) {
+      position: static;
+      scale: none;
+      background: transparent;
+      color: var(--text);
+    }
+    & .abas .mt-ind {
+      position: absolute;
+      z-index: 1;
+      border-radius: inherit;
+      background: var(--tab-active-bg);
+      mix-blend-mode: difference;
+      pointer-events: none;
     }
   }
   & .mesa h2 {

@@ -1,4 +1,4 @@
-function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an, seletor }) {
+function iniciarPortal({ animarAba, Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an, seletor }) {
   (function () {
     var a = (w) => document.querySelector(w),
       o = a("#portal"),
@@ -244,7 +244,7 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an, selet
       }
     }
     const campanhas = prepararCampanhas({
-      painel: pagina, portal: o, sair: sairCampanhas, arquivo: B, estado: () => s, escapar: ce, icone: re, seletor,
+      animarAba, painel: pagina, portal: o, sair: sairCampanhas, arquivo: B, estado: () => s, escapar: ce, icone: re, seletor,
     });
     function sairCampanhas(limparRota = true) {
       if (pagina.hidden) return;

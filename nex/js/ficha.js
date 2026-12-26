@@ -263,16 +263,17 @@
       } catch {}
   }
   var Gi = new WeakMap(); // As abas preservam o sentido da navegação. Só o indicador percorre a distância inteira.
-  function Oo(element, offset, indicator = false, vertical = false) {
+  function Oo(element, offset, indicator = false, vertical = false, deltaY = 0) {
     if (!element?.animate) return;
     Gi.get(element)?.cancel();
-    if (!offset || je.matches || v("#portal.still")) return;
+    if ((!offset && !deltaY) || je.matches || v("#portal.still")) return;
     const theme = getComputedStyle(document.documentElement);
     const duration = parseFloat(theme.getPropertyValue("--motion-section"));
     if (!duration) return;
     const easing = theme.getPropertyValue(indicator ? "--ease-settle" : "--ease-section").trim();
     const distance = indicator ? offset : Math.sign(offset) * Math.min(20, Math.abs(offset));
     const start = { transform: `translate${vertical ? "Y" : "X"}(${distance}px)` };
+    if (deltaY) start.transform = `translate(${distance}px, ${deltaY}px)`;
     const end = { transform: "none" };
     if (!indicator) {
       start.opacity = 0.32;
@@ -286,6 +287,7 @@
     motion.onfinish = motion.oncancel = () => {
       if (Gi.get(element) === motion) Gi.delete(element);
     };
+    return motion;
   }
   function nexEnterList(list) {
     Oo(list, 12, false, true);
@@ -10957,6 +10959,6 @@
     limpar: _o,
     selecao: form => ln(form.querySelector("[data-csel]")?.dataset.csel)?.multi,
   };
-  iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an, seletor });
+  iniciarPortal({ animarAba: Oo, Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an, seletor });
   iniciarConta({ B, re });
 })();
