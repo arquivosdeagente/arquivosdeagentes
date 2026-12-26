@@ -244,6 +244,7 @@ html body #portal #campanhas {
   /* Painel do mestre */
   & .mesa:has(.abas) {
     container: mestre / inline-size;
+    overflow-x: clip;
     gap: 0;
     --topo-menu: calc(var(--mast-height) + 1px);
     --altura-menu: 84px;
