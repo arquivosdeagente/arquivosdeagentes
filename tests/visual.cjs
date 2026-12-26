@@ -78,10 +78,10 @@ async function run() {
     assert(![...requests].some((url) => url.startsWith('assets/bg-')));
     assert(
       await page
-        .locator('.hero')
-        .evaluate((el) => getComputedStyle(el, '::before').backgroundImage.includes('dev/ordem.png')),
+        .locator('.hero-emblem')
+        .evaluate(el => getComputedStyle(el).maskImage.includes('data:image/png')),
     );
-    assert.equal(await page.locator('.shortcuts .tile').count(), 4);
+    assert.equal(await page.locator('.shortcuts .tile').count(), 5);
     const sizes = [
       [1920, 1080],
       [1440, 1200],
@@ -103,11 +103,11 @@ async function run() {
       await page.setViewportSize({ width, height });
       await fits('#portal');
       await fits('#portal header .wrap');
-      assert(await page.locator('.shortcuts .tile').evaluateAll((tiles) =>
+      assert(await page.locator('.shortcuts .tile:visible').evaluateAll((tiles) =>
         tiles.every((tile) => tile.scrollWidth <= tile.clientWidth + 1 && tile.clientHeight >= 44)
       ), 'Atalhos em ' + width);
       assert(await page.locator('.hero').evaluate((hero) => {
-        const seal = hero.querySelector('.seal-frame').getBoundingClientRect();
+        const seal = hero.querySelector('.hero-emblem').getBoundingClientRect();
         const title = hero.querySelector('h1').getBoundingClientRect();
         return seal.width > 0 && (seal.bottom <= title.top || seal.left >= innerWidth / 2);
       }), 'Emblema em ' + width);
@@ -140,7 +140,9 @@ async function run() {
         await page.keyboard.press('Escape');
       }
       for (const route of ['games', 'books']) {
-        await page.click(`.tile[data-route=${route}]`);
+        const atalho = page.locator(`#portal [data-route=${route}]:visible`).first();
+        if (!await atalho.count()) await page.click('.burger');
+        await atalho.click();
         const panel = page.locator(route === 'games' ? '#campanhas:not([hidden])' : '#panel[open]');
         const overflow = await panel.evaluate((el) => {
           el.scrollLeft = 20;
@@ -175,7 +177,7 @@ async function run() {
     const loginWindow = await windowStyle('#op-account-dialog');
     const loginTitle = await typography('#op-account-title');
     await page.keyboard.press('Escape');
-    await page.click('.tile[data-route=books]');
+    await page.locator('#portal [data-route=books]:visible').first().click();
     assert.deepEqual(await windowStyle('#panel'), loginWindow);
     assert.deepEqual(await typography('#panelTitle'), loginTitle);
     const searchY = (await page.locator('#panel input').boundingBox()).y;
@@ -191,7 +193,7 @@ async function run() {
     await shot('biblioteca-mobile');
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 1366, height: 900 });
-    await page.click('.tile[data-route=books]');
+    await page.click('#portal nav [data-route=books]');
     await page.selectOption('#panel select', 'Rituais');
     await page.fill('#panel input', 'amaldicoar arma');
     const varieties = await page.locator('#results summary').allTextContents();
@@ -283,6 +285,11 @@ async function run() {
     await page.click('#archive [data-a=slotnew]');
     await page.fill('[data-k=personagem]', 'Alfa');
     await page.click('[data-a=inicio]:visible');
+    for (const nome of ['Beta', 'Gama']) {
+      await page.click('#archive [data-a=slotnew]');
+      await page.fill('[data-k=personagem]', nome);
+      await page.click('[data-a=inicio]:visible');
+    }
     await page.selectOption('#archiveSort', 'name');
     const names = await page.locator('.agent-details b').allTextContents();
     assert(names.indexOf('Alfa') >= 0 && names.indexOf('Zeta') > names.indexOf('Alfa'));
@@ -302,16 +309,16 @@ async function run() {
         .evaluate((el) => {
           const badge = getComputedStyle(el, '::before');
           const symbol = getComputedStyle(document.querySelector('.archive-brand .arq-sym'));
-          return badge.maskImage.includes('dev/ordem.png') && badge.backgroundColor === symbol.backgroundColor;
+          return badge.maskImage === symbol.maskImage && badge.backgroundColor === symbol.backgroundColor;
         }),
     );
     assert(!requests.has('assets/dossie.webp'));
     const entries = page.locator('.agent-entry');
-    const neighbor = entries.nth(1).locator('.agent-summary');
-    const originalHeight = (await neighbor.boundingBox()).height;
-    await entries.first().locator('summary').click();
-    assert.equal((await neighbor.boundingBox()).height, originalHeight);
-    await entries.first().locator('summary').click();
+    assert.equal(await entries.locator('.attribute-preview').count(), 0);
+    assert(await entries.evaluateAll(cards => {
+      const [a, b] = cards.map(card => card.querySelector('.agent-actions').getBoundingClientRect());
+      return Math.abs(a.top - b.top) <= 1 && Math.abs(a.width - b.width) <= 1;
+    }));
     await shot('arquivo');
     for (const [width, height] of [
       [1100, 800],
@@ -335,15 +342,14 @@ async function run() {
         const fill = parseFloat(bar.style.getPropertyValue('--fill'));
         return progress instanceof HTMLProgressElement && Math.abs(fill - progress.position * 100) < .01;
       })));
-      const expand = first.locator('summary');
-      const open = first.locator('.agent-record');
-      const a = await expand.boundingBox();
-      const b = await open.boundingBox();
-      assert(a.x + a.width <= b.x, 'Ações sobrepostas em ' + width + 'px');
-      await expand.click();
-      assert(await first.locator('.agent-attributes').isVisible());
-      assert(await first.locator('time').isVisible());
-      await expand.click();
+      const a = await first.locator('.agent-record').boundingBox();
+      const b = await first.locator('.agent-options').boundingBox();
+      assert(a.x + a.width <= b.x && a.y === b.y && a.height === b.height, 'Ações em ' + width + 'px');
+      await page.click('#archiveTools summary');
+      await fits('.archive-dropdown');
+      assert(await page.locator('.archive-dropdown button').evaluateAll(items =>
+        items.every(item => item.scrollWidth <= item.clientWidth + 1)));
+      await page.keyboard.press('Escape');
     }
     await shot('arquivo-mobile');
     await page.click('#goHome');
@@ -354,7 +360,7 @@ async function run() {
     await page.waitForSelector('#op-account-dialog input[autocomplete=new-password]');
     await page.keyboard.press('Escape');
     await page.click('.ctas [data-route=files]');
-    assert.equal(await page.locator('.agent-entry').count(), 2);
+    assert.equal(await page.locator('.agent-entry').count(), 4);
     await page.click('#goHome');
     await page.context().setOffline(true);
     await page.waitForFunction(() => document.querySelector('#health').textContent === 'Status indisponível');

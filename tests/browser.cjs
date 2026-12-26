@@ -37,6 +37,9 @@ async function run() {
     try {
       const body = req.postDataJSON() || {};
       switch (u.pathname.split('/').pop()) {
+        case 'nex_catalogo':
+          data = { itens: null };
+          break;
         case 'op_dev':
           data = await rpc(body.op, body.p);
           break;
@@ -62,6 +65,7 @@ async function run() {
         case 'op_account_status':
           data = await sql('select public.op_account_status() data');
           break;
+        case 'op_account_cached_read':
         case 'op_account_read':
           data = await sql('select public.op_account_read() data');
           break;
@@ -141,11 +145,11 @@ async function run() {
   }
   await page.click('.audio');
   await page.click('.audio');
-  await page.click('.tile[data-route=settings]');
+  await page.click('#portal nav [data-route=settings]');
   await page.fill('#panel input[name=displayName]', 'Perfil de teste');
   await page.click('#panel form button');
   await page.getByText('Perfil de teste', { exact: false }).first().waitFor();
-  await page.click('.tile[data-route=settings]');
+  await page.click('#portal nav [data-route=settings]');
   await page.uncheck('#fx');
   await page.waitForSelector('#portal.still');
   await page.click('.tile[data-route=games]');

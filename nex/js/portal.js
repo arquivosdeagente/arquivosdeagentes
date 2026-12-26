@@ -184,6 +184,16 @@ function iniciarPortal({ Hi, kr, re, Rr, B, sr, U, ce, Or, ba, je, Cs, an, selet
       (b(), a("#portal .brand").focus({ preventScroll: !0 }));
     }),
       B.ready.then(b));
+    // A navegação do arquivo usa as mesmas ações do portal e mantém um único botão Início.
+    const menuFichas = t.querySelector(".archive-masthead nav");
+    for (const origem of o.querySelectorAll('header nav button:not([data-route="home"], [data-route="files"])')) {
+      const atalho = origem.cloneNode(true);
+      atalho.onclick = () => {
+        b();
+        origem.click();
+      };
+      menuFichas.append(atalho);
+    }
     function gravarPreferencias(alteracoes) {
       const atual = { ...(f("portal-guest") || {}), ...alteracoes };
       Q("portal-guest", atual);

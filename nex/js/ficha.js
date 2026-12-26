@@ -8869,10 +8869,9 @@
       s.setAttribute("aria-label", a ? `${o.length} de ${r}` : r),
       (v("#archiveGrid").innerHTML =
         o
-          .map((i, n) => {
+          .map((i) => {
             let c = Xt(i),
               l = Lt(i.avatar),
-              u = new Date(i.ts),
               [f, Q] = yd(i);
             return `<article class="agent-entry">
       <div class="agent-identity">
@@ -8888,15 +8887,6 @@
       <div class="agent-summary">
         ${qi(i, { detailed: !0 })}
         <div class="agent-footer">
-          <details class="attribute-preview">
-            <summary>Atributos ${jt}</summary>
-            <div class="agent-attributes" role="img" aria-label="${Object.entries(Ze)
-              .map(([g, [m]]) => m + " " + (Number(i.attr[g]) || 0))
-              .join(", ")}">
-              ${Kr(!1, { index: n, attr: i.attr })}
-            </div>
-            ${i.ts && Number.isFinite(u.getTime()) ? `<time datetime="${u.toISOString()}">Editada em ${u.toLocaleDateString("pt-BR")}</time>` : ""}
-          </details>
           <div class="agent-actions">
             <button type="button" class="agent-record" data-a="slotload" data-i="${x(i.id)}" aria-label="Abrir ficha de ${x(c)}">Abrir ficha
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
