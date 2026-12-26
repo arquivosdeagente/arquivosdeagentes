@@ -1948,6 +1948,7 @@
     a.closest(".csel")?.classList.add("open");
     a.setAttribute("aria-expanded", "true");
     if (t.multi) {
+      t.multi.rolagemPortal = v("#portal").scrollTop;
       o.setAttribute("aria-multiselectable", "true");
       o.setAttribute("aria-label", t.multi.label);
     }
@@ -10829,7 +10830,10 @@
       window.addEventListener(
         "scroll",
         (s) => {
-          oa != null && s.target !== v("#cselMenu") && oe();
+          if (oa == null || s.target === v("#cselMenu")) return;
+          // A rolagem que revelou o botão pode disparar o evento depois do clique.
+          if (s.target === v("#portal") && s.target.scrollTop === ln(oa)?.multi?.rolagemPortal) return;
+          oe();
         },
         { capture: !0, passive: !0 },
       ),

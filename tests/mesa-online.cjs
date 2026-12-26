@@ -250,6 +250,9 @@ async function teste() {
   await mestre.submit();
   await mestre.p.getByText(/Selecione pelo menos um jogador/).waitFor();
   await selecionar.click();
+  // Um evento pendente da rolagem anterior ao clique não deslocou o seletor.
+  await mestre.p.locator("#portal").evaluate(el => el.dispatchEvent(new Event("scroll")));
+  assert.equal(await selecionar.getAttribute("aria-expanded"), "true");
   assert.equal(await menu.getAttribute("aria-multiselectable"), "true");
   await opcao("Todos").click();
   assert.equal(await menu.locator(".sel").count(), 4);
