@@ -8849,7 +8849,7 @@
   function Xt(e) {
     return String(e.personagem || "").trim() || "Agente sem nome";
   }
-  const organizador = prepararArquivo({ fichas: T, atualizar: ke, nivel: $d, nome: Xt, normalizar: ie, escapar: x });
+  const organizador = prepararArquivo({ fichas: T, atualizar: ke, nivel: $d, nome: Xt, normalizar: ie });
   function ke() {
     const vazio = !T.slots.length;
     $l(vazio);
@@ -8868,7 +8868,8 @@
       .map((i) => {
         let c = Xt(i),
           l = Lt(i.avatar),
-          [f, Q] = yd(i);
+          [f, Q] = yd(i),
+          movel = organizador.podeMover(i.id);
         return `<article class="agent-entry" data-id="${x(i.id)}">
       <div class="agent-identity">
         <span class="avatar portrait" aria-hidden="true" ${l}>${l ? "" : '<span class="arq-sym"></span>'}</span>
@@ -8887,11 +8888,10 @@
             <button type="button" class="agent-record" data-a="slotload" data-i="${x(i.id)}" aria-label="Abrir ficha de ${x(c)}">Abrir ficha
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
             </button>
-            <button type="button" class="agent-options" data-a="agentoptions" data-i="${x(i.id)}" aria-label="Opções de ${x(c)}" title="Opções" aria-haspopup="dialog">
+            <button type="button" class="agent-options${movel ? " agent-grip" : ""}" data-a="agentoptions" data-i="${x(i.id)}" aria-label="Opções de ${x(c)}" title="${movel ? "Opções · arraste ou use as setas para mover" : "Opções"}" aria-haspopup="dialog">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>
             </button>
           </div>
-          ${organizador.rodape(i)}
         </div>
       </div>
     </article>`;
@@ -8946,6 +8946,7 @@
       o = e.classe === "Sobrevivente" ? "Estágio " + Dt(e) : "NEX " + e.nex + "%",
       t = Lt(e.avatar),
       r = {
+        star: '<path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.6l-5.7 2.9 1.1-6.3-4.6-4.5 6.4-.9Z"/>',
         link: '<path d="M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
         file: '<path d="M6 3h7l5 5v13H6zM13 3v5h5M9 13h6M9 17h6"/>',
         copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
@@ -8977,6 +8978,7 @@
       <section class="agent-menu-group" aria-labelledby="agentMenuManage">
         <h4 id="agentMenuManage" class="dlg-section-title">Gerenciar ficha</h4>
         <div class="criar-menu agent-menu-list">
+          ${n({ action: "agentfavorite", id: e.id, glyph: "star", label: organizador.favorita(e.id) ? "Remover dos favoritos" : "Favoritar ficha", hint: "As favoritas ficam no início da lista" })}
           ${n({ action: "slotdup", id: e.id, glyph: "copy", label: "Duplicar ficha", hint: "Criar uma cópia separada" })}
           ${T.slots.length > 1 ? n({ action: "slotdel", id: e.id, glyph: "trash", className: "agent-menu-danger", label: "Excluir do navegador", hint: "Mantém o backup da nuvem" }) : ""}
         </div>
@@ -9719,6 +9721,10 @@
       inicio: () => {
         if (modoMesa) return window.frameElement?.sairMesa?.();
         (v("#archive").hidden && xa(), to(), v("#archiveTitle").focus({ preventScroll: !0 }));
+      },
+      agentfavorite: (a) => {
+        v("#dlg").close();
+        organizador.favoritar(a);
       },
       agentoptions: (a) => {
         if (v("#archive").hidden) return;

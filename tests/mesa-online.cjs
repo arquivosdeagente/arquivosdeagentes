@@ -179,7 +179,8 @@ async function teste() {
   await arquivo.screenshot({path:"/tmp/fichas-campanha.png"});
   await arquivo.click('#archiveClear');
   assert.equal(await arquivo.locator('.agent-entry').count(), 2);
-  await arquivo.locator('.agent-entry[data-id="dois"] .agent-star').click();
+  await arquivo.locator('.agent-entry[data-id="dois"] .agent-options').click();
+  await arquivo.click('#dlg [data-a=agentfavorite]');
   assert.equal(await arquivo.locator('.agent-details b').first().textContent(), 'Outra');
   assert.deepEqual(await arquivo.evaluate(uid => JSON.parse(localStorage.getItem('arquivo-v1:' + uid)).favoritas, ids[3]), ['dois']);
   assert.equal(await arquivo.evaluate(() => localStorage.getItem('arquivo-v1:visitante')), null);

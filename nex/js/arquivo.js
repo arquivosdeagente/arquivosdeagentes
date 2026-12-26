@@ -1,13 +1,11 @@
 // Preferências de visualização ficam fora da ficha e dos backups compartilhados.
-function prepararArquivo({ fichas, atualizar, nivel, nome, normalizar, escapar }) {
+function prepararArquivo({ fichas, atualizar, nivel, nome, normalizar }) {
   const el = id => document.getElementById(id);
   const grade = el("archiveGrid"), busca = el("agentSearch"), ordem = el("archiveSort");
   const filtros = el("archiveFilters"), abrir = el("archiveFilter");
   const classe = el("archiveClass"), nex = el("archiveLevel"), mesa = el("archiveGame");
   const aviso = el("archiveNotice");
   const chave = () => "arquivo-v1:" + (fichas.accountScope || "visitante");
-  const data = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
-  const instante = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
   let conta, favoritas, posicoes, visiveis, estado = {}, vinculos, consulta = 0, carregou = false;
 
   function ler() {
@@ -17,7 +15,7 @@ function prepararArquivo({ fichas, atualizar, nivel, nome, normalizar, escapar }
     favoritas = new Set(Array.isArray(salvo?.favoritas) ? salvo.favoritas : []);
     posicoes = Array.isArray(salvo?.ordem) ? salvo.ordem : [];
   }
-  function salvar(id, controle) {
+  function salvar(id) {
     if (conta !== chave()) return;
     const ids = new Set(fichas.slots.map(f => f.id));
     const preferencias = {
@@ -32,7 +30,7 @@ function prepararArquivo({ fichas, atualizar, nivel, nome, normalizar, escapar }
     }
     atualizar();
     const item = [...grade.children].find(e => e.dataset.id === id);
-    item?.querySelector(controle)?.focus({ preventScroll: true });
+    item?.querySelector(".agent-options")?.focus({ preventScroll: true });
     item?.scrollIntoView({ block: "nearest" });
   }
   window.addEventListener("storage", e => {
@@ -155,20 +153,12 @@ function prepararArquivo({ fichas, atualizar, nivel, nome, normalizar, escapar }
     return itens;
   }
 
-  function rodape(f) {
-    const marcada = favoritas.has(f.id);
-    const rotulo = marcada ? "Desfavoritar" : "Favoritar";
-    const quando = new Date(f.ts);
-    const mover = ordem.value === "default" && grupo(f.id).length > 1;
-    return `<div class="agent-meta">
-      <button type="button" class="agent-star" aria-pressed="${marcada}" aria-label="${rotulo} ${escapar(nome(f))}" title="${rotulo}">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.6l-5.7 2.9 1.1-6.3-4.6-4.5 6.4-.9Z"/></svg>
-      </button>
-      ${Number.isFinite(quando.getTime()) ? `<time datetime="${quando.toISOString()}" title="${instante.format(quando)}">Editada em ${data.format(quando)}</time>` : ""}
-      ${mover ? `<button type="button" class="agent-grip" aria-label="Mover ${escapar(nome(f))}" aria-expanded="false" title="Arraste para mover ou use as setas">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path stroke-width="3" d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg>
-      </button>` : ""}
-    </div>`;
+  function podeMover(id) {
+    return ordem.value === "default" && grupo(id).length > 1;
+  }
+  function favoritar(id) {
+    if (!favoritas.delete(id)) favoritas.add(id);
+    salvar(id);
   }
   // Ao mover com filtros ativos, preserva as posições das fichas fora do resultado.
   const grupo = id => visiveis.filter(i => favoritas.has(i) === favoritas.has(id));
@@ -181,36 +171,12 @@ function prepararArquivo({ fichas, atualizar, nivel, nome, normalizar, escapar }
     const alterados = new Set(ids);
     let i = 0;
     posicoes = ordemManual().map(f => alterados.has(f.id) ? ids[i++] : f.id);
-    salvar(id, ".agent-grip");
+    salvar(id);
   }
   grade.addEventListener("click", e => {
     if (e.target.closest("[data-clear]")) {
       el("archiveClear").click();
       busca.focus();
-      return;
-    }
-    const item = e.target.closest(".agent-entry");
-    if (!item) return;
-    const id = item.dataset.id;
-    if (e.target.closest(".agent-star")) {
-      if (!favoritas.delete(id)) favoritas.add(id);
-      salvar(id, ".agent-star");
-      return;
-    }
-    const lista = grupo(id), i = lista.indexOf(id);
-    const passo = e.target.closest("[data-step]");
-    if (passo) mover(id, lista[i + Number(passo.dataset.step)]);
-    const botao = e.target.closest(".agent-grip");
-    if (!botao) return;
-    const aberto = botao.getAttribute("aria-expanded") === "true";
-    grade.querySelector(".agent-move")?.remove();
-    grade.querySelector('.agent-grip[aria-expanded="true"]')?.setAttribute("aria-expanded","false");
-    if (!aberto) {
-      botao.setAttribute("aria-expanded","true");
-      botao.parentElement.insertAdjacentHTML("afterend", `<div class="agent-move">
-        <button type="button" data-step="-1" ${i === 0 ? "disabled" : ""}>Mover antes</button>
-        <button type="button" data-step="1" ${i === lista.length - 1 ? "disabled" : ""}>Mover depois</button>
-      </div>`);
     }
   });
   grade.addEventListener("keydown", e => {
@@ -222,7 +188,7 @@ function prepararArquivo({ fichas, atualizar, nivel, nome, normalizar, escapar }
     mover(id, lista[lista.indexOf(id) + passo]);
   });
   prepararArrasto(grade, grupo, mover);
-  return { filtrar, rodape, reiniciar };
+  return { filtrar, reiniciar, podeMover, favoritar, favorita: id => favoritas.has(id) };
 }
 
 function prepararArrasto(grade, grupo, mover) {

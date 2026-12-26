@@ -50,17 +50,20 @@ with sync_playwright() as pw:
         p.screenshot(path='/tmp/arquivo-'+nome+'.png')
     recarregar()
     anterior = p.evaluate('localStorage.ficha_op_slots_v3')
-    assert p.locator('.agent-meta time').count() == 5
-    p.locator('.agent-star').nth(2).click()
+    assert p.locator('.agent-footer > :not(.agent-actions)').count() == 0
+    p.locator('.agent-options').nth(2).click()
+    p.click('#dlg [data-a=agentfavorite]')
     assert ordem()[0] == 'Helena'
     p.locator('.agent-grip').first.drag_to(p.locator('.agent-entry').nth(2))
     assert ordem() == ['Helena','Vicente Marques','Aurora','Sam','Rafael'], ordem()
     p.locator('.agent-grip').first.press('ArrowRight')
     assert ordem()[1] == 'Aurora'
     p.locator('.agent-grip').first.tap()
-    p.locator('[data-step="1"]').tap()
+    p.wait_for_selector('#dlg .agent-menu')
+    p.keyboard.press('Escape')
+    p.locator('.agent-grip').first.press('ArrowRight')
     assert ordem()[1] == 'Vicente Marques'
-    assert anterior == p.evaluate('localStorage.ficha_op_slots_v3')
+    assert json.loads(anterior)['slots'] == p.evaluate('JSON.parse(localStorage.ficha_op_slots_v3).slots')
     recarregar()
     assert ordem() == ['Helena','Vicente Marques','Aurora','Sam','Rafael']
     assert json.loads(anterior)['slots'] == p.evaluate('JSON.parse(localStorage.ficha_op_slots_v3).slots')
@@ -83,8 +86,13 @@ with sync_playwright() as pw:
     for width in [320,360,390,640,768,900,1024,1366]:
         p.set_viewport_size({'width':width,'height':1010})
         assert p.evaluate("""()=>[...document.querySelectorAll(
-          '#archive, .agent-entry, .archive-heading-bar, #archiveFilters, .agent-actions, .agent-meta'
+          '#archive, .agent-entry, .archive-heading-bar, #archiveFilters, .agent-actions'
         )].every(el=>el.scrollWidth<=el.clientWidth+1)"""), width
+        assert p.locator('.agent-entry').evaluate_all('''cards => cards.every(card => {
+            const box = card.getBoundingClientRect();
+            const button = card.querySelector('.agent-record').getBoundingClientRect();
+            return Math.abs((box.bottom - button.bottom) - (button.left - box.left)) < 1;
+        })'''), width
         if width == 768:
             foto('tablet')
     p.click('#archiveFilter')

@@ -232,7 +232,7 @@ html body #archive {
     max-width: none;
     gap: 14px;
     margin: 0;
-    padding: clamp(12px, 3.8vw, 18px) clamp(12px, 3.8vw, 18px) 8px;
+    padding: clamp(12px, 3.8vw, 18px);
     border: var(--bd-soft);
     border-radius: var(--r-panel);
     background: var(--bg-card);
@@ -269,34 +269,8 @@ html body #archive {
     margin-top: auto;
     gap: 13px;
   }
-  & #archiveGrid .agent-entry .agent-footer { margin: 0; gap: 5px; }
-  & #archiveGrid .agent-meta {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) 40px;
-    align-items: center;
-    margin-inline: -6px;
-    color: var(--muted);
-    font: var(--font-hint);
-    text-align: center;
-  }
-  & #archiveGrid .agent-meta button {
-    min-height: 40px;
-    width: 40px;
-    padding: 0;
-    border: none;
-    color: inherit;
-    background: none;
-  }
-  & #archiveGrid .agent-meta button:is(:hover, :focus-visible, [aria-pressed=true]) {
-    color: var(--text);
-    background: var(--bg-ctrl);
-  }
-  & #archiveGrid .agent-star[aria-pressed=true] svg { fill: currentColor; }
-  & #archiveGrid .agent-meta time { font-size: calc(12px * var(--txt, 1)); }
-  & #archiveGrid .agent-grip { grid-column: 3; touch-action: none; cursor: grab; user-select: none; }
-  & #archiveGrid .agent-move { display: flex; gap: 6px; }
-  & #archiveGrid .agent-move button { flex: 1; font: var(--font-label); white-space: normal; padding: 6px; }
-  & #archiveGrid .agent-move button:disabled { opacity: .4; }
+  & #archiveGrid .agent-entry .agent-footer { margin: 0; }
+  & #archiveGrid .agent-grip { touch-action: none; user-select: none; }
   & #archiveGrid .agent-entry.moving {
     position: relative;
     pointer-events: none;
