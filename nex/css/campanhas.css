@@ -241,28 +241,114 @@ html body #portal #campanhas {
   & .mesa [data-form="gestao"] {
     gap: 20px;
   }
+  /* Painel do mestre */
+  & .mesa:has(.abas) {
+    container: mestre / inline-size;
+    gap: 0;
+    --topo-menu: calc(var(--mast-height) + 1px);
+    --altura-menu: 84px;
+  }
+  & .mesa:has(.abas) > .linha {
+    margin-bottom: 10px;
+  }
+  & .mesa:has(.abas) > .linha :is(.voltar, .texto) { min-height: 44px; }
+  & .mesa:has(.abas) .estado-equipe {
+    text-transform: none;
+    letter-spacing: normal;
+    font: var(--font-hint);
+  }
+  & .mesa:has(.abas) .topo-mesa:not(.capa-mesas) {
+    min-height: 0;
+    padding: clamp(16px, 2vw, 24px);
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+    border-bottom: 0;
+  }
+  & .mesa:has(.abas) .identidade small { margin-bottom: 6px; }
   & .mesa .abas {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 4px;
-    padding: 4px;
+    padding: 5px;
     border: var(--bd-soft);
-    background: var(--bg-card);
-    border-radius: var(--r-panel);
+    background: linear-gradient(var(--bg-card), var(--bg-card)), var(--bg);
+    border-radius: 0 0 var(--r-panel) var(--r-panel);
+    box-shadow: var(--hair);
   }
   & .mesa .abas button {
-    min-height: 40px;
-    padding: 6px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 8px 4px;
     border: 0;
     background: transparent;
     color: var(--soft-text);
     font: var(--font-action);
   }
   & .mesa .abas button:hover { background: var(--bg-ctrl); color: var(--text); }
-  & .mesa .abas button[aria-pressed="true"] {
+  & .mesa .abas button[aria-selected=true] {
     color: var(--tab-active-fg);
     background: var(--tab-active-bg);
+  }
+  & #secao-mestre {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--page-gap);
+    margin-top: var(--page-gap);
+  }
+  & #secao-mestre:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+  @media (min-height: 600px) {
+    & .mesa .abas {
+      position: sticky;
+      top: var(--topo-menu);
+      z-index: 3;
+    }
+    & #secao-mestre, & #secao-mestre :is(button, input, textarea, summary, select) {
+      scroll-margin-top: calc(var(--topo-menu) + var(--altura-menu));
+    }
+  }
+  @media (max-width: 740px) {
+    & .mesa:has(.abas) { --topo-menu: 63px; }
+    & #secao-mestre { gap: 16px; margin-top: 16px; }
+  }
+  @container mestre (width < 33em) {
+    & .mesa .abas { padding: 4px; }
+    & .mesa .abas button {
+      flex-direction: column;
+      gap: 5px;
+      font: var(--font-label);
+      padding: 7px 2px;
+    }
+    & .mesa .abas svg { width: 18px; height: 18px; }
+    & .mesa .abas:has(button:nth-child(3):last-child) button {
+      font-size: min(calc(13px * var(--txt, 1)), 4.8cqi);
+    }
+  }
+  @container mestre (width < 23em) {
+    & .mesa .abas:has(button:nth-child(4)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: row;
+    }
+    & .mesa .abas:has(button:nth-child(4)) button {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 10ch);
+      text-align: left;
+      min-height: 44px;
+      gap: 6px;
+    }
+    & .mesa .abas:has(button:nth-child(4)) + #secao-mestre {
+      --altura-menu: 114px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(body.nex-still *) .abas button {
+      transition: background-color var(--motion-ui), color var(--motion-ui), scale var(--motion-fast);
+    }
+    &:not(body.nex-still *) .abas button:active { scale: .97; }
+    &:not(body.nex-still *) #secao-mestre.entrando {
+      animation: nex-atalho var(--motion-panel) var(--ease-enter);
+    }
   }
   & .mesa h2 {
     font-size: calc(21px * var(--txt, 1));
@@ -865,11 +951,6 @@ html body #portal #campanhas {
     & .mesa .topo-mesa.com-fundo { justify-content: center; }
   }
   @media (max-width: 500px) {
-    & .mesa .abas { grid-auto-columns: auto; gap: 2px; padding: 3px; }
-    @media (max-width: 359px) {
-      & .mesa .abas:has(button:nth-child(4)) { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
-    }
-    & .mesa .abas button { font-size: calc(clamp(11px, 3.35vw, 14px) * var(--txt, 1)); }
     & .mesa .identidade small, & .ordem li em { font-size: calc(11px * var(--txt, 1)); }
     & .ordem li { width: 100%; }
     & .mesa .acoes-turno button { font-size: 12px; }

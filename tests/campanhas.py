@@ -66,6 +66,11 @@ def teste(b,w):
         assert p.input_value('#campanhas [name=title]')=='Operação Névoa'
     enviar()
     click("mestre")
+    abas = p.get_by_role("tablist",name="Painel do mestre")
+    assert abas.get_by_role("tab").all_text_contents()==["Campanha","Equipe","Iniciativa"]
+    assert abas.evaluate("""menu => [...menu.children].every(b =>
+      b.clientHeight >= 44 && Math.abs(b.clientWidth-menu.firstElementChild.clientWidth)<=1 &&
+      b.scrollWidth<=b.clientWidth+1)""")
     foto("mestre")
     if w==390:
         p.locator('.topo-mesa.com-fundo').wait_for()
@@ -114,6 +119,13 @@ def teste(b,w):
     assert 'Anterior' not in p.inner_text('#campanhas')
     click('mestre')
     preencher('notas','Pista secreta')
+    # A aba ativa não deve pedir confirmação nem recarregar o formulário.
+    def aceitar(dialog):
+        dialog.accept()
+    p.on('dialog',aceitar)
+    click('detalhes')
+    p.remove_listener('dialog',aceitar)
+    assert p.input_value('[name="notas"]')=='Pista secreta'
     p.once('dialog',lambda d:d.dismiss())
     click('agentes')
     assert p.input_value('[name="notas"]')=='Pista secreta'
@@ -121,6 +133,12 @@ def teste(b,w):
     p.get_by_text("Alterações salvas.").wait_for()
     antiga=p.evaluate("JSON.parse(localStorage['portal-guest']).games[0]")
     assert antiga["description"]=="Anterior" and antiga["sessions"]=="Histórico" and antiga["agenda"]==[{"title":"Antiga"}]
+    abas.get_by_role('tab',selected=True).press('ArrowRight')
+    assert p.evaluate("document.activeElement.dataset.mesa")=='agentes'
+    assert abas.get_by_role('tab',selected=True).inner_text()=='Campanha'
+    p.keyboard.press('Enter')
+    p.wait_for_selector('.equipe-mesa')
+    assert p.evaluate("document.activeElement.getAttribute('aria-selected')")=='true'
     p.reload()
     click('abrir:0')
     assert "Pista secreta" not in p.inner_text("#campanhas")
@@ -132,6 +150,8 @@ def teste(b,w):
     p.locator(".opcoes-mesa summary").click()
     click("arquivar")
     click("sim-arquivar:")
+    abas.wait_for()
+    assert abas.get_by_role("tab").all_text_contents()==["Campanha","Equipe"]
     click("mesa")
     click("lista")
     p.locator('#campanhas summary').click()

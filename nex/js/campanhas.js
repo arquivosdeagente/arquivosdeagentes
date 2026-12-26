@@ -155,7 +155,8 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
       el.matches("input, textarea") && el.value !== el.defaultValue
     )) || window.confirm("Descartar as alterações não salvas?");
   }
-  function mostrar(html) {
+  function mostrar(html, trocaDeAba = false) {
+    const rolagem = portal.scrollTop;
     pararEquipe?.();
     seletor.limpar(painel);
     tela++;
@@ -168,14 +169,22 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     foco.id = "titulo-campanhas";
     foco.tabIndex = -1;
     portal.scrollTop = 0;
-    foco.focus({ preventScroll: true });
     const raiz = painel.querySelector(".mesa");
     if (mesa && !raiz.querySelector(".fundo-campo"))
       recursos.aplicarFundo(raiz.querySelector(".topo-mesa"), mesa.fundo);
     recursos.preparar(raiz, mesa);
+    const menu = raiz.querySelector(".abas");
+    if (menu) menu.onkeydown = navegarMenu;
+    if (trocaDeAba && menu) {
+      const inicio = menu.getBoundingClientRect().top - portal.querySelector("header").getBoundingClientRect().bottom;
+      portal.scrollTop = Math.min(rolagem, inicio);
+      menu.querySelector('[aria-selected=true]').focus({ preventScroll: true });
+      raiz.querySelector("#secao-mestre").classList.add("entrando");
+    } else foco.focus({ preventScroll: true });
     raiz.onclick = (e) => {
       const alvo = e.target.closest("[data-mesa]");
-      if (alvo && descartar()) executar(() => acionar(...alvo.dataset.mesa.split(":")));
+      if (!alvo || alvo.matches('[role=tab][aria-selected=true]') || !descartar()) return;
+      executar(() => acionar(...alvo.dataset.mesa.split(":")));
     };
     raiz.onsubmit = (e) => {
       e.preventDefault();
@@ -326,6 +335,39 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
         <section><h2>Imagem de fundo</h2>${recursos.seletor}</section>
       </div>${salvar("Criar campanha")}</form>`);
   }
+  function menuMestre(aba) {
+    const itens = [
+      ["detalhes", "Campanha", "files"],
+      ["agentes", "Equipe", "user"],
+    ];
+    if (!mesa.archived) {
+      itens.push(["iniciativa", "Iniciativa", "games"]);
+      if (fonte.conta) itens.push(["mensagens", "Mensagens", "news"]);
+    }
+    return `<div class="abas" role="tablist" aria-label="Painel do mestre">
+      ${itens.map(([id, nome, simbolo]) => `<button type="button" role="tab" id="aba-${id}"
+        data-mesa="${id}" aria-selected="${id === aba}" tabindex="${id === aba ? 0 : -1}"
+        aria-controls="secao-mestre">${icone(simbolo)}${nome}</button>`).join("")}
+    </div>`;
+  }
+  // As setas movem o foco. A ativação com Enter ou espaço preserva a confirmação de edição.
+  function navegarMenu(evento) {
+    const botoes = [...evento.currentTarget.children];
+    const indice = botoes.indexOf(evento.target);
+    const duasLinhas = botoes[0].offsetTop !== botoes.at(-1).offsetTop;
+    const destino = {
+      ArrowLeft: (indice + botoes.length - 1) % botoes.length,
+      ArrowRight: (indice + 1) % botoes.length,
+      ArrowUp: duasLinhas ? (indice + 2) % 4 : undefined,
+      ArrowDown: duasLinhas ? (indice + 2) % 4 : undefined,
+      Home: 0,
+      End: botoes.length - 1,
+    }[evento.key];
+    if (destino === undefined || evento.altKey || evento.ctrlKey || evento.metaKey) return;
+    evento.preventDefault();
+    botoes.forEach((botao, i) => botao.tabIndex = i === destino ? 0 : -1);
+    botoes[destino].focus();
+  }
   function detalhe(aba = "agentes") {
     // Participantes anteriores podem retirar o vínculo antes de entrar pela nova regra.
     if (mesa.retomar && !mesa.owner && !mesa.archived) {
@@ -343,16 +385,13 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
           ),
       );
     }
-    const abas = gestao ? `<div class="abas" role="group" aria-label="Painel do mestre">
-      <button type="button" data-mesa="detalhes" aria-pressed="${aba === "detalhes"}">Campanha</button>
-      <button type="button" data-mesa="agentes" aria-pressed="${aba === "agentes"}">Equipe</button>
-      ${mesa.archived ? "" : `<button type="button" data-mesa="iniciativa" aria-pressed="${aba === "iniciativa"}">Iniciativa</button>
-        ${fonte.conta ? `<button type="button" data-mesa="mensagens" aria-pressed="${aba === "mensagens"}">Mensagens</button>` : ""}`}
-      </div>` : "";
+    if (mesa.archived && aba !== "agentes") aba = "detalhes";
+    const anterior = painel.querySelector(".abas [aria-selected=true]")?.dataset.mesa;
     const aoVivo = aba === "agentes" && fonte.conta && !mesa.archived;
     const conteudo = !gestao || aba === "agentes" ? equipe() :
       mesa.archived || aba === "detalhes" ? detalhes() :
       aba === "iniciativa" ? recursos.iniciativa(mesa, !!fonte.conta) : recursos.mensagens(mesa);
+    const corpo = aoVivo ? `<div class="conteudo-equipe">${conteudo}</div>` : conteudo;
     mostrar(
       linha(
         gestao ? voltar("mesa", "Voltar à mesa") : voltar(),
@@ -365,8 +404,9 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
             <h1>${esc(mesa.title)}</h1></div>
           ${mesa.owner && !gestao ? botao("mestre", "Painel do mestre " + icone("arrow"), "primary") : ""}
         </div>
-      ${abas}${aoVivo ? `<div class="conteudo-equipe">${conteudo}</div>` : conteudo}
+      ${gestao ? menuMestre(aba) + `<div id="secao-mestre" role="tabpanel" aria-labelledby="aba-${aba}" tabindex="0">${corpo}</div>` : corpo}
       ${mesa.owner ? "" : botao("sair", "Sair da campanha", "texto")}`,
+      gestao && anterior && anterior !== aba,
     );
     if (aoVivo) acompanharEquipe();
   }

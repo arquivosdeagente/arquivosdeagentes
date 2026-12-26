@@ -138,6 +138,9 @@ async function teste() {
   await mestre.submit();
   await mestre.click("mestre");
   await mestre.p.getByText(/Painel do mestre ·/).waitFor();
+  const menuMestre = mestre.p.getByRole("tablist", { name: "Painel do mestre" });
+  assert.deepEqual(await menuMestre.getByRole("tab").allTextContents(),
+    ["Campanha", "Equipe", "Iniciativa", "Mensagens"]);
   await mestre.fill("notas", "Pista confidencial");
   await mestre.submit();
   await mestre.click("agentes");
@@ -193,6 +196,7 @@ async function teste() {
   await outro.p.locator("#campanhas").getByText("Aurora", { exact: true }).waitFor();
   await jogador.p.waitForSelector(".topo-mesa.com-fundo");
   for (const pessoa of [outro, jogador]) {
+    assert.equal(await pessoa.p.locator("#campanhas [role=tablist]").count(), 0);
     assert.equal(await pessoa.p.locator(".equipe-mesa .nivel, .equipe-mesa .record-bars, .agente-mesa small").count(), 0);
     assert(!/Especialista|NEX|Sanidade|Esforço|\b(PV|PE|SAN|PD)\b/i.test(await pessoa.p.innerText(".equipe-mesa")));
   }
@@ -307,9 +311,12 @@ async function teste() {
   await mestre.p.locator("[data-adicionar]").waitFor();
   await mestre.click("agentes");
   await mestre.p.getByText("3 jogadores", {exact:true}).waitFor();
-  for (const width of [1366, 390, 320]) {
+  for (const width of [1366, 768, 390, 360, 320]) {
     await mestre.p.setViewportSize({width, height: 900});
     assert(await mestre.p.locator("#campanhas").evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+    assert(await menuMestre.evaluate(menu => [...menu.children].every(b =>
+      b.clientHeight >= 44 && Math.abs(b.clientWidth - menu.firstElementChild.clientWidth) <= 1 &&
+      b.scrollWidth <= b.clientWidth + 1)));
     await mestre.p.screenshot({path:`/tmp/equipe-${width}.png`, animations:"disabled"});
   }
   await mestre.p.setViewportSize({width:1366, height:800});
