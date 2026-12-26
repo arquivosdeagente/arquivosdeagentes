@@ -92,20 +92,20 @@ function recursosDaMesa({ esc, botao, icone, ajuda, salvar, seletor: menu }) {
     const lista = ordem.map(p => {
       const atual = p.id === mesa.turno;
       return `<li ${atual ? 'aria-current="step"' : ""}>
-        <b>${esc(p.valor)}</b><span>${esc(p.nome)}</span>${atual ? "<em>Vez atual</em>" : ""}
+        <b>${esc(p.valor)}</b><span>${esc(p.nome)}</span>${atual ? `<em>${editar ? icone("arrow") : ""}Vez atual</em>` : ""}
       </li>`;
     }).join("");
     const acoes = editar && lista ? `<div class="acoes-turno">
       ${botao("proximo", "Próximo turno" + icone("arrow"), "primary")}
       ${botao("encerrar", "Encerrar iniciativa", "texto")}</div>` : "";
     return `<section class="bloco ordem"><h2>Ordem de iniciativa</h2>
-      ${lista ? "<ol>" + lista + "</ol>" : ajuda("Salve os valores para mostrar a ordem e o turno atual à equipe.")}
+      ${lista ? "<ol>" + lista + "</ol>" : `<div class="ordem-vazia"><span class="simbolo">${icone("games")}</span>${ajuda("Salve os valores para mostrar a ordem e o turno atual à equipe.")}</div>`}
       ${acoes}</section>`;
   }
   function combatente(p) {
     const extra = p.id.startsWith("extra-");
     return `<div class="combatente" data-pessoa="${esc(p.id)}">
-      ${extra ? `<input aria-label="Nome do participante" maxlength="100" placeholder="Nome" required value="${esc(p.nome)}">` : `<b>${esc(p.nome)}</b>`}
+      ${extra ? `<input aria-label="Nome do participante" maxlength="100" placeholder="Nome" required value="${esc(p.nome)}">` : `<b>${icone("user")}${esc(p.nome)}</b>`}
       <input aria-label="Iniciativa de ${esc(p.nome || "participante")}" type="number" min="-999" max="999" step="1" placeholder="—" value="${esc(p.valor ?? "")}" ${extra ? "required" : ""}>
       ${extra ? '<button type="button" class="texto" data-retirar aria-label="Remover participante">×</button>' : ""}
     </div>`;
@@ -120,8 +120,8 @@ function recursosDaMesa({ esc, botao, icone, ajuda, salvar, seletor: menu }) {
     return `<div class="iniciativa-mesa">${turnos(mesa, true)}
       <form data-form="iniciativa" class="bloco">
         <h2>Participantes</h2>
-        ${ajuda("Deixe em branco quem não participa deste combate.")}
         <div class="participantes">${lista.map(combatente).join("")}</div>
+        ${ajuda("Deixe em branco quem não participa deste combate.")}
         <div class="linha"><button type="button" data-adicionar>${icone("plus")}Adicionar participante</button>
         ${salvar("Salvar ordem")}</div></form></div>`;
   }

@@ -225,6 +225,7 @@ async function teste() {
   await mestre.p.click("[data-adicionar]");
   await mestre.p.fill(".combatente input[placeholder=Nome]", "Criatura");
   await valores.nth(2).fill("5");
+  assert(await valores.evaluateAll(inputs => new Set(inputs.map(el => el.getBoundingClientRect().right)).size === 1));
   await mestre.submit();
   await jogador.p.locator(".ordem [aria-current]").filter({hasText:"Bia"}).waitFor();
   assert.equal(await largura(), larguraEquipe);

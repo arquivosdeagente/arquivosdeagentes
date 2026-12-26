@@ -508,8 +508,7 @@ html body #portal #campanhas {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
     }
-    & .mensagens-mesa, & .iniciativa-mesa { align-items: start; }
-    & .iniciativa-mesa .ordem { grid-area: 1 / 2; }
+    & .mensagens-mesa { align-items: start; }
     & [data-form=dados] .fundo-campo {
       grid-template-rows: 1fr auto auto;
     }
@@ -928,32 +927,118 @@ html body #portal #campanhas {
     background: var(--tab-active-bg);
     font-weight: bold;
   }
-  & .iniciativa-mesa ol { display: grid; grid-template-columns: minmax(0, 1fr); }
-  & .acoes-turno { justify-content: space-between; }
-  & .combatente {
+  /* A ordem e a edição usam a mesma altura de linha e a mesma base para as ações. */
+  & .iniciativa-mesa > .bloco {
+    display: flex;
+    flex-direction: column;
+    container: iniciativa / inline-size;
+    gap: 16px;
+  }
+  & .ordem-vazia {
+    flex: 1;
     display: grid;
-    grid-template-columns: 1fr 92px;
-    align-items: center;
-    gap: 10px;
-    padding: 5px 5px 5px 14px;
+    justify-items: center;
+    align-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 20px;
+  }
+  & .ordem-vazia p { max-width: 38ch; }
+  & .iniciativa-mesa :is(ol, .participantes:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  & .iniciativa-mesa :is(li, .combatente) {
+    min-height: 56px;
+    padding: 5px 10px;
+    gap: 12px;
+    border-radius: var(--r-ctrl);
+    border: 1px solid transparent;
+    font: var(--font-copy);
+  }
+  & .iniciativa-mesa li:not([aria-current]) { background: var(--bg-card); }
+  & .iniciativa-mesa li b {
+    flex: none;
+    width: 3em;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    height: 36px;
+    font: 18px/1 var(--f-body);
+    background: var(--bg-well);
     border: var(--bd-soft);
-    background: var(--bg-card);
     border-radius: var(--r-ctrl);
   }
-  & .combatente:has([data-retirar]) { grid-template-columns: 1fr 92px 36px; padding-left: 5px; }
-  & .combatente input[type=number] { text-align: center; font: 18px var(--f-num); }
-  & .combatente button.texto { width: 100%; font-size: 22px; }
+  & .iniciativa-mesa li[aria-current] { font-weight: bold; }
+  & .iniciativa-mesa li[aria-current] b {
+    background: var(--tab-active-fg);
+    color: var(--tab-active-bg);
+  }
+  & .iniciativa-mesa li em, & .combatente b {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & .iniciativa-mesa li em { gap: 3px; }
+  & .iniciativa-mesa li em svg { width: 15px; height: 15px; }
+  & .iniciativa-mesa .combatente {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 80px;
+    padding: 5px 6px 5px 12px;
+    align-items: center;
+    background: var(--bg-card);
+  }
+  & .combatente b svg { color: var(--soft-text); }
+  & .iniciativa-mesa .combatente:has([data-retirar]) {
+    grid-template-columns: minmax(0, 1fr) 40px 80px;
+    gap: 6px;
+    padding-left: 6px;
+  }
+  & .combatente input {
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+  & .combatente input[type=number] {
+    text-align: center;
+    font: 18px/1 var(--f-body);
+    appearance: textfield;
+  }
+  & .combatente input::-webkit-inner-spin-button { appearance: none; }
+  & .combatente button.texto {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-height: 44px;
+    font-size: 22px;
+  }
+  & .iniciativa-mesa .orientacao { margin: 0; }
+  & .iniciativa-mesa :is(.acoes-turno, .linha) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: auto;
+    gap: 10px;
+    align-items: stretch;
+  }
+  & .iniciativa-mesa :is(.acoes-turno, .linha) button {
+    width: 100%;
+    padding-inline: 6px;
+    min-height: 46px;
+  }
+  & .acoes-turno [data-mesa=proximo] { grid-area: 1 / 2; }
+  @container iniciativa (width < 450px) {
+    & .iniciativa-mesa :is(.acoes-turno, .linha) { grid-template-columns: 1fr; gap: 6px; }
+    & .acoes-turno [data-mesa=proximo] { grid-area: auto; }
+    & .iniciativa-mesa li { gap: 8px; padding-inline: 6px; }
+    & .iniciativa-mesa li em svg { display: none; }
+  }
   @media (max-width: 799px) {
     & .iniciativa-mesa .ordem:not(:has(ol)) { display: none; }
-    & .combatente { grid-template-columns: 1fr 74px; gap: 6px; }
-    & .combatente:has([data-retirar]) { grid-template-columns: 1fr 74px 32px; }
-    & .combatente input { padding-inline: 6px; }
     & .mesa .topo-mesa.com-fundo { justify-content: center; }
   }
   @media (max-width: 500px) {
     & .mesa .identidade small, & .ordem li em { font-size: calc(11px * var(--txt, 1)); }
     & .ordem li { width: 100%; }
-    & .mesa .acoes-turno button { font-size: 12px; }
     & .mesa h2 { font-size: calc(19px * var(--txt, 1)); }
   }
 }
