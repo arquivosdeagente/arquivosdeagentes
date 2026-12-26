@@ -143,17 +143,19 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     } catch {}
     agendar(0);
   }
+  function temAlteracoes(form) {
+    return form && (form.dataset.alterado || seletor.selecao(form)?.selected.size || Array.from(form.elements).some((el) =>
+      el.name === "fundo" ? el.value !== (mesa?.fundo || "") :
+      el.matches("input, textarea") && el.value !== el.defaultValue
+    ));
+  }
   function descartar() {
     const editor = document.querySelector(".editor-mesa[open]");
     if (editor) {
       editor.dispatchEvent(new Event("cancel", { cancelable: true }));
       if (editor.open) return false;
     }
-    const form = painel.querySelector(".mesa form");
-    return !form || (!form.dataset.alterado && !seletor.selecao(form)?.selected.size && !Array.from(form.elements).some((el) =>
-      el.name === "fundo" ? el.value !== (mesa?.fundo || "") :
-      el.matches("input, textarea") && el.value !== el.defaultValue
-    )) || window.confirm("Descartar as alterações não salvas?");
+    return !temAlteracoes(painel.querySelector(".mesa form")) || window.confirm("Descartar as alterações não salvas?");
   }
   function mostrar(html, trocaDeAba = false) {
     const rolagem = portal.scrollTop;
@@ -608,6 +610,56 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     if (!mesa.owner) gestao = false;
     detalhe(aba);
   }
+  // As duas abas já têm os dados da mesa. Uma leitura em curso pode atender a ambas.
+  let leituraPainel;
+  async function sincronizarPainel(aba) {
+    const raiz = painel.querySelector(".mesa");
+    const ativa = () => raiz.isConnected && !painel.hidden && !raiz.inert;
+    if (leituraPainel?.mesa !== mesa)
+      leituraPainel = { mesa, pedido: fonte.executar("abrir", { id: mesa.id }) };
+    const leitura = leituraPainel;
+    let nova;
+    try {
+      nova = await leitura.pedido;
+    } catch (e) {
+      if (!ativa()) return;
+      if (e.code === "42501" || e.message === "conta") {
+        mostrar(botao("lista", "Voltar às campanhas"));
+        erro(e.message === "conta" ? avisos.conta : "Acesso indisponível. Confira se ainda participa desta campanha.");
+      } else {
+        painel.querySelector(":scope > [role=alert]").textContent =
+          "Não foi possível atualizar a mesa. Confira a conexão e use Atualizar.";
+      }
+      return;
+    } finally {
+      if (leituraPainel === leitura) leituraPainel = null;
+    }
+    if (!ativa() || mesa !== leitura.mesa || nova.version < mesa.version) return;
+    if (!nova.owner || nova.archived) return atualizar(nova, "agentes");
+    if (JSON.stringify(nova) === JSON.stringify(mesa)) return;
+    const secao = raiz.querySelector("#secao-mestre");
+    const form = secao.querySelector("form");
+    // O texto pode continuar em edição enquanto chegam novos destinatários.
+    const rascunho = aba === "mensagens" && form && nova.members.some(m => !m.owner)
+      && !seletor.selecao(form)?.selected.size && !form.querySelector(".csel:is(.open, :focus-within)");
+    if (rascunho) {
+      const modelo = document.createElement("template");
+      modelo.innerHTML = recursos.mensagens(nova);
+      seletor.limpar(form);
+      form.querySelector("fieldset").replaceWith(modelo.content.querySelector("fieldset"));
+      secao.querySelector(".mensagens-mesa section").replaceWith(modelo.content.querySelector("section"));
+    } else if (temAlteracoes(form) || form?.matches(":focus-within") || secao.querySelector(".csel.open")) {
+      if (nova.version !== mesa.version) painel.querySelector(":scope > [role=alert]").textContent = avisos.conflito;
+      return;
+    } else {
+      seletor.limpar(secao);
+      secao.innerHTML = aba === "iniciativa" ? recursos.iniciativa(nova, !!fonte.conta) : recursos.mensagens(nova);
+      recursos.preparar(secao, nova);
+    }
+    mesa = nova;
+    raiz.querySelector(".identidade h1").textContent = mesa.title;
+    recursos.aplicarFundo(raiz.querySelector(".topo-mesa"), mesa.fundo);
+  }
   const mudar = (acao, p, aba = "agentes") =>
     pedir(acao, { ...referencia(), ...p }, (c) => atualizar(c, aba));
   function salvarDados(patch, aba, notas = mesa.notes, fundo) {
@@ -705,7 +757,9 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
       case "iniciativa":
       case "mensagens":
         if (!gestao || mesa.archived) return;
-        return pedir("abrir", { id: mesa.id }, (c) => atualizar(c, acao));
+        detalhe(acao);
+        void sincronizarPainel(acao);
+        return;
       case "proximo": {
         const iniciativa = mesa.iniciativa;
         const indice = iniciativa.findIndex(p => p.id === mesa.turno);
@@ -817,7 +871,7 @@ function prepararCampanhas({ painel, portal, sair, arquivo, estado, escapar: esc
     painel.dispatchEvent(new Event("close"));
     seletor.limpar(painel);
     painel.replaceChildren();
-    mesa = lista = fonte = null;
+    mesa = lista = fonte = leituraPainel = null;
     gestao = false;
   }
   function iniciar() {

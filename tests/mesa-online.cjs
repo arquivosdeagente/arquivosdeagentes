@@ -210,8 +210,16 @@ async function teste() {
   await mestre.p.screenshot({path:"/workspace/equipe-mestre.png"});
   const largura = () => mestre.p.locator(".topo-mesa").evaluate(e => e.clientWidth);
   const larguraEquipe = await largura();
-  await mestre.click("iniciativa");
+  // O formulário precisa estar disponível no próprio clique, antes da resposta da RPC.
+  const abrirAba = (aba) => menuMestre.evaluate((menu, aba) => {
+    menu.querySelector('[data-mesa="' + aba + '"]').click();
+    const form = document.querySelector("#secao-mestre form");
+    if (aba === "mensagens" && form) form.querySelector(".csel-btn").dataset.anterior = "1";
+    return form && !form.closest("[inert]") && form.dataset.form;
+  }, aba);
+  assert.equal(await abrirAba("iniciativa"), "iniciativa");
   const valores=mestre.p.locator(".combatente input[type=number]");
+  await valores.nth(1).waitFor();
   await valores.nth(0).fill("13");
   await valores.nth(1).fill("18");
   await mestre.p.click("[data-adicionar]");
@@ -229,14 +237,16 @@ async function teste() {
   await terceiro.fill("apelido", "Caio");
   await terceiro.submit();
   await terceiro.p.getByText("3 jogadores", {exact:true}).waitFor();
-  await mestre.click("mensagens");
+  assert.equal(await abrirAba("mensagens"), "mensagem");
   const selecionar = mestre.p.locator(".mensagens-mesa .csel-btn");
   const resumo = selecionar.locator(".csel-val");
   const menu = mestre.p.getByRole("listbox", { name: "Destinatários" });
   const opcao = name => menu.getByRole("option", { name, exact:true });
-  await selecionar.waitFor();
-  assert.equal(await resumo.innerText(), "Selecionar");
   await mestre.fill("texto", "Pista para Ana");
+  // Caio entrou depois da última leitura. O seletor deve atualizar sem apagar o texto.
+  await mestre.p.locator(".csel-btn[data-anterior]").waitFor({ state: "detached" });
+  assert.equal(await mestre.p.inputValue('[name="texto"]'), "Pista para Ana");
+  assert.equal(await resumo.innerText(), "Selecionar");
   await mestre.submit();
   await mestre.p.getByText(/Selecione pelo menos um jogador/).waitFor();
   await selecionar.click();
